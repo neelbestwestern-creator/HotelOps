@@ -90,7 +90,14 @@ SIMPLE_JWT = {
     "BLACKLIST_AFTER_ROTATION": True,
     "CHECK_REVOKE_TOKEN": True,
 }
-SPECTACULAR_SETTINGS = {"TITLE": "HotelOps API", "VERSION": "0.1.0"}
+SPECTACULAR_SETTINGS = {
+    "TITLE": "HotelOps API",
+    "VERSION": "0.1.0",
+    "ENUM_NAME_OVERRIDES": {
+        "RoomJobKindEnum": ["checkout", "stayover", "cart"],
+        "WorkKindEnum": ["maintenance", "compliance", "service_recovery"],
+    },
+}
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "America/Los_Angeles"
 USE_I18N = True

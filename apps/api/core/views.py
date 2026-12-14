@@ -39,6 +39,7 @@ class PropertyOutput(serializers.Serializer):
 
 
 class MeOutput(serializers.Serializer):
+    id = serializers.IntegerField()
     username = serializers.CharField()
     email = serializers.EmailField()
     must_change_password = serializers.BooleanField()
@@ -167,6 +168,7 @@ class MeView(APIView):
         memberships = request.user.memberships.filter(is_active=True).select_related("property", "user")
         response = Response(
             {
+                "id": request.user.pk,
                 "username": request.user.username,
                 "email": request.user.email,
                 "must_change_password": request.user.must_change_password,

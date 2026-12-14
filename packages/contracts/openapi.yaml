@@ -535,6 +535,103 @@ paths:
               schema:
                 $ref: '#/components/schemas/HandoverOutput'
           description: ''
+  /api/v1/properties/{property_id}/housekeeping/:
+    get:
+      operationId: properties_housekeeping_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomJobOutputList'
+          description: ''
+    post:
+      operationId: properties_housekeeping_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomJobInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomJobInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomJobInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomJobOutput'
+          description: ''
+  /api/v1/properties/{property_id}/housekeeping/{id}/action/:
+    post:
+      operationId: properties_housekeeping_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomJobActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomJobActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomJobActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomJobOutput'
+          description: ''
   /api/v1/properties/{property_id}/inventory/counts/:
     get:
       operationId: properties_inventory_counts_list
@@ -888,6 +985,102 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedParticipantOutputList'
           description: ''
+  /api/v1/properties/{property_id}/rooms/:
+    get:
+      operationId: properties_rooms_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRoomOutputList'
+          description: ''
+    post:
+      operationId: properties_rooms_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoomInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutput'
+          description: ''
+  /api/v1/properties/{property_id}/rooms/{id}/:
+    patch:
+      operationId: properties_rooms_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRoomUpdate'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomOutput'
+          description: ''
   /api/v1/properties/{property_id}/summary/:
     get:
       operationId: properties_summary_retrieve
@@ -1127,6 +1320,103 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TemplateOutput'
+          description: ''
+  /api/v1/properties/{property_id}/work/:
+    get:
+      operationId: properties_work_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWorkOutputList'
+          description: ''
+    post:
+      operationId: properties_work_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOutput'
+          description: ''
+  /api/v1/properties/{property_id}/work/{id}/action/:
+    post:
+      operationId: properties_work_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WorkActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WorkActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkOutput'
           description: ''
   /api/v1/schema/:
     get:
@@ -1497,6 +1787,26 @@ components:
       - note
       - resolution
       - resolved_at
+    InspectionOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        passed:
+          type: boolean
+        note:
+          type: string
+        inspector_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - inspector_name
+      - note
+      - passed
     ItemInput:
       type: object
       properties:
@@ -1544,6 +1854,8 @@ components:
     MeOutput:
       type: object
       properties:
+        id:
+          type: integer
         username:
           type: string
         email:
@@ -1559,6 +1871,7 @@ components:
             $ref: '#/components/schemas/PropertyOutput'
       required:
       - email
+      - id
       - language
       - must_change_password
       - properties
@@ -1701,6 +2014,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseOutput'
+    PaginatedRoomJobOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomJobOutput'
+    PaginatedRoomOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoomOutput'
     PaginatedSKUOutputList:
       type: object
       required:
@@ -1793,6 +2152,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TemplateOutput'
+    PaginatedWorkOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkOutput'
     ParticipantOutput:
       type: object
       properties:
@@ -1828,6 +2210,24 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/AnswerInput'
+    PatchedRoomUpdate:
+      type: object
+      properties:
+        number:
+          type: string
+          maxLength: 20
+        room_type:
+          type: string
+          maxLength: 80
+        floor:
+          type: string
+          default: ''
+          maxLength: 20
+        version:
+          type: integer
+          minimum: 1
+        out_of_order:
+          type: boolean
     PatchedSKUUpdate:
       type: object
       properties:
@@ -1887,6 +2287,16 @@ components:
       required:
       - file
       - item_key
+    PriorityEnum:
+      enum:
+      - low
+      - normal
+      - urgent
+      type: string
+      description: |-
+        * `low` - low
+        * `normal` - normal
+        * `urgent` - urgent
     PropertyOutput:
       type: object
       properties:
@@ -2044,6 +2454,172 @@ components:
         * `gm` - General manager
         * `supervisor` - Supervisor
         * `employee` - Employee
+    RoomInput:
+      type: object
+      properties:
+        number:
+          type: string
+          maxLength: 20
+        room_type:
+          type: string
+          maxLength: 80
+        floor:
+          type: string
+          default: ''
+          maxLength: 20
+      required:
+      - number
+      - room_type
+    RoomJobActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/RoomJobActionInputActionEnum'
+        guest_absent:
+          type: boolean
+          default: false
+        policy_acknowledged:
+          type: boolean
+          default: false
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - action
+      - version
+    RoomJobActionInputActionEnum:
+      enum:
+      - start
+      - complete
+      - pass
+      - reclean
+      type: string
+      description: |-
+        * `start` - start
+        * `complete` - complete
+        * `pass` - pass
+        * `reclean` - reclean
+    RoomJobInput:
+      type: object
+      properties:
+        room_id:
+          type: integer
+          nullable: true
+        assignee_id:
+          type: integer
+        business_date:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/RoomJobKindEnum'
+        service_requested:
+          type: boolean
+          default: false
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - assignee_id
+      - business_date
+      - idempotency_key
+      - kind
+      - room_id
+    RoomJobKindEnum:
+      enum:
+      - checkout
+      - stayover
+      - cart
+      type: string
+      description: |-
+        * `checkout` - checkout
+        * `stayover` - stayover
+        * `cart` - cart
+    RoomJobOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        room_id:
+          type: integer
+          nullable: true
+        room_number:
+          type: string
+          nullable: true
+        assignee_id:
+          type: integer
+        assignee_name:
+          type: string
+        business_date:
+          type: string
+          format: date
+        kind:
+          type: string
+        status:
+          type: string
+        planned_minutes:
+          type: integer
+        service_requested:
+          type: boolean
+        version:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        inspections:
+          type: array
+          items:
+            $ref: '#/components/schemas/InspectionOutput'
+      required:
+      - assignee_id
+      - assignee_name
+      - business_date
+      - completed_at
+      - id
+      - inspections
+      - kind
+      - planned_minutes
+      - room_id
+      - service_requested
+      - started_at
+      - status
+      - version
+    RoomOutput:
+      type: object
+      properties:
+        number:
+          type: string
+          maxLength: 20
+        room_type:
+          type: string
+          maxLength: 80
+        floor:
+          type: string
+          default: ''
+          maxLength: 20
+        id:
+          type: integer
+        out_of_order:
+          type: boolean
+        readiness:
+          type: string
+        version:
+          type: integer
+      required:
+      - id
+      - number
+      - out_of_order
+      - readiness
+      - room_type
+      - version
     SKUInput:
       type: object
       properties:
@@ -2409,6 +2985,183 @@ components:
       required:
       - item_key
       - reason
+      - version
+    WorkActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/WorkActionInputActionEnum'
+        note:
+          type: string
+          maxLength: 5000
+        assignee_id:
+          type: integer
+          nullable: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - action
+      - note
+      - version
+    WorkActionInputActionEnum:
+      enum:
+      - assign
+      - start
+      - complete
+      - verify
+      - return
+      - cancel
+      - note
+      type: string
+      description: |-
+        * `assign` - assign
+        * `start` - start
+        * `complete` - complete
+        * `verify` - verify
+        * `return` - return
+        * `cancel` - cancel
+        * `note` - note
+    WorkInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 10000
+        room_id:
+          type: integer
+          nullable: true
+        equipment:
+          type: string
+          default: ''
+          maxLength: 200
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/PriorityEnum'
+          default: normal
+        assignee_id:
+          type: integer
+          nullable: true
+        due_date:
+          type: string
+          format: date
+        recurrence_days:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          nullable: true
+      required:
+      - department
+      - description
+      - due_date
+      - kind
+      - title
+    WorkKindEnum:
+      enum:
+      - maintenance
+      - compliance
+      - service_recovery
+      type: string
+      description: |-
+        * `maintenance` - maintenance
+        * `compliance` - compliance
+        * `service_recovery` - service_recovery
+    WorkLogOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        actor_name:
+          type: string
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_name
+      - created_at
+      - id
+      - note
+    WorkOutput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 10000
+        room_id:
+          type: integer
+          nullable: true
+        equipment:
+          type: string
+          default: ''
+          maxLength: 200
+        priority:
+          allOf:
+          - $ref: '#/components/schemas/PriorityEnum'
+          default: normal
+        assignee_id:
+          type: integer
+          nullable: true
+        due_date:
+          type: string
+          format: date
+        recurrence_days:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          nullable: true
+        assignee_name:
+          type: string
+          nullable: true
+        id:
+          type: integer
+        status:
+          type: string
+        version:
+          type: integer
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        reported_by_id:
+          type: integer
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkLogOutput'
+      required:
+      - cost
+      - department
+      - description
+      - due_date
+      - history
+      - id
+      - kind
+      - reported_by_id
+      - status
+      - title
       - version
   securitySchemes:
     cookieJWT:

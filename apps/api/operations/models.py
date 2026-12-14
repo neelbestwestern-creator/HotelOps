@@ -177,3 +177,80 @@ class Receipt(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["line", "idempotency_key"], name="receipt_request_unique")]
+
+
+class Room(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    number = models.CharField(max_length=20)
+    room_type = models.CharField(max_length=80)
+    floor = models.CharField(max_length=20, blank=True)
+    out_of_order = models.BooleanField(default=False)
+    readiness = models.CharField(max_length=20, default="dirty")
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "number"], name="room_number_unique")]
+
+
+class RoomJob(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    room = models.ForeignKey(Room, null=True, on_delete=models.PROTECT)
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    business_date = models.DateField()
+    kind = models.CharField(max_length=20)
+    status = models.CharField(max_length=20, default="assigned")
+    planned_minutes = models.PositiveIntegerField()
+    service_requested = models.BooleanField(default=False)
+    started_at = models.DateTimeField(null=True)
+    completed_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+    idempotency_key = models.UUIDField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "idempotency_key"], name="room_job_request_unique"),
+            models.UniqueConstraint(fields=["room", "business_date"], name="room_daily_job_unique"),
+        ]
+
+
+class RoomInspection(models.Model):
+    job = models.ForeignKey(RoomJob, on_delete=models.PROTECT, related_name="inspections")
+    inspector = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    passed = models.BooleanField()
+    note = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class WorkItem(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=30)
+    department = models.CharField(max_length=30)
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    room = models.ForeignKey(Room, null=True, on_delete=models.PROTECT)
+    equipment = models.CharField(max_length=200, blank=True)
+    priority = models.CharField(max_length=20, default="normal")
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="work_assignments"
+    )
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="work_reports")
+    due_date = models.DateField()
+    status = models.CharField(max_length=20, default="open")
+    cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    recurrence_days = models.PositiveIntegerField(null=True)
+    previous_occurrence = models.OneToOneField(
+        "self", null=True, on_delete=models.PROTECT, related_name="next_occurrence"
+    )
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["property", "status", "due_date"])]
+
+
+class WorkLog(models.Model):
+    work = models.ForeignKey(WorkItem, on_delete=models.PROTECT, related_name="history")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=30)
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

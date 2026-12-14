@@ -292,6 +292,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/housekeeping/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_housekeeping_list"];
+        put?: never;
+        post: operations["properties_housekeeping_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/housekeeping/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_housekeeping_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/inventory/counts/": {
         parameters: {
             query?: never;
@@ -420,6 +452,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/rooms/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_rooms_list"];
+        put?: never;
+        post: operations["properties_rooms_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/rooms/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["properties_rooms_partial_update"];
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/summary/": {
         parameters: {
             query?: never;
@@ -510,6 +574,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["properties_templates_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/work/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_work_list"];
+        put?: never;
+        post: operations["properties_work_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/work/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_work_action_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -639,6 +735,14 @@ export interface components {
             resolved_at: string | null;
             resolution: string;
         };
+        InspectionOutput: {
+            id: number;
+            passed: boolean;
+            note: string;
+            inspector_name: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         ItemInput: {
             key: string;
             label_en: string;
@@ -659,6 +763,7 @@ export interface components {
             password: string;
         };
         MeOutput: {
+            id: number;
             username: string;
             /** Format: email */
             email: string;
@@ -756,6 +861,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["PurchaseOutput"][];
         };
+        PaginatedRoomJobOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RoomJobOutput"][];
+        };
+        PaginatedRoomOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RoomOutput"][];
+        };
         PaginatedSKUOutputList: {
             /** @example 123 */
             count: number;
@@ -816,6 +951,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["TemplateOutput"][];
         };
+        PaginatedWorkOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["WorkOutput"][];
+        };
         ParticipantOutput: {
             user_id: number;
             username: string;
@@ -830,6 +980,14 @@ export interface components {
             answers?: {
                 [key: string]: components["schemas"]["AnswerInput"];
             };
+        };
+        PatchedRoomUpdate: {
+            number?: string;
+            room_type?: string;
+            /** @default  */
+            floor: string;
+            version?: number;
+            out_of_order?: boolean;
         };
         PatchedSKUUpdate: {
             code?: string;
@@ -857,6 +1015,13 @@ export interface components {
             file: string;
             item_key: string;
         };
+        /**
+         * @description * `low` - low
+         *     * `normal` - normal
+         *     * `urgent` - urgent
+         * @enum {string}
+         */
+        PriorityEnum: "low" | "normal" | "urgent";
         PropertyOutput: {
             /** Format: uuid */
             id: string;
@@ -923,6 +1088,77 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "gm" | "supervisor" | "employee";
+        RoomInput: {
+            number: string;
+            room_type: string;
+            /** @default  */
+            floor: string;
+        };
+        RoomJobActionInput: {
+            version: number;
+            action: components["schemas"]["RoomJobActionInputActionEnum"];
+            /** @default false */
+            guest_absent: boolean;
+            /** @default false */
+            policy_acknowledged: boolean;
+            /** @default  */
+            note: string;
+        };
+        /**
+         * @description * `start` - start
+         *     * `complete` - complete
+         *     * `pass` - pass
+         *     * `reclean` - reclean
+         * @enum {string}
+         */
+        RoomJobActionInputActionEnum: "start" | "complete" | "pass" | "reclean";
+        RoomJobInput: {
+            room_id: number | null;
+            assignee_id: number;
+            /** Format: date */
+            business_date: string;
+            kind: components["schemas"]["RoomJobKindEnum"];
+            /** @default false */
+            service_requested: boolean;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        /**
+         * @description * `checkout` - checkout
+         *     * `stayover` - stayover
+         *     * `cart` - cart
+         * @enum {string}
+         */
+        RoomJobKindEnum: "checkout" | "stayover" | "cart";
+        RoomJobOutput: {
+            id: number;
+            room_id: number | null;
+            room_number?: string | null;
+            assignee_id: number;
+            assignee_name: string;
+            /** Format: date */
+            business_date: string;
+            kind: string;
+            status: string;
+            planned_minutes: number;
+            service_requested: boolean;
+            version: number;
+            /** Format: date-time */
+            started_at: string | null;
+            /** Format: date-time */
+            completed_at: string | null;
+            inspections: components["schemas"]["InspectionOutput"][];
+        };
+        RoomOutput: {
+            number: string;
+            room_type: string;
+            /** @default  */
+            floor: string;
+            id: number;
+            out_of_order: boolean;
+            readiness: string;
+            version: number;
+        };
         SKUInput: {
             code: string;
             name: string;
@@ -1053,6 +1289,78 @@ export interface components {
             version: number;
             item_key: string;
             reason: string;
+        };
+        WorkActionInput: {
+            version: number;
+            action: components["schemas"]["WorkActionInputActionEnum"];
+            note: string;
+            assignee_id?: number | null;
+            /** Format: decimal */
+            cost?: string;
+        };
+        /**
+         * @description * `assign` - assign
+         *     * `start` - start
+         *     * `complete` - complete
+         *     * `verify` - verify
+         *     * `return` - return
+         *     * `cancel` - cancel
+         *     * `note` - note
+         * @enum {string}
+         */
+        WorkActionInputActionEnum: "assign" | "start" | "complete" | "verify" | "return" | "cancel" | "note";
+        WorkInput: {
+            kind: components["schemas"]["WorkKindEnum"];
+            department: components["schemas"]["DepartmentEnum"];
+            title: string;
+            description: string;
+            room_id?: number | null;
+            /** @default  */
+            equipment: string;
+            /** @default normal */
+            priority: components["schemas"]["PriorityEnum"];
+            assignee_id?: number | null;
+            /** Format: date */
+            due_date: string;
+            recurrence_days?: number | null;
+        };
+        /**
+         * @description * `maintenance` - maintenance
+         *     * `compliance` - compliance
+         *     * `service_recovery` - service_recovery
+         * @enum {string}
+         */
+        WorkKindEnum: "maintenance" | "compliance" | "service_recovery";
+        WorkLogOutput: {
+            id: number;
+            action: string;
+            actor_name: string;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        WorkOutput: {
+            kind: components["schemas"]["WorkKindEnum"];
+            department: components["schemas"]["DepartmentEnum"];
+            title: string;
+            description: string;
+            room_id?: number | null;
+            /** @default  */
+            equipment: string;
+            /** @default normal */
+            priority: components["schemas"]["PriorityEnum"];
+            assignee_id?: number | null;
+            /** Format: date */
+            due_date: string;
+            recurrence_days?: number | null;
+            assignee_name?: string | null;
+            id: number;
+            status: string;
+            version: number;
+            /** Format: decimal */
+            cost: string;
+            reported_by_id: number;
+            history: components["schemas"]["WorkLogOutput"][];
         };
     };
     responses: never;
@@ -1540,6 +1848,85 @@ export interface operations {
             };
         };
     };
+    properties_housekeeping_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRoomJobOutputList"];
+                };
+            };
+        };
+    };
+    properties_housekeeping_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomJobInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomJobInput"];
+                "multipart/form-data": components["schemas"]["RoomJobInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomJobOutput"];
+                };
+            };
+        };
+    };
+    properties_housekeeping_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomJobActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomJobActionInput"];
+                "multipart/form-data": components["schemas"]["RoomJobActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomJobOutput"];
+                };
+            };
+        };
+    };
     properties_inventory_counts_list: {
         parameters: {
             query?: {
@@ -1825,6 +2212,85 @@ export interface operations {
             };
         };
     };
+    properties_rooms_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRoomOutputList"];
+                };
+            };
+        };
+    };
+    properties_rooms_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoomInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RoomInput"];
+                "multipart/form-data": components["schemas"]["RoomInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOutput"];
+                };
+            };
+        };
+    };
+    properties_rooms_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRoomUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRoomUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedRoomUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomOutput"];
+                };
+            };
+        };
+    };
     properties_summary_retrieve: {
         parameters: {
             query?: never;
@@ -2022,6 +2488,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateOutput"];
+                };
+            };
+        };
+    };
+    properties_work_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWorkOutputList"];
+                };
+            };
+        };
+    };
+    properties_work_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkInput"];
+                "multipart/form-data": components["schemas"]["WorkInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOutput"];
+                };
+            };
+        };
+    };
+    properties_work_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WorkActionInput"];
+                "multipart/form-data": components["schemas"]["WorkActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkOutput"];
                 };
             };
         };

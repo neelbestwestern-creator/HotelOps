@@ -1,4 +1,5 @@
 from django.urls import path
+from .work import RoomListView, RoomDetailView, RoomJobListView, RoomJobActionView, WorkListView, WorkActionView
 from .inventory import (
     SKUListView,
     SKUDetailView,
@@ -26,6 +27,12 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("rooms/", RoomListView.as_view()),
+    path("rooms/<int:pk>/", RoomDetailView.as_view()),
+    path("housekeeping/", RoomJobListView.as_view()),
+    path("housekeeping/<int:pk>/action/", RoomJobActionView.as_view()),
+    path("work/", WorkListView.as_view()),
+    path("work/<int:pk>/action/", WorkActionView.as_view()),
     path("inventory/skus/", SKUListView.as_view()),
     path("inventory/skus/<int:pk>/", SKUDetailView.as_view()),
     path("inventory/counts/", CountListView.as_view()),
