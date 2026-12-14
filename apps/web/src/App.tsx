@@ -41,6 +41,7 @@ import { Checklists, Handover } from "./Checklists";
 import { Inventory } from "./Inventory";
 import { Housekeeping, WorkQueue } from "./Work";
 import { Finance, Chargebacks } from "./Finance";
+import { Integrations } from "./Integrations";
 
 function Login() {
   const { t } = useTranslation();
@@ -310,6 +311,9 @@ function Workspace({ me }: { me: Me }) {
             </Button>
             {property.data.permissions.includes("manage_team") && (
               <>
+                <Button onClick={() => setSection("integrations")}>
+                  {t("integrations")}
+                </Button>
                 <Button onClick={() => setSection("team")}>{t("team")}</Button>
                 <Button onClick={() => setSection("audit")}>
                   {t("audit")}
@@ -318,6 +322,9 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "integrations" && property.data.role === "gm" && (
+            <Integrations key={selected.id} property={selected.id} />
+          )}
           {section === "housekeeping" && (
             <Housekeeping
               key={selected.id}
