@@ -37,6 +37,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ApiError, auth, get, type Me, type Property } from "./api";
 import { Team, Audit, PasswordForm } from "./Team";
+import { Checklists, Handover } from "./Checklists";
 
 function Login() {
   const { t } = useTranslation();
@@ -128,7 +129,7 @@ function Login() {
 function Workspace({ me }: { me: Me }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [section, setSection] = useState("overview");
+  const [section, setSection] = useState("checklists");
   const [params, setParams] = useSearchParams();
   const requested = params.get("property");
   const selected =
@@ -272,6 +273,12 @@ function Workspace({ me }: { me: Me }) {
             </Card>
           </Box>
           <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            <Button onClick={() => setSection("checklists")}>
+              {t("checklists")}
+            </Button>
+            <Button onClick={() => setSection("handover")}>
+              {t("handover")}
+            </Button>
             <Button onClick={() => setSection("password")}>
               {t("changePassword")}
             </Button>
@@ -285,6 +292,17 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "checklists" && (
+            <Checklists
+              key={selected.id}
+              property={selected.id}
+              username={me.username}
+              role={property.data.role}
+            />
+          )}
+          {section === "handover" && (
+            <Handover key={selected.id} property={selected.id} />
+          )}
           {section === "team" &&
             property.data.permissions.includes("manage_team") && (
               <Team

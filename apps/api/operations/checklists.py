@@ -212,7 +212,9 @@ class AssignmentDetailView(APIView):
             if Evidence.objects.filter(pk__in=ids, assignment=assignment, item_key=key).count() != len(set(ids)):
                 raise ValidationError("Evidence must belong to this checklist item.")
             answer["evidence_ids"] = [str(value) for value in ids]
-            answer["completed_at"] = timezone.now().isoformat()
+            previous = assignment.answers.get(key, {})
+            unchanged = all(previous.get(field) == answer.get(field) for field in ["state", "reason", "evidence_ids"])
+            answer["completed_at"] = previous.get("completed_at") if unchanged else timezone.now().isoformat()
         assignment.answers.update(values["answers"])
         assignment.version += 1
         assignment.save()

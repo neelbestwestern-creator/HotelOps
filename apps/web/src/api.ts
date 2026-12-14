@@ -18,6 +18,61 @@ export type Page<T> = {
   results: T[];
 };
 
+export async function listAll<T>(path: string): Promise<T[]> {
+  const results: T[] = [];
+  for (let page = 1; ; page++) {
+    const data = await get<Page<T>>(
+      `${path}${path.includes("?") ? "&" : "?"}page=${page}`,
+    );
+    results.push(...data.results);
+    if (!data.next) return results;
+    if (page >= 100) throw new Error("Too many records. Narrow the selection.");
+  }
+}
+
+export async function upload<T>(path: string, form: FormData): Promise<T> {
+  let result = await fetch(`/api/v1/${path}`, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "X-CSRFToken": await csrf() },
+    body: form,
+  });
+  if (result.status === 401) {
+    await refreshAcrossTabs();
+    result = await fetch(`/api/v1/${path}`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-CSRFToken": await csrf() },
+      body: form,
+    });
+  }
+  if (!result.ok) {
+    const error = await result.json().catch(() => ({}));
+    throw new ApiError(
+      result.status,
+      typeof error.detail === "string"
+        ? error.detail
+        : Object.values(error).flat().join(" ") || "Upload failed",
+    );
+  }
+  return result.json();
+}
+
+export async function download(path: string, filename: string): Promise<void> {
+  let result = await fetch(`/api/v1/${path}`, { credentials: "same-origin" });
+  if (result.status === 401) {
+    await refreshAcrossTabs();
+    result = await fetch(`/api/v1/${path}`, { credentials: "same-origin" });
+  }
+  if (!result.ok) throw new ApiError(result.status);
+  const url = URL.createObjectURL(await result.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export async function write<T>(
   path: string,
   body: unknown,

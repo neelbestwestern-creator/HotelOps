@@ -77,6 +77,10 @@ describe("workspace", () => {
 
   it("switches hotel and replaces the displayed permissions", async () => {
     const fetcher = vi.fn(async (url: string) => {
+      if (url.includes("/checklists/"))
+        return response({ count: 0, results: [], next: null, previous: null });
+      if (url.includes("/summary/"))
+        return response({ counts: {}, overdue: 0 });
       if (url.endsWith("/me/"))
         return response({
           username: "sample",
@@ -98,7 +102,9 @@ describe("workspace", () => {
         expect.anything(),
       ),
     );
-    expect(await screen.findByText("My checklists")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "My checklists" }),
+    ).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.queryByText("Manage team")).not.toBeInTheDocument(),
     );
