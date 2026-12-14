@@ -452,6 +452,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/integrations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_integrations_list"];
+        put?: never;
+        post: operations["properties_integrations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/integrations/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["properties_integrations_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/integrations/{id}/imports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_integrations_imports_list"];
+        put?: never;
+        post: operations["properties_integrations_imports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/integrations/{id}/imports/{run_id}/confirm/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_integrations_imports_confirm_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/integrations/datasets/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_integrations_datasets_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/inventory/counts/": {
         parameters: {
             query?: never;
@@ -960,6 +1040,19 @@ export interface components {
             csrfToken: string;
         };
         /**
+         * @description * `performance` - performance
+         *     * `labor` - labor
+         *     * `str` - str
+         *     * `scores` - scores
+         *     * `rates` - rates
+         * @enum {string}
+         */
+        DatasetEnum: "performance" | "labor" | "str" | "scores" | "rates";
+        DatasetOutput: {
+            dataset: string;
+            fields: unknown;
+        };
+        /**
          * @description * `review` - review
          *     * `approve` - approve
          *     * `return` - return
@@ -1069,6 +1162,38 @@ export interface components {
             resolved_at: string | null;
             resolution: string;
         };
+        ImportConfirmInput: {
+            checksum: string;
+            /** @default  */
+            correction_reason: string;
+            source_totals_verified: boolean;
+        };
+        ImportInput: {
+            /** Format: uri */
+            file: string;
+            /** Format: date-time */
+            source_time: string;
+            source_reference: string;
+        };
+        ImportOutput: {
+            id: number;
+            integration_id: number;
+            checksum: string;
+            /** Format: date-time */
+            source_time: string;
+            source_reference: string;
+            mapping_version: number;
+            mapping: unknown;
+            rows: unknown;
+            errors: unknown;
+            totals: unknown;
+            status: string;
+            correction_reason: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            committed_at: string | null;
+        };
         InspectionOutput: {
             id: number;
             passed: boolean;
@@ -1076,6 +1201,48 @@ export interface components {
             inspector_name: string;
             /** Format: date-time */
             created_at: string;
+        };
+        IntegrationInput: {
+            provider: components["schemas"]["ProviderEnum"];
+            dataset: components["schemas"]["DatasetEnum"];
+            /** @default false */
+            manual_enabled: boolean;
+            mapping?: {
+                [key: string]: string;
+            };
+            /** @default 24 */
+            cadence_hours: number;
+        };
+        IntegrationOutput: {
+            provider: components["schemas"]["ProviderEnum"];
+            dataset: components["schemas"]["DatasetEnum"];
+            /** @default false */
+            manual_enabled: boolean;
+            mapping?: {
+                [key: string]: string;
+            };
+            /** @default 24 */
+            cadence_hours: number;
+            id: number;
+            mapping_version: number;
+            version: number;
+            status: string;
+            status_detail: string;
+            /** Format: date-time */
+            last_import_at: string | null;
+            readonly stale: boolean;
+        };
+        IntegrationUpdate: {
+            provider: components["schemas"]["ProviderEnum"];
+            dataset: components["schemas"]["DatasetEnum"];
+            /** @default false */
+            manual_enabled: boolean;
+            mapping?: {
+                [key: string]: string;
+            };
+            /** @default 24 */
+            cadence_hours: number;
+            version: number;
         };
         ItemInput: {
             key: string;
@@ -1201,6 +1368,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["HandoverOutput"][];
+        };
+        PaginatedImportOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ImportOutput"][];
+        };
+        PaginatedIntegrationOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["IntegrationOutput"][];
         };
         PaginatedParticipantOutputList: {
             /** @example 123 */
@@ -1469,6 +1666,20 @@ export interface components {
             department: string;
             readonly permissions: string[];
         };
+        /**
+         * @description * `hotelkey` - hotelkey
+         *     * `autoclerk` - autoclerk
+         *     * `str_costar` - str_costar
+         *     * `ihg` - ihg
+         *     * `best_western` - best_western
+         *     * `n2pricing` - n2pricing
+         *     * `inn_flow` - inn_flow
+         *     * `canary` - canary
+         *     * `authorized_rates` - authorized_rates
+         *     * `manual` - manual
+         * @enum {string}
+         */
+        ProviderEnum: "hotelkey" | "autoclerk" | "str_costar" | "ihg" | "best_western" | "n2pricing" | "inn_flow" | "canary" | "authorized_rates" | "manual";
         PurchaseActionInput: {
             version: number;
             action: components["schemas"]["PurchaseActionInputActionEnum"];
@@ -2622,6 +2833,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RoomJobOutput"];
+                };
+            };
+        };
+    };
+    properties_integrations_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedIntegrationOutputList"];
+                };
+            };
+        };
+    };
+    properties_integrations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["IntegrationInput"];
+                "multipart/form-data": components["schemas"]["IntegrationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOutput"];
+                };
+            };
+        };
+    };
+    properties_integrations_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntegrationUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["IntegrationUpdate"];
+                "multipart/form-data": components["schemas"]["IntegrationUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IntegrationOutput"];
+                };
+            };
+        };
+    };
+    properties_integrations_imports_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedImportOutputList"];
+                };
+            };
+        };
+    };
+    properties_integrations_imports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOutput"];
+                };
+            };
+        };
+    };
+    properties_integrations_imports_confirm_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+                run_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportConfirmInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ImportConfirmInput"];
+                "multipart/form-data": components["schemas"]["ImportConfirmInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportOutput"];
+                };
+            };
+        };
+    };
+    properties_integrations_datasets_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetOutput"][];
                 };
             };
         };

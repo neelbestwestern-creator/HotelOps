@@ -1,4 +1,5 @@
 from django.urls import path
+from .imports import IntegrationListView, IntegrationDetailView, ImportListView, ImportConfirmView, DatasetView
 from .documents import DocumentView
 from .chargebacks import CaseListView, CaseDocumentView, CaseActionView, CasePacketView
 from .finance import ExpenseListView, ExpenseDetailView, ExpenseActionView, PaymentListView, PaymentResolveView
@@ -30,6 +31,11 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("integrations/", IntegrationListView.as_view()),
+    path("integrations/datasets/", DatasetView.as_view()),
+    path("integrations/<int:pk>/", IntegrationDetailView.as_view()),
+    path("integrations/<int:pk>/imports/", ImportListView.as_view()),
+    path("integrations/<int:pk>/imports/<int:run_id>/confirm/", ImportConfirmView.as_view()),
     path("chargebacks/", CaseListView.as_view()),
     path("chargebacks/<int:pk>/evidence/", CaseDocumentView.as_view()),
     path("chargebacks/<int:pk>/action/", CaseActionView.as_view()),

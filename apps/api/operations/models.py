@@ -342,3 +342,54 @@ class CasePacket(models.Model):
     storage_key = models.CharField(max_length=500)
     sha256 = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Integration(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    provider = models.CharField(max_length=40)
+    dataset = models.CharField(max_length=30)
+    manual_enabled = models.BooleanField(default=False)
+    mapping = models.JSONField(default=dict)
+    mapping_version = models.PositiveIntegerField(default=1)
+    cadence_hours = models.PositiveIntegerField(default=24)
+    status = models.CharField(max_length=30, default="blocked")
+    status_detail = models.CharField(max_length=500, default="Vendor access has not been authorized or verified.")
+    last_import_at = models.DateTimeField(null=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "provider", "dataset"], name="integration_unique")]
+
+
+class ImportRun(models.Model):
+    integration = models.ForeignKey(Integration, on_delete=models.PROTECT, related_name="runs")
+    checksum = models.CharField(max_length=64)
+    source_time = models.DateTimeField()
+    source_reference = models.CharField(max_length=300)
+    mapping_version = models.PositiveIntegerField()
+    mapping = models.JSONField()
+    rows = models.JSONField(default=list)
+    errors = models.JSONField(default=list)
+    totals = models.JSONField(default=dict)
+    status = models.CharField(max_length=20, default="preview")
+    correction_reason = models.TextField(blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    committed_at = models.DateTimeField(null=True)
+
+
+class MetricRecord(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    dataset = models.CharField(max_length=30)
+    business_date = models.DateField()
+    dimension = models.CharField(max_length=120, default="total")
+    payload = models.JSONField()
+    source = models.ForeignKey(ImportRun, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["property", "dataset", "business_date", "dimension"], name="metric_record_unique"
+            )
+        ]
+        indexes = [models.Index(fields=["property", "dataset", "business_date"])]

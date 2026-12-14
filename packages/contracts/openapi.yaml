@@ -954,6 +954,232 @@ paths:
               schema:
                 $ref: '#/components/schemas/RoomJobOutput'
           description: ''
+  /api/v1/properties/{property_id}/integrations/:
+    get:
+      operationId: properties_integrations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedIntegrationOutputList'
+          description: ''
+    post:
+      operationId: properties_integrations_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IntegrationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IntegrationInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationOutput'
+          description: ''
+  /api/v1/properties/{property_id}/integrations/{id}/:
+    put:
+      operationId: properties_integrations_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IntegrationUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/IntegrationUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/IntegrationUpdate'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IntegrationOutput'
+          description: ''
+  /api/v1/properties/{property_id}/integrations/{id}/imports/:
+    get:
+      operationId: properties_integrations_imports_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedImportOutputList'
+          description: ''
+    post:
+      operationId: properties_integrations_imports_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportOutput'
+          description: ''
+  /api/v1/properties/{property_id}/integrations/{id}/imports/{run_id}/confirm/:
+    post:
+      operationId: properties_integrations_imports_confirm_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: run_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportConfirmInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportConfirmInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportConfirmInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportOutput'
+          description: ''
+  /api/v1/properties/{property_id}/integrations/datasets/:
+    get:
+      operationId: properties_integrations_datasets_list
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DatasetOutput'
+          description: ''
   /api/v1/properties/{property_id}/inventory/counts/:
     get:
       operationId: properties_inventory_counts_list
@@ -2381,6 +2607,29 @@ components:
           type: string
       required:
       - csrfToken
+    DatasetEnum:
+      enum:
+      - performance
+      - labor
+      - str
+      - scores
+      - rates
+      type: string
+      description: |-
+        * `performance` - performance
+        * `labor` - labor
+        * `str` - str
+        * `scores` - scores
+        * `rates` - rates
+    DatasetOutput:
+      type: object
+      properties:
+        dataset:
+          type: string
+        fields: {}
+      required:
+      - dataset
+      - fields
     DecisionEnum:
       enum:
       - review
@@ -2623,6 +2872,83 @@ components:
       - note
       - resolution
       - resolved_at
+    ImportConfirmInput:
+      type: object
+      properties:
+        checksum:
+          type: string
+          maxLength: 64
+        correction_reason:
+          type: string
+          default: ''
+          maxLength: 2000
+        source_totals_verified:
+          type: boolean
+      required:
+      - checksum
+      - source_totals_verified
+    ImportInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        source_time:
+          type: string
+          format: date-time
+        source_reference:
+          type: string
+          maxLength: 300
+      required:
+      - file
+      - source_reference
+      - source_time
+    ImportOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        integration_id:
+          type: integer
+        checksum:
+          type: string
+        source_time:
+          type: string
+          format: date-time
+        source_reference:
+          type: string
+        mapping_version:
+          type: integer
+        mapping: {}
+        rows: {}
+        errors: {}
+        totals: {}
+        status:
+          type: string
+        correction_reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        committed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - checksum
+      - committed_at
+      - correction_reason
+      - created_at
+      - errors
+      - id
+      - integration_id
+      - mapping
+      - mapping_version
+      - rows
+      - source_reference
+      - source_time
+      - status
+      - totals
     InspectionOutput:
       type: object
       properties:
@@ -2643,6 +2969,103 @@ components:
       - inspector_name
       - note
       - passed
+    IntegrationInput:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        dataset:
+          $ref: '#/components/schemas/DatasetEnum'
+        manual_enabled:
+          type: boolean
+          default: false
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        cadence_hours:
+          type: integer
+          maximum: 8760
+          minimum: 1
+          default: 24
+      required:
+      - dataset
+      - provider
+    IntegrationOutput:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        dataset:
+          $ref: '#/components/schemas/DatasetEnum'
+        manual_enabled:
+          type: boolean
+          default: false
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        cadence_hours:
+          type: integer
+          maximum: 8760
+          minimum: 1
+          default: 24
+        id:
+          type: integer
+        mapping_version:
+          type: integer
+        version:
+          type: integer
+        status:
+          type: string
+        status_detail:
+          type: string
+        last_import_at:
+          type: string
+          format: date-time
+          nullable: true
+        stale:
+          type: boolean
+          readOnly: true
+      required:
+      - dataset
+      - id
+      - last_import_at
+      - mapping_version
+      - provider
+      - stale
+      - status
+      - status_detail
+      - version
+    IntegrationUpdate:
+      type: object
+      properties:
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        dataset:
+          $ref: '#/components/schemas/DatasetEnum'
+        manual_enabled:
+          type: boolean
+          default: false
+        mapping:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 100
+        cadence_hours:
+          type: integer
+          maximum: 8760
+          minimum: 1
+          default: 24
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - dataset
+      - provider
+      - version
     ItemInput:
       type: object
       properties:
@@ -2860,6 +3283,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/HandoverOutput'
+    PaginatedImportOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportOutput'
+    PaginatedIntegrationOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntegrationOutput'
     PaginatedParticipantOutputList:
       type: object
       required:
@@ -3369,6 +3838,30 @@ components:
       - name
       - permissions
       - role
+    ProviderEnum:
+      enum:
+      - hotelkey
+      - autoclerk
+      - str_costar
+      - ihg
+      - best_western
+      - n2pricing
+      - inn_flow
+      - canary
+      - authorized_rates
+      - manual
+      type: string
+      description: |-
+        * `hotelkey` - hotelkey
+        * `autoclerk` - autoclerk
+        * `str_costar` - str_costar
+        * `ihg` - ihg
+        * `best_western` - best_western
+        * `n2pricing` - n2pricing
+        * `inn_flow` - inn_flow
+        * `canary` - canary
+        * `authorized_rates` - authorized_rates
+        * `manual` - manual
     PurchaseActionInput:
       type: object
       properties:
