@@ -132,6 +132,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/checklists/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_checklists_list"];
+        put?: never;
+        post: operations["properties_checklists_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_checklists_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["properties_checklists_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/history/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_checklists_history_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_checklists_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_checklists_review_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/submit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_checklists_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/{id}/waive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_checklists_waive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/evidence/{evidence_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_evidence_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/handover/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_handover_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/handover/{id}/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_handover_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/participants/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_participants_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/team/": {
         parameters: {
             query?: never;
@@ -180,6 +372,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/templates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_templates_list"];
+        put?: never;
+        post: operations["properties_templates_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/templates/{id}/publish/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_templates_publish_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schema/": {
         parameters: {
             query?: never;
@@ -214,6 +438,32 @@ export interface components {
          * @enum {string}
          */
         ActionEnum: "reset_password" | "revoke_sessions" | "deactivate" | "reactivate";
+        AnswerInput: {
+            state: components["schemas"]["StateEnum"];
+            /** @default  */
+            reason: string;
+            evidence_ids?: string[];
+        };
+        AssignmentInput: {
+            template_id: number;
+            assignee_id: number;
+            /** Format: date */
+            business_date: string;
+        };
+        AssignmentOutput: {
+            id: number;
+            template: components["schemas"]["TemplateOutput"];
+            assignee_id: number;
+            assignee_name: string;
+            /** Format: date */
+            business_date: string;
+            /** Format: date-time */
+            due_at: string;
+            status: string;
+            answers: unknown;
+            waivers: unknown;
+            version: number;
+        };
         AuditOutput: {
             readonly id: number;
             /** @default System */
@@ -227,6 +477,14 @@ export interface components {
             csrfToken: string;
         };
         /**
+         * @description * `review` - review
+         *     * `approve` - approve
+         *     * `return` - return
+         *     * `reopen` - reopen
+         * @enum {string}
+         */
+        DecisionEnum: "review" | "approve" | "return" | "reopen";
+        /**
          * @description * `front_desk` - Front Desk
          *     * `night_audit` - Night Audit
          *     * `housekeeping` - Housekeeping
@@ -237,6 +495,32 @@ export interface components {
          * @enum {string}
          */
         DepartmentEnum: "front_desk" | "night_audit" | "housekeeping" | "maintenance" | "breakfast" | "laundry" | "accounting";
+        EvidenceOutput: {
+            /** Format: uuid */
+            id: string;
+            item_key: string;
+            size: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        HandoverOutput: {
+            id: number;
+            assignment_id: number;
+            item_key: string;
+            note: string;
+            /** Format: date-time */
+            resolved_at: string | null;
+            resolution: string;
+        };
+        ItemInput: {
+            key: string;
+            label_en: string;
+            label_es: string;
+            /** @default false */
+            photo_required: boolean;
+            /** @default false */
+            inventory_required: boolean;
+        };
         /**
          * @description * `en` - en
          *     * `es` - es
@@ -255,6 +539,21 @@ export interface components {
             language: string;
             properties: components["schemas"]["PropertyOutput"][];
         };
+        PaginatedAssignmentOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AssignmentOutput"][];
+        };
         PaginatedAuditOutputList: {
             /** @example 123 */
             count: number;
@@ -269,6 +568,51 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["AuditOutput"][];
+        };
+        PaginatedHandoverOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["HandoverOutput"][];
+        };
+        PaginatedParticipantOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ParticipantOutput"][];
+        };
+        PaginatedSubmissionOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["SubmissionOutput"][];
         };
         PaginatedTeamOutputList: {
             /** @example 123 */
@@ -285,15 +629,46 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["TeamOutput"][];
         };
+        PaginatedTemplateOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["TemplateOutput"][];
+        };
+        ParticipantOutput: {
+            user_id: number;
+            username: string;
+            department: string;
+        };
         PasswordInput: {
             current_password: string;
             new_password: string;
+        };
+        PatchedAnswersInput: {
+            version?: number;
+            answers?: {
+                [key: string]: components["schemas"]["AnswerInput"];
+            };
         };
         PatchedTeamUpdateInput: {
             version?: number;
             role?: components["schemas"]["RoleEnum"];
             department?: components["schemas"]["DepartmentEnum"];
             is_active?: boolean;
+        };
+        PhotoInput: {
+            /** Format: uri */
+            file: string;
+            item_key: string;
         };
         PropertyOutput: {
             /** Format: uuid */
@@ -303,6 +678,15 @@ export interface components {
             role: string;
             readonly permissions: string[];
         };
+        ResolutionInput: {
+            resolution: string;
+        };
+        ReviewInput: {
+            version: number;
+            decision: components["schemas"]["DecisionEnum"];
+            /** @default  */
+            reason: string;
+        };
         /**
          * @description * `gm` - General manager
          *     * `supervisor` - Supervisor
@@ -310,6 +694,36 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "gm" | "supervisor" | "employee";
+        /**
+         * @description * `AM` - AM
+         *     * `PM` - PM
+         *     * `NA` - NA
+         * @enum {string}
+         */
+        ShiftEnum: "AM" | "PM" | "NA";
+        /**
+         * @description * `done` - done
+         *     * `na` - na
+         *     * `exception` - exception
+         * @enum {string}
+         */
+        StateEnum: "done" | "na" | "exception";
+        SubmissionOutput: {
+            id: number;
+            revision: number;
+            snapshot: unknown;
+            /** Format: date-time */
+            submitted_at: string;
+        };
+        SubmitInput: {
+            version: number;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        SummaryOutput: {
+            counts: unknown;
+            overdue: number;
+        };
         TeamActionInput: {
             action: components["schemas"]["ActionEnum"];
         };
@@ -341,10 +755,37 @@ export interface components {
             readonly version: number;
             readonly must_change_password: boolean;
         };
+        TemplateInput: {
+            key: string;
+            version: number;
+            title_en: string;
+            title_es: string;
+            department: components["schemas"]["DepartmentEnum"];
+            shift: components["schemas"]["ShiftEnum"];
+            weekdays: number[];
+            items: components["schemas"]["ItemInput"][];
+        };
+        TemplateOutput: {
+            key: string;
+            version: number;
+            title_en: string;
+            title_es: string;
+            department: components["schemas"]["DepartmentEnum"];
+            shift: components["schemas"]["ShiftEnum"];
+            weekdays: number[];
+            items: components["schemas"]["ItemInput"][];
+            readonly id: number;
+            readonly published: boolean;
+        };
         TemporaryOutput: {
             temporary_password: string;
             /** Format: date-time */
             expires_at: string;
+        };
+        WaiverInput: {
+            version: number;
+            item_key: string;
+            reason: string;
         };
     };
     responses: never;
@@ -522,6 +963,361 @@ export interface operations {
             };
         };
     };
+    properties_checklists_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAssignmentOutputList"];
+                };
+            };
+        };
+    };
+    properties_checklists_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssignmentInput"];
+                "multipart/form-data": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAnswersInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedAnswersInput"];
+                "multipart/form-data": components["schemas"]["PatchedAnswersInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_history_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSubmissionOutputList"];
+                };
+            };
+        };
+    };
+    properties_checklists_photos_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PhotoInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReviewInput"];
+                "multipart/form-data": components["schemas"]["ReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["SubmitInput"];
+                "multipart/form-data": components["schemas"]["SubmitInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_waive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WaiverInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["WaiverInput"];
+                "multipart/form-data": components["schemas"]["WaiverInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_evidence_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                evidence_id: string;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    properties_handover_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedHandoverOutputList"];
+                };
+            };
+        };
+    };
+    properties_handover_resolve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResolutionInput"];
+                "multipart/form-data": components["schemas"]["ResolutionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoverOutput"];
+                };
+            };
+        };
+    };
+    properties_participants_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedParticipantOutputList"];
+                };
+            };
+        };
+    };
+    properties_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOutput"];
+                };
+            };
+        };
+    };
     properties_team_list: {
         parameters: {
             query?: {
@@ -625,6 +1421,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryOutput"];
+                };
+            };
+        };
+    };
+    properties_templates_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTemplateOutputList"];
+                };
+            };
+        };
+    };
+    properties_templates_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TemplateInput"];
+                "multipart/form-data": components["schemas"]["TemplateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOutput"];
+                };
+            };
+        };
+    };
+    properties_templates_publish_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOutput"];
                 };
             };
         };

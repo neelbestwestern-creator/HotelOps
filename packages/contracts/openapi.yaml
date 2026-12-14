@@ -143,6 +143,446 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAuditOutputList'
           description: ''
+  /api/v1/properties/{property_id}/checklists/:
+    get:
+      operationId: properties_checklists_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAssignmentOutputList'
+          description: ''
+    post:
+      operationId: properties_checklists_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignmentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/:
+    get:
+      operationId: properties_checklists_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOutput'
+          description: ''
+    patch:
+      operationId: properties_checklists_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnswersInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAnswersInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAnswersInput'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/history/:
+    get:
+      operationId: properties_checklists_history_list
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSubmissionOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/photos/:
+    post:
+      operationId: properties_checklists_photos_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOutput'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/review/:
+    post:
+      operationId: properties_checklists_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/submit/:
+    post:
+      operationId: properties_checklists_submit_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SubmitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SubmitInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionOutput'
+          description: ''
+  /api/v1/properties/{property_id}/checklists/{id}/waive/:
+    post:
+      operationId: properties_checklists_waive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaiverInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaiverInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaiverInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/evidence/{evidence_id}/:
+    get:
+      operationId: properties_evidence_retrieve
+      parameters:
+      - in: path
+        name: evidence_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/properties/{property_id}/handover/:
+    get:
+      operationId: properties_handover_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHandoverOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/handover/{id}/resolve/:
+    post:
+      operationId: properties_handover_resolve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResolutionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandoverOutput'
+          description: ''
+  /api/v1/properties/{property_id}/participants/:
+    get:
+      operationId: properties_participants_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedParticipantOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/summary/:
+    get:
+      operationId: properties_summary_retrieve
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SummaryOutput'
+          description: ''
   /api/v1/properties/{property_id}/team/:
     get:
       operationId: properties_team_list
@@ -276,6 +716,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TemporaryOutput'
+          description: ''
+  /api/v1/properties/{property_id}/templates/:
+    get:
+      operationId: properties_templates_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTemplateOutputList'
+          description: ''
+    post:
+      operationId: properties_templates_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TemplateInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateOutput'
+          description: ''
+  /api/v1/properties/{property_id}/templates/{id}/publish/:
+    post:
+      operationId: properties_templates_publish_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateOutput'
           description: ''
   /api/v1/schema/:
     get:
@@ -435,6 +960,71 @@ components:
         * `revoke_sessions` - revoke_sessions
         * `deactivate` - deactivate
         * `reactivate` - reactivate
+    AnswerInput:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/StateEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 2000
+        evidence_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 8
+      required:
+      - state
+    AssignmentInput:
+      type: object
+      properties:
+        template_id:
+          type: integer
+        assignee_id:
+          type: integer
+        business_date:
+          type: string
+          format: date
+      required:
+      - assignee_id
+      - business_date
+      - template_id
+    AssignmentOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        template:
+          $ref: '#/components/schemas/TemplateOutput'
+        assignee_id:
+          type: integer
+        assignee_name:
+          type: string
+        business_date:
+          type: string
+          format: date
+        due_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+        answers: {}
+        waivers: {}
+        version:
+          type: integer
+      required:
+      - answers
+      - assignee_id
+      - assignee_name
+      - business_date
+      - due_at
+      - id
+      - status
+      - template
+      - version
+      - waivers
     AuditOutput:
       type: object
       properties:
@@ -465,6 +1055,18 @@ components:
           type: string
       required:
       - csrfToken
+    DecisionEnum:
+      enum:
+      - review
+      - approve
+      - return
+      - reopen
+      type: string
+      description: |-
+        * `review` - review
+        * `approve` - approve
+        * `return` - return
+        * `reopen` - reopen
     DepartmentEnum:
       enum:
       - front_desk
@@ -483,6 +1085,71 @@ components:
         * `breakfast` - Breakfast
         * `laundry` - Laundry
         * `accounting` - Accounting
+    EvidenceOutput:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        item_key:
+          type: string
+        size:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - item_key
+      - size
+    HandoverOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        assignment_id:
+          type: integer
+        item_key:
+          type: string
+        note:
+          type: string
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        resolution:
+          type: string
+      required:
+      - assignment_id
+      - id
+      - item_key
+      - note
+      - resolution
+      - resolved_at
+    ItemInput:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        label_en:
+          type: string
+          maxLength: 500
+        label_es:
+          type: string
+          maxLength: 500
+        photo_required:
+          type: boolean
+          default: false
+        inventory_required:
+          type: boolean
+          default: false
+      required:
+      - key
+      - label_en
+      - label_es
     LanguageEnum:
       enum:
       - en
@@ -526,6 +1193,29 @@ components:
       - must_change_password
       - properties
       - username
+    PaginatedAssignmentOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignmentOutput'
     PaginatedAuditOutputList:
       type: object
       required:
@@ -549,6 +1239,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditOutput'
+    PaginatedHandoverOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HandoverOutput'
+    PaginatedParticipantOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParticipantOutput'
+    PaginatedSubmissionOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubmissionOutput'
     PaginatedTeamOutputList:
       type: object
       required:
@@ -572,6 +1331,42 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TeamOutput'
+    PaginatedTemplateOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TemplateOutput'
+    ParticipantOutput:
+      type: object
+      properties:
+        user_id:
+          type: integer
+        username:
+          type: string
+        department:
+          type: string
+      required:
+      - department
+      - user_id
+      - username
     PasswordInput:
       type: object
       properties:
@@ -584,6 +1379,16 @@ components:
       required:
       - current_password
       - new_password
+    PatchedAnswersInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        answers:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AnswerInput'
     PatchedTeamUpdateInput:
       type: object
       properties:
@@ -596,6 +1401,19 @@ components:
           $ref: '#/components/schemas/DepartmentEnum'
         is_active:
           type: boolean
+    PhotoInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        item_key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - file
+      - item_key
     PropertyOutput:
       type: object
       properties:
@@ -619,6 +1437,29 @@ components:
       - name
       - permissions
       - role
+    ResolutionInput:
+      type: object
+      properties:
+        resolution:
+          type: string
+          maxLength: 2000
+      required:
+      - resolution
+    ReviewInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        decision:
+          $ref: '#/components/schemas/DecisionEnum'
+        reason:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - decision
+      - version
     RoleEnum:
       enum:
       - gm
@@ -629,6 +1470,63 @@ components:
         * `gm` - General manager
         * `supervisor` - Supervisor
         * `employee` - Employee
+    ShiftEnum:
+      enum:
+      - AM
+      - PM
+      - NA
+      type: string
+      description: |-
+        * `AM` - AM
+        * `PM` - PM
+        * `NA` - NA
+    StateEnum:
+      enum:
+      - done
+      - na
+      - exception
+      type: string
+      description: |-
+        * `done` - done
+        * `na` - na
+        * `exception` - exception
+    SubmissionOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        revision:
+          type: integer
+        snapshot: {}
+        submitted_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - revision
+      - snapshot
+      - submitted_at
+    SubmitInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - idempotency_key
+      - version
+    SummaryOutput:
+      type: object
+      properties:
+        counts: {}
+        overdue:
+          type: integer
+      required:
+      - counts
+      - overdue
     TeamActionInput:
       type: object
       properties:
@@ -724,6 +1622,98 @@ components:
       - user_id
       - username
       - version
+    TemplateInput:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          maxItems: 7
+          minItems: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInput'
+      required:
+      - department
+      - items
+      - key
+      - shift
+      - title_en
+      - title_es
+      - version
+      - weekdays
+    TemplateOutput:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        shift:
+          $ref: '#/components/schemas/ShiftEnum'
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          maxItems: 7
+          minItems: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInput'
+        id:
+          type: integer
+          readOnly: true
+        published:
+          type: boolean
+          readOnly: true
+      required:
+      - department
+      - id
+      - items
+      - key
+      - published
+      - shift
+      - title_en
+      - title_es
+      - version
+      - weekdays
     TemporaryOutput:
       type: object
       properties:
@@ -735,6 +1725,23 @@ components:
       required:
       - expires_at
       - temporary_password
+    WaiverInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        item_key:
+          type: string
+          maxLength: 80
+          pattern: ^[-a-zA-Z0-9_]+$
+        reason:
+          type: string
+          maxLength: 2000
+      required:
+      - item_key
+      - reason
+      - version
   securitySchemes:
     cookieJWT:
       type: apiKey

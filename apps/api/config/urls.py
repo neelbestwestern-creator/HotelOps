@@ -1,11 +1,12 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAdminUser
 from core.views import CsrfView, LoginView, LogoutView, RefreshView, MeView, PropertyView
 from core.team import TeamListView, TeamDetailView, TeamActionView, PasswordView, AuditView
 
 urlpatterns = [
+    path("api/v1/properties/<uuid:property_id>/", include("operations.urls")),
     path("admin/", admin.site.urls),
     path("api/v1/auth/csrf/", CsrfView.as_view()),
     path("api/v1/auth/login/", LoginView.as_view()),

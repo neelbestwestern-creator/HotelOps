@@ -31,7 +31,7 @@ jobs:
       - run: ruff check apps/api
       - run: python apps/api/manage.py check --settings=config.test_settings
       - run: python apps/api/manage.py makemigrations --check --dry-run --settings=config.test_settings
-      - run: pytest --cov=core --cov-report=term-missing --cov-fail-under=80 --junitxml=test-results/backend.xml
+      - run: pytest --cov=core --cov=operations --cov-report=term-missing --cov-fail-under=80 --junitxml=test-results/backend.xml
       - run: python apps/api/manage.py spectacular --settings=config.test_settings --file packages/contracts/openapi.yaml --validate --fail-on-warn
       - run: git diff --exit-code packages/contracts/openapi.yaml
       - uses: actions/upload-artifact@v4
