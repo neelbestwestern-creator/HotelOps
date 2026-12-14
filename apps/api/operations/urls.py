@@ -1,4 +1,5 @@
 from django.urls import path
+from .starters import StarterDraftView
 from .dashboard import (
     DashboardView,
     NotificationListView,
@@ -49,6 +50,7 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("templates/starter-drafts/", StarterDraftView.as_view()),
     path("dashboard/", DashboardView.as_view()),
     path("notifications/", NotificationListView.as_view()),
     path("notifications/<int:pk>/read/", NotificationReadView.as_view()),

@@ -97,6 +97,12 @@ class TemplatePublishView(APIView):
         membership_for(request.user, property_id, "manage_team")
         template = get_object_or_404(TemplateVersion.objects.select_for_update(), pk=pk, property_id=property_id)
         if not template.published:
+            from .reference import PENDING
+
+            if template.title_es.startswith(PENDING) or any(
+                item["label_es"].startswith(PENDING) for item in template.items
+            ):
+                raise ValidationError("Replace pending translations in a new version before publication.")
             template.published = True
             template.save()
             log(request.user, template.property, "checklist.template_published", template.pk)

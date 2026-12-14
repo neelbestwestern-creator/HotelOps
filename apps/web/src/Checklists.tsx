@@ -34,6 +34,7 @@ i18n.addResourceBundle(
   {
     templates: "Checklist templates",
     newTemplate: "New template",
+    starterDrafts: "Add breakfast / laundry drafts",
     publish: "Publish",
     newVersion: "New version",
     assignChecklist: "Assign checklist",
@@ -102,6 +103,7 @@ i18n.addResourceBundle(
   {
     templates: "Plantillas de tareas",
     newTemplate: "Nueva plantilla",
+    starterDrafts: "Agregar borradores de desayuno / lavandería",
     publish: "Publicar",
     newVersion: "Nueva versión",
     assignChecklist: "Asignar lista",
@@ -915,6 +917,14 @@ export function Checklists({
     onSuccess: () =>
       client.invalidateQueries({ queryKey: ["templates", property] }),
   });
+  const starters = useMutation({
+    mutationFn: () =>
+      write(`properties/${property}/templates/starter-drafts/`, {}),
+    onSuccess: () => {
+      setShowTemplates(true);
+      void client.invalidateQueries({ queryKey: ["templates", property] });
+    },
+  });
   return (
     <Box sx={{ mt: 3 }}>
       <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
@@ -932,6 +942,12 @@ export function Checklists({
             <Button onClick={() => setTemplateEditor(true)}>
               {t("newTemplate")}
             </Button>
+            <Button
+              disabled={starters.isPending}
+              onClick={() => starters.mutate()}
+            >
+              {t("starterDrafts")}
+            </Button>
           </>
         )}
       </Stack>
@@ -940,6 +956,9 @@ export function Checklists({
       )}
       {publish.isError && (
         <Alert severity="error">{publish.error.message}</Alert>
+      )}
+      {starters.error && (
+        <Alert severity="error">{starters.error.message}</Alert>
       )}
       {showTemplates && (
         <Stack spacing={2} sx={{ mb: 3 }}>

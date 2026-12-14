@@ -2656,6 +2656,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/TemplateOutput'
           description: ''
+  /api/v1/properties/{property_id}/templates/starter-drafts/:
+    post:
+      operationId: properties_templates_starter_drafts_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateOutput'
+          description: ''
   /api/v1/properties/{property_id}/work/:
     get:
       operationId: properties_work_list
