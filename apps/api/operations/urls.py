@@ -1,4 +1,13 @@
 from django.urls import path
+from .inventory import (
+    SKUListView,
+    SKUDetailView,
+    CountListView,
+    PurchaseListView,
+    PurchaseActionView,
+    ReceiptView,
+    PurchaseExportView,
+)
 from .checklists import (
     TemplateListView,
     TemplatePublishView,
@@ -17,6 +26,13 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("inventory/skus/", SKUListView.as_view()),
+    path("inventory/skus/<int:pk>/", SKUDetailView.as_view()),
+    path("inventory/counts/", CountListView.as_view()),
+    path("inventory/purchases/", PurchaseListView.as_view()),
+    path("inventory/purchases/<int:pk>/action/", PurchaseActionView.as_view()),
+    path("inventory/purchases/<int:pk>/receive/", ReceiptView.as_view()),
+    path("inventory/purchases/<int:pk>/export/<str:kind>/", PurchaseExportView.as_view()),
     path("templates/", TemplateListView.as_view()),
     path("templates/<int:pk>/publish/", TemplatePublishView.as_view()),
     path("checklists/", AssignmentListView.as_view()),

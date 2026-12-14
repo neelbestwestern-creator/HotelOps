@@ -102,3 +102,78 @@ class Handover(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["assignment", "item_key"], name="handover_item_unique")]
+
+
+class InventorySKU(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    code = models.CharField(max_length=80)
+    name = models.CharField(max_length=200)
+    vendor = models.CharField(max_length=200, blank=True)
+    target = models.PositiveIntegerField(default=0)
+    pack_size = models.PositiveIntegerField(default=1)
+    round_to_pack = models.BooleanField(default=True)
+    unit_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    active = models.BooleanField(default=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "code"], name="sku_code_unique"),
+            models.CheckConstraint(condition=models.Q(pack_size__gt=0), name="sku_pack_positive"),
+            models.CheckConstraint(condition=models.Q(unit_cost__gte=0), name="sku_cost_nonnegative"),
+        ]
+
+
+class InventoryCount(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    business_date = models.DateField()
+    revision = models.PositiveIntegerField(default=1)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    idempotency_key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    snapshot = models.JSONField()
+    correction_reason = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "business_date", "revision"], name="count_revision_unique"),
+            models.UniqueConstraint(fields=["property", "idempotency_key"], name="count_request_unique"),
+        ]
+
+
+class PurchaseDraft(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    count = models.ForeignKey(InventoryCount, on_delete=models.PROTECT)
+    business_date = models.DateField()
+    status = models.CharField(max_length=20, default="draft")
+    snapshot = models.JSONField()
+    version = models.PositiveIntegerField(default=1)
+    order_reference = models.CharField(max_length=200, blank=True)
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "business_date"], name="purchase_week_unique")]
+
+
+class PurchaseLine(models.Model):
+    purchase = models.ForeignKey(PurchaseDraft, on_delete=models.PROTECT, related_name="lines")
+    sku = models.ForeignKey(InventorySKU, on_delete=models.PROTECT)
+    ordered_units = models.PositiveIntegerField()
+    received_units = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["purchase", "sku"], name="purchase_line_unique")]
+
+
+class Receipt(models.Model):
+    line = models.ForeignKey(PurchaseLine, on_delete=models.PROTECT)
+    received_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    units = models.PositiveIntegerField()
+    discrepancy = models.TextField(blank=True)
+    idempotency_key = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["line", "idempotency_key"], name="receipt_request_unique")]

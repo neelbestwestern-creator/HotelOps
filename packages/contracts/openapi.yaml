@@ -535,6 +535,332 @@ paths:
               schema:
                 $ref: '#/components/schemas/HandoverOutput'
           description: ''
+  /api/v1/properties/{property_id}/inventory/counts/:
+    get:
+      operationId: properties_inventory_counts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCountOutputList'
+          description: ''
+    post:
+      operationId: properties_inventory_counts_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CountInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CountOutput'
+          description: ''
+  /api/v1/properties/{property_id}/inventory/purchases/:
+    get:
+      operationId: properties_inventory_purchases_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPurchaseOutputList'
+          description: ''
+    post:
+      operationId: properties_inventory_purchases_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/inventory/purchases/{id}/action/:
+    post:
+      operationId: properties_inventory_purchases_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurchaseActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PurchaseActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PurchaseActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/inventory/purchases/{id}/export/{kind}/:
+    get:
+      operationId: properties_inventory_purchases_export_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/properties/{property_id}/inventory/purchases/{id}/receive/:
+    post:
+      operationId: properties_inventory_purchases_receive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReceiptInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReceiptInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReceiptInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/inventory/skus/:
+    get:
+      operationId: properties_inventory_skus_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedSKUOutputList'
+          description: ''
+    post:
+      operationId: properties_inventory_skus_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SKUInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SKUInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SKUInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SKUOutput'
+          description: ''
+  /api/v1/properties/{property_id}/inventory/skus/{id}/:
+    patch:
+      operationId: properties_inventory_skus_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSKUUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSKUUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSKUUpdate'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SKUOutput'
+          description: ''
   /api/v1/properties/{property_id}/participants/:
     get:
       operationId: properties_participants_list
@@ -948,18 +1274,6 @@ paths:
           description: ''
 components:
   schemas:
-    ActionEnum:
-      enum:
-      - reset_password
-      - revoke_sessions
-      - deactivate
-      - reactivate
-      type: string
-      description: |-
-        * `reset_password` - reset_password
-        * `revoke_sessions` - revoke_sessions
-        * `deactivate` - deactivate
-        * `reactivate` - reactivate
     AnswerInput:
       type: object
       properties:
@@ -1048,6 +1362,62 @@ components:
       - action
       - created_at
       - id
+    CountInput:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        idempotency_key:
+          type: string
+          format: uuid
+        correction_reason:
+          type: string
+          default: ''
+          maxLength: 2000
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountLineInput'
+      required:
+      - business_date
+      - idempotency_key
+      - lines
+    CountLineInput:
+      type: object
+      properties:
+        sku_id:
+          type: integer
+        sellable:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+      required:
+      - sellable
+      - sku_id
+    CountOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        business_date:
+          type: string
+          format: date
+        revision:
+          type: integer
+        snapshot: {}
+        created_at:
+          type: string
+          format: date-time
+        correction_reason:
+          type: string
+      required:
+      - business_date
+      - correction_reason
+      - created_at
+      - id
+      - revision
+      - snapshot
     CsrfOutput:
       type: object
       properties:
@@ -1239,6 +1609,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditOutput'
+    PaginatedCountOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CountOutput'
     PaginatedHandoverOutputList:
       type: object
       required:
@@ -1285,6 +1678,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ParticipantOutput'
+    PaginatedPurchaseOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseOutput'
+    PaginatedSKUOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SKUOutput'
     PaginatedSubmissionOutputList:
       type: object
       required:
@@ -1389,6 +1828,40 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/AnswerInput'
+    PatchedSKUUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 200
+        vendor:
+          type: string
+          default: ''
+          maxLength: 200
+        target:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        pack_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        round_to_pack:
+          type: boolean
+          default: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+          default: true
+        version:
+          type: integer
+          minimum: 1
     PatchedTeamUpdateInput:
       type: object
       properties:
@@ -1437,6 +1910,104 @@ components:
       - name
       - permissions
       - role
+    PurchaseActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/PurchaseActionInputActionEnum'
+        reference:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - action
+      - version
+    PurchaseActionInputActionEnum:
+      enum:
+      - approve
+      - mark_ordered
+      - cancel
+      type: string
+      description: |-
+        * `approve` - approve
+        * `mark_ordered` - mark_ordered
+        * `cancel` - cancel
+    PurchaseInput:
+      type: object
+      properties:
+        count_id:
+          type: integer
+      required:
+      - count_id
+    PurchaseLineOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        sku_id:
+          type: integer
+        name:
+          type: string
+        ordered_units:
+          type: integer
+        received_units:
+          type: integer
+      required:
+      - id
+      - name
+      - ordered_units
+      - received_units
+      - sku_id
+    PurchaseOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        business_date:
+          type: string
+          format: date
+        status:
+          type: string
+        version:
+          type: integer
+        snapshot: {}
+        order_reference:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseLineOutput'
+      required:
+      - business_date
+      - id
+      - lines
+      - order_reference
+      - snapshot
+      - status
+      - version
+    ReceiptInput:
+      type: object
+      properties:
+        line_id:
+          type: integer
+        units:
+          type: integer
+          maximum: 1000000
+          minimum: 1
+        discrepancy:
+          type: string
+          default: ''
+          maxLength: 2000
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - idempotency_key
+      - line_id
+      - units
     ResolutionInput:
       type: object
       properties:
@@ -1470,6 +2041,88 @@ components:
         * `gm` - General manager
         * `supervisor` - Supervisor
         * `employee` - Employee
+    SKUInput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 200
+        vendor:
+          type: string
+          default: ''
+          maxLength: 200
+        target:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        pack_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        round_to_pack:
+          type: boolean
+          default: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+          default: true
+      required:
+      - code
+      - name
+      - pack_size
+      - target
+      - unit_cost
+    SKUOutput:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 80
+        name:
+          type: string
+          maxLength: 200
+        vendor:
+          type: string
+          default: ''
+          maxLength: 200
+        target:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        pack_size:
+          type: integer
+          maximum: 10000
+          minimum: 1
+        round_to_pack:
+          type: boolean
+          default: true
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        active:
+          type: boolean
+          default: true
+        id:
+          type: integer
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - code
+      - id
+      - name
+      - pack_size
+      - target
+      - unit_cost
+      - version
     ShiftEnum:
       enum:
       - AM
@@ -1531,9 +2184,21 @@ components:
       type: object
       properties:
         action:
-          $ref: '#/components/schemas/ActionEnum'
+          $ref: '#/components/schemas/TeamActionInputActionEnum'
       required:
       - action
+    TeamActionInputActionEnum:
+      enum:
+      - reset_password
+      - revoke_sessions
+      - deactivate
+      - reactivate
+      type: string
+      description: |-
+        * `reset_password` - reset_password
+        * `revoke_sessions` - revoke_sessions
+        * `deactivate` - deactivate
+        * `reactivate` - reactivate
     TeamCreateInput:
       type: object
       properties:

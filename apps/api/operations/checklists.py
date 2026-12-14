@@ -260,11 +260,12 @@ class SubmitView(APIView):
             if item["photo_required"] and not answer["evidence_ids"]:
                 raise ValidationError("Required photo evidence is missing.")
             if item["inventory_required"]:
-                # Inventory service supplies an approved count record in the next increment.
-                from django.apps import apps
+                from .models import InventoryCount
 
-                if not apps.is_installed("inventory"):
-                    raise ValidationError("Inventory counting is not configured; a GM waiver is required.")
+                if not InventoryCount.objects.filter(
+                    property=assignment.property, business_date=assignment.business_date
+                ).exists():
+                    raise ValidationError("Submit the Sunday inventory count or obtain a GM waiver.")
         submission = Submission.objects.create(
             assignment=assignment,
             revision=assignment.submissions.count() + 1,

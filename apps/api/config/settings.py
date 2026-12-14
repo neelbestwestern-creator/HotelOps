@@ -112,6 +112,14 @@ CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 CELERY_TASK_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TIMEZONE = TIME_ZONE
+from celery.schedules import crontab  # noqa: E402
+
+CELERY_BEAT_SCHEDULE = {
+    "monday-purchase-drafts": {
+        "task": "operations.tasks.monday_purchase_drafts",
+        "schedule": crontab(hour=7, minute=0, day_of_week="monday"),
+    }
+}
 CLAMD_HOST = os.getenv("CLAMD_HOST", "127.0.0.1")
 CLAMD_PORT = int(os.getenv("CLAMD_PORT", "3310"))
 STORAGES = {
