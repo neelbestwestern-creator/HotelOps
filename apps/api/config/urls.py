@@ -4,6 +4,7 @@ from drf_spectacular.views import SpectacularAPIView
 from rest_framework.permissions import IsAdminUser
 from core.views import CsrfView, LoginView, LogoutView, RefreshView, MeView, PropertyView
 from core.team import TeamListView, TeamDetailView, TeamActionView, PasswordView, AuditView
+from core.team import ExistingAssignmentView, ProfileView
 
 urlpatterns = [
     path("api/v1/properties/<uuid:property_id>/", include("operations.urls")),
@@ -15,6 +16,8 @@ urlpatterns = [
     path("api/v1/me/", MeView.as_view()),
     path("api/v1/auth/password/", PasswordView.as_view()),
     path("api/v1/properties/<uuid:property_id>/team/", TeamListView.as_view()),
+    path("api/v1/properties/<uuid:property_id>/team/assign-existing/", ExistingAssignmentView.as_view()),
+    path("api/v1/properties/<uuid:property_id>/team/<int:pk>/profile/", ProfileView.as_view()),
     path("api/v1/properties/<uuid:property_id>/team/<int:pk>/", TeamDetailView.as_view()),
     path("api/v1/properties/<uuid:property_id>/team/<int:pk>/action/", TeamActionView.as_view()),
     path("api/v1/properties/<uuid:property_id>/audit/", AuditView.as_view()),

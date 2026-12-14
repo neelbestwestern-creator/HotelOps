@@ -2500,6 +2500,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/TemporaryOutput'
           description: ''
+  /api/v1/properties/{property_id}/team/{id}/profile/:
+    put:
+      operationId: properties_team_profile_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamOutput'
+          description: ''
+  /api/v1/properties/{property_id}/team/assign-existing/:
+    post:
+      operationId: properties_team_assign_existing_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExistingAssignmentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExistingAssignmentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExistingAssignmentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamOutput'
+          description: ''
   /api/v1/properties/{property_id}/templates/:
     get:
       operationId: properties_templates_list
@@ -3496,6 +3567,20 @@ components:
       - id
       - item_key
       - size
+    ExistingAssignmentInput:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 150
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+      required:
+      - department
+      - role
+      - username
     ExpenseActionInput:
       type: object
       properties:
@@ -4984,6 +5069,29 @@ components:
         * `low` - low
         * `normal` - normal
         * `urgent` - urgent
+    ProfileInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        email:
+          type: string
+          format: email
+        language:
+          $ref: '#/components/schemas/LanguageEnum'
+      required:
+      - email
+      - first_name
+      - language
+      - last_name
+      - version
     PropertyOutput:
       type: object
       properties:
@@ -5633,6 +5741,26 @@ components:
         * `revoke_sessions` - revoke_sessions
         * `deactivate` - deactivate
         * `reactivate` - reactivate
+    TeamAssignmentOutput:
+      type: object
+      properties:
+        property_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        role:
+          type: string
+        department:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - code
+      - department
+      - is_active
+      - property_id
+      - role
     TeamCreateInput:
       type: object
       properties:
@@ -5710,11 +5838,25 @@ components:
         must_change_password:
           type: boolean
           readOnly: true
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+        assignments:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamAssignmentOutput'
+          readOnly: true
       required:
       - account_active
+      - assignments
       - email
+      - first_name
       - id
       - language
+      - last_name
       - must_change_password
       - name
       - role
@@ -5821,9 +5963,6 @@ components:
         expires_at:
           type: string
           format: date-time
-      required:
-      - expires_at
-      - temporary_password
     WaiverInput:
       type: object
       properties:

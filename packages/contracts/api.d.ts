@@ -1044,6 +1044,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/team/{id}/profile/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["properties_team_profile_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/team/assign-existing/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_team_assign_existing_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/templates/": {
         parameters: {
             query?: never;
@@ -1420,6 +1452,11 @@ export interface components {
             size: number;
             /** Format: date-time */
             created_at: string;
+        };
+        ExistingAssignmentInput: {
+            username: string;
+            role: components["schemas"]["RoleEnum"];
+            department: components["schemas"]["DepartmentEnum"];
         };
         ExpenseActionInput: {
             version: number;
@@ -2171,6 +2208,14 @@ export interface components {
          * @enum {string}
          */
         PriorityEnum: "low" | "normal" | "urgent";
+        ProfileInput: {
+            version: number;
+            first_name: string;
+            last_name: string;
+            /** Format: email */
+            email: string;
+            language: components["schemas"]["LanguageEnum"];
+        };
         PropertyOutput: {
             /** Format: uuid */
             id: string;
@@ -2454,6 +2499,14 @@ export interface components {
          * @enum {string}
          */
         TeamActionInputActionEnum: "reset_password" | "revoke_sessions" | "deactivate" | "reactivate";
+        TeamAssignmentOutput: {
+            /** Format: uuid */
+            property_id: string;
+            code: string;
+            role: string;
+            department: string;
+            is_active: boolean;
+        };
         TeamCreateInput: {
             username: string;
             /** Format: email */
@@ -2481,6 +2534,9 @@ export interface components {
             readonly account_active: boolean;
             readonly version: number;
             readonly must_change_password: boolean;
+            readonly first_name: string;
+            readonly last_name: string;
+            readonly assignments: components["schemas"]["TeamAssignmentOutput"][];
         };
         TemplateInput: {
             key: string;
@@ -2505,9 +2561,9 @@ export interface components {
             readonly published: boolean;
         };
         TemporaryOutput: {
-            temporary_password: string;
+            temporary_password?: string;
             /** Format: date-time */
-            expires_at: string;
+            expires_at?: string;
         };
         WaiverInput: {
             version: number;
@@ -4678,6 +4734,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemporaryOutput"];
+                };
+            };
+        };
+    };
+    properties_team_profile_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProfileInput"];
+                "multipart/form-data": components["schemas"]["ProfileInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOutput"];
+                };
+            };
+        };
+    };
+    properties_team_assign_existing_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExistingAssignmentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExistingAssignmentInput"];
+                "multipart/form-data": components["schemas"]["ExistingAssignmentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOutput"];
                 };
             };
         };

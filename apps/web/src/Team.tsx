@@ -33,6 +33,8 @@ i18n.addResourceBundle(
     team: "Team",
     audit: "Audit history",
     createUser: "Add employee",
+    assignExisting: "Assign existing employee to this hotel",
+    editProfile: "Edit profile",
     search: "Search team",
     name: "Name",
     firstName: "First name",
@@ -87,6 +89,8 @@ i18n.addResourceBundle(
     team: "Equipo",
     audit: "Historial de auditoría",
     createUser: "Agregar empleado",
+    assignExisting: "Asignar empleado existente a este hotel",
+    editProfile: "Editar perfil",
     search: "Buscar equipo",
     name: "Nombre",
     firstName: "Nombre",
@@ -342,6 +346,118 @@ function CreateEmployee({
   );
 }
 
+function IdentityForm({
+  property,
+  member,
+  onClose,
+}: {
+  property: string;
+  member: Member | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const save = useMutation({
+    mutationFn: (values: Record<string, FormDataEntryValue>) =>
+      write(
+        member
+          ? `properties/${property}/team/${member.id}/profile/`
+          : `properties/${property}/team/assign-existing/`,
+        member ? { ...values, version: member.version } : values,
+        member ? "PUT" : "POST",
+      ),
+    onSuccess: () => {
+      void client.invalidateQueries({ queryKey: ["team"] });
+      void client.invalidateQueries({ queryKey: ["me"] });
+      onClose();
+    },
+  });
+  return (
+    <Dialog open onClose={onClose} fullWidth>
+      <DialogTitle>{t(member ? "editProfile" : "assignExisting")}</DialogTitle>
+      <DialogContent>
+        <Stack
+          component="form"
+          id="identity-form"
+          spacing={2}
+          sx={{ pt: 2 }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            save.mutate(Object.fromEntries(new FormData(e.currentTarget)));
+          }}
+        >
+          {member ? (
+            <>
+              <TextField
+                required
+                name="first_name"
+                label={t("firstName")}
+                defaultValue={member.first_name}
+              />
+              <TextField
+                name="last_name"
+                label={t("lastName")}
+                defaultValue={member.last_name}
+              />
+              <TextField
+                required
+                name="email"
+                type="email"
+                label={t("email")}
+                defaultValue={member.email}
+              />
+              <TextField
+                select
+                name="language"
+                label={t("language")}
+                defaultValue={member.language}
+              >
+                <MenuItem value="en">English</MenuItem>
+                <MenuItem value="es">Español</MenuItem>
+              </TextField>
+            </>
+          ) : (
+            <>
+              <TextField required name="username" label={t("username")} />
+              <TextField
+                select
+                name="role"
+                label={t("role")}
+                defaultValue="employee"
+              >
+                {roles.map((role) => (
+                  <MenuItem key={role} value={role}>
+                    {t(role)}
+                  </MenuItem>
+                ))}
+              </TextField>
+              <TextField
+                select
+                name="department"
+                label={t("department")}
+                defaultValue="front_desk"
+              >
+                {departments.map((department) => (
+                  <MenuItem key={department} value={department}>
+                    {t(department)}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </>
+          )}
+          {save.error && <Alert severity="error">{save.error.message}</Alert>}
+        </Stack>
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClose}>{t("cancel")}</Button>
+        <Button type="submit" form="identity-form" disabled={save.isPending}>
+          {t("save")}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+}
+
 export function Team({
   property,
   properties,
@@ -355,6 +471,7 @@ export function Team({
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("");
   const [creating, setCreating] = useState(false);
+  const [identity, setIdentity] = useState<Member | "existing" | null>(null);
   const [editing, setEditing] = useState<Member | null>(null);
   const [action, setAction] = useState<{ member: Member; name: string } | null>(
     null,
@@ -404,7 +521,12 @@ export function Team({
   });
   return (
     <Box sx={{ mt: 3 }}>
-      <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{ mb: 3, flexWrap: "wrap" }}
+      >
         <TextField
           label={t("search")}
           value={search}
@@ -433,6 +555,9 @@ export function Team({
         <Button variant="contained" onClick={() => setCreating(true)}>
           {t("createUser")}
         </Button>
+        <Button onClick={() => setIdentity("existing")}>
+          {t("assignExisting")}
+        </Button>
       </Stack>
       {list.isError && <Alert severity="error">{t("unavailable")}</Alert>}
       <Box sx={{ overflowX: "auto" }}>
@@ -452,6 +577,16 @@ export function Team({
                   <Typography variant="caption" display="block">
                     {member.username} · {member.email}
                   </Typography>
+                  {member.assignments?.map((assignment) => (
+                    <Typography
+                      variant="caption"
+                      display="block"
+                      key={assignment.property_id}
+                    >
+                      {assignment.code} · {t(assignment.role)} ·{" "}
+                      {t(assignment.department)}
+                    </Typography>
+                  ))}
                 </TableCell>
                 <TableCell>{t(member.role)}</TableCell>
                 <TableCell>{t(member.department ?? "front_desk")}</TableCell>
@@ -463,6 +598,9 @@ export function Team({
                   )}
                 </TableCell>
                 <TableCell>
+                  <Button onClick={() => setIdentity(member)}>
+                    {t("editProfile")}
+                  </Button>
                   <Button
                     onClick={() => {
                       update.reset();
@@ -522,6 +660,13 @@ export function Team({
             setTemporary(value);
             void invalidate();
           }}
+        />
+      )}
+      {identity && (
+        <IdentityForm
+          property={property}
+          member={identity === "existing" ? null : identity}
+          onClose={() => setIdentity(null)}
         />
       )}
       <Dialog open={!!temporary} onClose={() => setTemporary(null)}>

@@ -6,7 +6,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView
@@ -63,6 +63,14 @@ def issue_temporary(user):
     return password
 
 
+class TeamAssignmentOutput(serializers.Serializer):
+    property_id = serializers.UUIDField()
+    code = serializers.CharField()
+    role = serializers.CharField()
+    department = serializers.CharField()
+    is_active = serializers.BooleanField()
+
+
 class TeamOutput(serializers.ModelSerializer):
     version = serializers.IntegerField(read_only=True, min_value=1, max_value=2147483647)
     username = serializers.CharField(source="user.username", read_only=True)
@@ -72,6 +80,24 @@ class TeamOutput(serializers.ModelSerializer):
     account_active = serializers.BooleanField(source="user.is_active", read_only=True)
     language = serializers.CharField(source="user.language", read_only=True)
     must_change_password = serializers.BooleanField(source="user.must_change_password", read_only=True)
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    assignments = serializers.SerializerMethodField()
+
+    @extend_schema_field(TeamAssignmentOutput(many=True))
+    def get_assignments(self, obj):
+        allowed = self.context.get("managed_ids", [obj.property_id])
+        return [
+            {
+                "property_id": str(member.property_id),
+                "code": member.property.code,
+                "role": member.role,
+                "department": member.department,
+                "is_active": member.is_active,
+            }
+            for member in obj.user.memberships.all()
+            if member.property_id in allowed
+        ]
 
     class Meta:
         model = Membership
@@ -88,6 +114,9 @@ class TeamOutput(serializers.ModelSerializer):
             "account_active",
             "version",
             "must_change_password",
+            "first_name",
+            "last_name",
+            "assignments",
         ]
 
 
@@ -103,18 +132,22 @@ class TeamCreateInput(serializers.Serializer):
 
 
 class TemporaryOutput(serializers.Serializer):
-    temporary_password = serializers.CharField()
-    expires_at = serializers.DateTimeField()
+    temporary_password = serializers.CharField(required=False)
+    expires_at = serializers.DateTimeField(required=False)
 
 
 class TeamListView(ListAPIView):
     serializer_class = TeamOutput
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), "managed_ids": managed_properties(self.request.user)}
 
     def get_queryset(self):
         membership_for(self.request.user, self.kwargs["property_id"], "manage_team")
         rows = (
             Membership.objects.filter(property_id=self.kwargs["property_id"])
             .select_related("user")
+            .prefetch_related("user__memberships__property")
             .order_by("user__username")
         )
         search = self.request.query_params.get("search", "")[:150]
@@ -225,6 +258,76 @@ class TeamActionView(APIView):
         response = Response(result)
         response["Cache-Control"] = "no-store"
         return response
+
+
+class ExistingAssignmentInput(serializers.Serializer):
+    username = serializers.CharField(max_length=150)
+    role = serializers.ChoiceField(choices=Membership.Role.choices)
+    department = serializers.ChoiceField(choices=Membership._meta.get_field("department").choices)
+
+
+class ExistingAssignmentView(APIView):
+    @extend_schema(request=ExistingAssignmentInput, responses={201: TeamOutput})
+    @transaction.atomic
+    def post(self, request, property_id):
+        member = membership_for(request.user, property_id, "manage_team")
+        data = ExistingAssignmentInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        target = get_object_or_404(User, username=values["username"].strip().lower())
+        ids = set(target.memberships.values_list("property_id", flat=True)) | {member.property_id}
+        list(Property.objects.select_for_update().filter(pk__in=ids).order_by("pk"))
+        target = User.objects.select_for_update().get(pk=target.pk)
+        require_full_control(request.user, target)
+        if target.memberships.exclude(property__company=member.property.company).exists():
+            raise PermissionDenied("An identity cannot be transferred across companies through hotel administration.")
+        if target.memberships.filter(property_id=property_id).exists():
+            raise Conflict("This employee already has an assignment here. Edit that assignment instead.")
+        row = Membership.objects.create(
+            user=target, property=member.property, role=values["role"], department=values["department"]
+        )
+        log(request.user, member.property, "team.assignment_added", target.pk)
+        return Response(TeamOutput(row).data, status=201)
+
+
+class ProfileInput(serializers.Serializer):
+    version = serializers.IntegerField(min_value=1)
+    first_name = serializers.CharField(max_length=150)
+    last_name = serializers.CharField(max_length=150, allow_blank=True)
+    email = serializers.EmailField()
+    language = serializers.ChoiceField(choices=["en", "es"])
+
+
+class ProfileView(APIView):
+    @extend_schema(request=ProfileInput, responses=TeamOutput)
+    @transaction.atomic
+    def put(self, request, property_id, pk):
+        membership_for(request.user, property_id, "manage_team")
+        member = get_object_or_404(Membership, pk=pk, property_id=property_id)
+        props = list(Property.objects.select_for_update().filter(membership__user_id=member.user_id).order_by("pk"))
+        target = User.objects.select_for_update().get(pk=member.user_id)
+        require_full_control(request.user, target)
+        data = ProfileInput(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        member.refresh_from_db()
+        if values.pop("version") != member.version:
+            raise Conflict("This employee changed. Reload before editing.")
+        values["email"] = values["email"].strip().lower()
+        for key, value in values.items():
+            setattr(target, key, value)
+        try:
+            with transaction.atomic():
+                target.save()
+        except IntegrityError as exc:
+            raise Conflict("That email address already belongs to another identity.") from exc
+        for assignment in target.memberships.all():
+            assignment.version += 1
+            assignment.save()
+        for prop in props:
+            log(request.user, prop, "team.profile_updated", target.pk)
+        member = Membership.objects.select_related("user", "property").get(pk=pk)
+        return Response(TeamOutput(member).data)
 
 
 class PasswordInput(serializers.Serializer):

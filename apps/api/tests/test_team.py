@@ -40,6 +40,37 @@ def create_data(*props):
     }
 
 
+def test_existing_property_assignment_and_profile_versions(team):
+    client, _, one, two, member = team
+    values = {"username": "worker", "role": "employee", "department": "night_audit"}
+    created = client.post(path(two, "assign-existing/"), values)
+    assert created.status_code == 201
+    assert User.objects.filter(username="worker").count() == 1
+    assert client.post(path(two, "assign-existing/"), values).status_code == 409
+    members = client.get(path(one)).data["results"]
+    row = next(item for item in members if item["username"] == "worker")
+    assert len(row["assignments"]) == 2
+    profile = {
+        "version": row["version"],
+        "first_name": "Updated",
+        "last_name": "Worker",
+        "email": "updated@example.invalid",
+        "language": "es",
+    }
+    assert client.put(path(one, f"{member.pk}/profile/"), profile).status_code == 200
+    assert client.put(path(one, f"{member.pk}/profile/"), profile).status_code == 409
+    target = User.objects.get(pk=member.user_id)
+    assert target.language == "es"
+    assert all(assignment.version == 2 for assignment in target.memberships.all())
+    # Having a membership at another hotel is not authority to manage it.
+    actor = User.objects.get(username="sample")
+    assignment = actor.memberships.get(property=two)
+    assignment.role = "employee"
+    assignment.save()
+    profile["version"] = 2
+    assert client.put(path(one, f"{member.pk}/profile/"), profile).status_code == 403
+
+
 def test_create_dual_property_identity_and_temporary_change(team):
     client, gm, one, two, _ = team
     result = client.post(path(one), create_data(one, two), format="json")
