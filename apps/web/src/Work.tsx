@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Documents } from "./Finance";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -964,6 +965,20 @@ function WorkDetail({
               )}
             </>
           )}
+          <Documents
+            property={property}
+            path={`properties/${property}/work/${work.id}/`}
+            version={work.version}
+            evidence={work.evidence}
+            editable={!["closed", "cancelled"].includes(work.status)}
+            onUploaded={(file) =>
+              setWork({
+                ...work,
+                version: work.version + 1,
+                evidence: [...work.evidence, file],
+              })
+            }
+          />
           {work.history.map((event) => (
             <Card key={event.id}>
               <CardContent>

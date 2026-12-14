@@ -1791,6 +1791,7 @@ export interface components {
             /** Format: date */
             due_date: string;
             recurrence_days?: number | null;
+            evidence: components["schemas"]["EvidenceOutput"][];
             assignee_name?: string | null;
             id: number;
             status: string;

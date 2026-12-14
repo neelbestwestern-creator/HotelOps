@@ -4178,6 +4178,10 @@ components:
           maximum: 3650
           minimum: 1
           nullable: true
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceOutput'
         assignee_name:
           type: string
           nullable: true
@@ -4202,6 +4206,7 @@ components:
       - department
       - description
       - due_date
+      - evidence
       - history
       - id
       - kind

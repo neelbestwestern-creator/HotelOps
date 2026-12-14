@@ -13,6 +13,7 @@ from core.models import Membership
 from core.permissions import membership_for
 from core.team import Conflict, log
 from .models import Room, RoomJob, RoomInspection, WorkItem, WorkLog
+from .checklists import EvidenceOutput
 
 
 def supervisor(member, department):
@@ -264,6 +265,7 @@ class WorkLogOutput(serializers.Serializer):
 
 
 class WorkOutput(WorkInput):
+    evidence = EvidenceOutput(many=True)
     assignee_name = serializers.CharField(source="assignee.username", allow_null=True, default=None)
     id = serializers.IntegerField()
     status = serializers.CharField()
@@ -275,7 +277,9 @@ class WorkOutput(WorkInput):
 
 def work_rows(member):
     rows = (
-        WorkItem.objects.filter(property=member.property).prefetch_related("history__actor").order_by("due_date", "-id")
+        WorkItem.objects.filter(property=member.property)
+        .prefetch_related("history__actor", "evidence")
+        .order_by("due_date", "-id")
     )
     if member.role == "gm":
         return rows

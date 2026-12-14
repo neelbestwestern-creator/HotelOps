@@ -40,6 +40,7 @@ import { Team, Audit, PasswordForm } from "./Team";
 import { Checklists, Handover } from "./Checklists";
 import { Inventory } from "./Inventory";
 import { Housekeeping, WorkQueue } from "./Work";
+import { Finance, Chargebacks } from "./Finance";
 
 function Login() {
   const { t } = useTranslation();
@@ -274,7 +275,18 @@ function Workspace({ me }: { me: Me }) {
               </CardContent>
             </Card>
           </Box>
-          <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+          <Stack
+            direction="row"
+            spacing={2}
+            useFlexGap
+            sx={{ mt: 3, flexWrap: "wrap" }}
+          >
+            <Button onClick={() => setSection("finance")}>
+              {t("finance")}
+            </Button>
+            <Button onClick={() => setSection("chargebacks")}>
+              {t("chargebacks")}
+            </Button>
             <Button onClick={() => setSection("housekeeping")}>
               {t("housekeeping")}
             </Button>
@@ -335,6 +347,22 @@ function Workspace({ me }: { me: Me }) {
                 gm={property.data.role === "gm"}
               />
             )}
+          {section === "finance" && (
+            <Finance
+              key={selected.id}
+              property={selected.id}
+              role={property.data.role}
+              department={property.data.department}
+              userId={me.id}
+            />
+          )}
+          {section === "chargebacks" && (
+            <Chargebacks
+              key={selected.id}
+              property={selected.id}
+              role={property.data.role}
+            />
+          )}
           {section === "checklists" && (
             <Checklists
               key={selected.id}
