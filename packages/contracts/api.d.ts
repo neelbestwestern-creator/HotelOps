@@ -308,6 +308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/events/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_events_list"];
+        put?: never;
+        post: operations["properties_events_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/events/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["properties_events_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/evidence/{evidence_id}/": {
         parameters: {
             query?: never;
@@ -644,6 +676,22 @@ export interface paths {
         patch: operations["properties_inventory_skus_partial_update"];
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/metrics/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_metrics_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/participants/": {
         parameters: {
             query?: never;
@@ -686,6 +734,102 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["properties_payments_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/reports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_reports_list"];
+        put?: never;
+        post: operations["properties_reports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/reports/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_reports_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/reports/{id}/export/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_reports_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/revenue/policy/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_revenue_policy_retrieve"];
+        put: operations["properties_revenue_policy_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/revenue/recommendations/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_revenue_recommendations_list"];
+        put?: never;
+        post: operations["properties_revenue_recommendations_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/revenue/recommendations/{id}/review/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_revenue_recommendations_review_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1061,6 +1205,14 @@ export interface components {
          */
         DecisionEnum: "review" | "approve" | "return" | "reopen";
         /**
+         * @description * `unknown` - unknown
+         *     * `low` - low
+         *     * `moderate` - moderate
+         *     * `high` - high
+         * @enum {string}
+         */
+        DemandEnum: "unknown" | "low" | "moderate" | "high";
+        /**
          * @description * `front_desk` - Front Desk
          *     * `night_audit` - Night Audit
          *     * `housekeeping` - Housekeeping
@@ -1074,6 +1226,64 @@ export interface components {
         DocumentInput: {
             /** Format: uri */
             file: string;
+            version: number;
+        };
+        EventInput: {
+            title: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            venue: string;
+            /** Format: decimal */
+            distance_miles: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            last_checked_at: string;
+            demand: components["schemas"]["DemandEnum"];
+            rationale: string;
+            /** @default  */
+            historical_notes: string;
+        };
+        EventOutput: {
+            title: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            venue: string;
+            /** Format: decimal */
+            distance_miles: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            last_checked_at: string;
+            demand: components["schemas"]["DemandEnum"];
+            rationale: string;
+            /** @default  */
+            historical_notes: string;
+            id: number;
+            version: number;
+            readonly stale: boolean;
+        };
+        EventUpdate: {
+            title: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            venue: string;
+            /** Format: decimal */
+            distance_miles: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            last_checked_at: string;
+            demand: components["schemas"]["DemandEnum"];
+            rationale: string;
+            /** @default  */
+            historical_notes: string;
             version: number;
         };
         /**
@@ -1272,6 +1482,18 @@ export interface components {
             language: string;
             properties: components["schemas"]["PropertyOutput"][];
         };
+        MetricOutput: {
+            id: number;
+            dataset: string;
+            /** Format: date */
+            business_date: string;
+            dimension: string;
+            payload: unknown;
+            source_id: number;
+            /** Format: date-time */
+            source_time: string;
+            source_reference: string;
+        };
         /**
          * @description * `won` - won
          *     * `lost` - lost
@@ -1339,6 +1561,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["CountOutput"][];
         };
+        PaginatedEventOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["EventOutput"][];
+        };
         PaginatedExpenseOutputList: {
             /** @example 123 */
             count: number;
@@ -1399,6 +1636,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["IntegrationOutput"][];
         };
+        PaginatedMetricOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["MetricOutput"][];
+        };
         PaginatedParticipantOutputList: {
             /** @example 123 */
             count: number;
@@ -1443,6 +1695,36 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PurchaseOutput"][];
+        };
+        PaginatedRecommendationOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RecommendationOutput"][];
+        };
+        PaginatedReportOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ReportOutput"][];
         };
         PaginatedRoomJobOutputList: {
             /** @example 123 */
@@ -1645,10 +1927,28 @@ export interface components {
             version: number;
             resolution: string;
         };
+        /**
+         * @description * `weekly` - weekly
+         *     * `monthly` - monthly
+         *     * `annual` - annual
+         * @enum {string}
+         */
+        PeriodEnum: "weekly" | "monthly" | "annual";
         PhotoInput: {
             /** Format: uri */
             file: string;
             item_key: string;
+        };
+        PolicyInput: {
+            /** Format: decimal */
+            minimum: string;
+            /** Format: decimal */
+            maximum: string;
+            /** @default USD */
+            currency: string;
+            /** @default 24 */
+            max_age_hours: number;
+            version: number;
         };
         /**
          * @description * `low` - low
@@ -1720,6 +2020,67 @@ export interface components {
             discrepancy: string;
             /** Format: uuid */
             idempotency_key: string;
+        };
+        RecommendationInput: {
+            /** Format: date */
+            business_date: string;
+            room_type: string;
+        };
+        RecommendationOutput: {
+            /** Format: date */
+            business_date: string;
+            room_type: string;
+            id: number;
+            snapshot: unknown;
+            /** Format: decimal */
+            suggested_rate: string | null;
+            rationale: string;
+            confidence: string;
+            status: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            reviewed_at: string | null;
+            review_note: string;
+        };
+        RecommendationReviewInput: {
+            action: components["schemas"]["RecommendationReviewInputActionEnum"];
+            note: string;
+        };
+        /**
+         * @description * `approve` - approve
+         *     * `reject` - reject
+         * @enum {string}
+         */
+        RecommendationReviewInputActionEnum: "approve" | "reject";
+        ReportInput: {
+            property_ids: string[];
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            period: components["schemas"]["PeriodEnum"];
+            /** @default false */
+            to_date: boolean;
+            /** @default  */
+            executive_summary: string;
+            /** @default  */
+            action_plan: string;
+        };
+        ReportOutput: {
+            id: number;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            period: string;
+            to_date: boolean;
+            snapshot: unknown;
+            sha256: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            approved_at: string | null;
         };
         ResolutionInput: {
             resolution: string;
@@ -2551,6 +2912,85 @@ export interface operations {
             };
         };
     };
+    properties_events_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedEventOutputList"];
+                };
+            };
+        };
+    };
+    properties_events_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventInput"];
+                "multipart/form-data": components["schemas"]["EventInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOutput"];
+                };
+            };
+        };
+    };
+    properties_events_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["EventUpdate"];
+                "multipart/form-data": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventOutput"];
+                };
+            };
+        };
+    };
     properties_evidence_retrieve: {
         parameters: {
             query?: never;
@@ -3278,6 +3718,30 @@ export interface operations {
             };
         };
     };
+    properties_metrics_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedMetricOutputList"];
+                };
+            };
+        };
+    };
     properties_participants_list: {
         parameters: {
             query?: {
@@ -3377,6 +3841,230 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentOutput"];
+                };
+            };
+        };
+    };
+    properties_reports_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedReportOutputList"];
+                };
+            };
+        };
+    };
+    properties_reports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReportInput"];
+                "multipart/form-data": components["schemas"]["ReportInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOutput"];
+                };
+            };
+        };
+    };
+    properties_reports_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOutput"];
+                };
+            };
+        };
+    };
+    properties_reports_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                kind: string;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    properties_revenue_policy_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyInput"];
+                };
+            };
+        };
+    };
+    properties_revenue_policy_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PolicyInput"];
+                "multipart/form-data": components["schemas"]["PolicyInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyInput"];
+                };
+            };
+        };
+    };
+    properties_revenue_recommendations_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRecommendationOutputList"];
+                };
+            };
+        };
+    };
+    properties_revenue_recommendations_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecommendationInput"];
+                "multipart/form-data": components["schemas"]["RecommendationInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationOutput"];
+                };
+            };
+        };
+    };
+    properties_revenue_recommendations_review_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecommendationReviewInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecommendationReviewInput"];
+                "multipart/form-data": components["schemas"]["RecommendationReviewInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationOutput"];
                 };
             };
         };

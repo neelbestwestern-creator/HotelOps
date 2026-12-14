@@ -1,4 +1,13 @@
 from django.urls import path
+from .revenue import (
+    EventListView,
+    EventDetailView,
+    PolicyView,
+    RecommendationListView,
+    RecommendationReviewView,
+    MetricListView,
+)
+from .reports import ReportListView, ReportApproveView, ReportExportView
 from .imports import IntegrationListView, IntegrationDetailView, ImportListView, ImportConfirmView, DatasetView
 from .documents import DocumentView
 from .chargebacks import CaseListView, CaseDocumentView, CaseActionView, CasePacketView
@@ -31,6 +40,15 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("events/", EventListView.as_view()),
+    path("events/<int:pk>/", EventDetailView.as_view()),
+    path("revenue/policy/", PolicyView.as_view()),
+    path("revenue/recommendations/", RecommendationListView.as_view()),
+    path("revenue/recommendations/<int:pk>/review/", RecommendationReviewView.as_view()),
+    path("metrics/", MetricListView.as_view()),
+    path("reports/", ReportListView.as_view()),
+    path("reports/<int:pk>/approve/", ReportApproveView.as_view()),
+    path("reports/<int:pk>/export/<str:kind>/", ReportExportView.as_view()),
     path("integrations/", IntegrationListView.as_view()),
     path("integrations/datasets/", DatasetView.as_view()),
     path("integrations/<int:pk>/", IntegrationDetailView.as_view()),

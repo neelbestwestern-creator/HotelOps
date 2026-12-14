@@ -393,3 +393,64 @@ class MetricRecord(models.Model):
             )
         ]
         indexes = [models.Index(fields=["property", "dataset", "business_date"])]
+
+
+class Event(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    title = models.CharField(max_length=200)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    venue = models.CharField(max_length=200)
+    distance_miles = models.DecimalField(max_digits=7, decimal_places=2)
+    source_url = models.URLField(max_length=1000)
+    last_checked_at = models.DateTimeField()
+    demand = models.CharField(max_length=20)
+    rationale = models.TextField()
+    historical_notes = models.TextField(blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "source_url", "start_date"], name="event_source_unique")
+        ]
+
+
+class RatePolicy(models.Model):
+    property = models.OneToOneField(Property, on_delete=models.PROTECT)
+    minimum = models.DecimalField(max_digits=10, decimal_places=2)
+    maximum = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default="USD")
+    max_age_hours = models.PositiveIntegerField(default=24)
+    version = models.PositiveIntegerField(default=1)
+
+
+class Recommendation(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    business_date = models.DateField()
+    room_type = models.CharField(max_length=80)
+    snapshot = models.JSONField()
+    suggested_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True)
+    rationale = models.TextField()
+    confidence = models.CharField(max_length=20)
+    status = models.CharField(max_length=20, default="review")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reviewed_at = models.DateTimeField(null=True)
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True)
+    review_note = models.TextField(blank=True)
+
+
+class ReportSnapshot(models.Model):
+    company = models.ForeignKey("core.Company", on_delete=models.PROTECT)
+    properties = models.ManyToManyField(Property)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    period = models.CharField(max_length=20)
+    to_date = models.BooleanField(default=False)
+    snapshot = models.JSONField()
+    sha256 = models.CharField(max_length=64)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_reports")
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="approved_reports", null=True
+    )
+    approved_at = models.DateTimeField(null=True)

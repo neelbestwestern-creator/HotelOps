@@ -598,6 +598,103 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssignmentOutput'
           description: ''
+  /api/v1/properties/{property_id}/events/:
+    get:
+      operationId: properties_events_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventOutputList'
+          description: ''
+    post:
+      operationId: properties_events_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOutput'
+          description: ''
+  /api/v1/properties/{property_id}/events/{id}/:
+    put:
+      operationId: properties_events_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventUpdate'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventOutput'
+          description: ''
   /api/v1/properties/{property_id}/evidence/{evidence_id}/:
     get:
       operationId: properties_evidence_retrieve
@@ -1506,6 +1603,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/SKUOutput'
           description: ''
+  /api/v1/properties/{property_id}/metrics/:
+    get:
+      operationId: properties_metrics_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMetricOutputList'
+          description: ''
   /api/v1/properties/{property_id}/participants/:
     get:
       operationId: properties_participants_list
@@ -1629,6 +1753,277 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaymentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/reports/:
+    get:
+      operationId: properties_reports_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportOutputList'
+          description: ''
+    post:
+      operationId: properties_reports_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOutput'
+          description: ''
+  /api/v1/properties/{property_id}/reports/{id}/approve/:
+    post:
+      operationId: properties_reports_approve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReportOutput'
+          description: ''
+  /api/v1/properties/{property_id}/reports/{id}/export/{kind}/:
+    get:
+      operationId: properties_reports_export_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: kind
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/properties/{property_id}/revenue/policy/:
+    get:
+      operationId: properties_revenue_policy_retrieve
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyInput'
+          description: ''
+    put:
+      operationId: properties_revenue_policy_update
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PolicyInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyInput'
+          description: ''
+  /api/v1/properties/{property_id}/revenue/recommendations/:
+    get:
+      operationId: properties_revenue_recommendations_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRecommendationOutputList'
+          description: ''
+    post:
+      operationId: properties_revenue_recommendations_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendationInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecommendationInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecommendationInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationOutput'
+          description: ''
+  /api/v1/properties/{property_id}/revenue/recommendations/{id}/review/:
+    post:
+      operationId: properties_revenue_recommendations_review_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendationReviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecommendationReviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecommendationReviewInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecommendationOutput'
           description: ''
   /api/v1/properties/{property_id}/rooms/:
     get:
@@ -2642,6 +3037,18 @@ components:
         * `approve` - approve
         * `return` - return
         * `reopen` - reopen
+    DemandEnum:
+      enum:
+      - unknown
+      - low
+      - moderate
+      - high
+      type: string
+      description: |-
+        * `unknown` - unknown
+        * `low` - low
+        * `moderate` - moderate
+        * `high` - high
     DepartmentEnum:
       enum:
       - front_desk
@@ -2671,6 +3078,155 @@ components:
           minimum: 1
       required:
       - file
+      - version
+    EventInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        venue:
+          type: string
+          maxLength: 200
+        distance_miles:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        source_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        last_checked_at:
+          type: string
+          format: date-time
+        demand:
+          $ref: '#/components/schemas/DemandEnum'
+        rationale:
+          type: string
+          maxLength: 2000
+        historical_notes:
+          type: string
+          default: ''
+          maxLength: 2000
+      required:
+      - demand
+      - distance_miles
+      - end_date
+      - last_checked_at
+      - rationale
+      - source_url
+      - start_date
+      - title
+      - venue
+    EventOutput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        venue:
+          type: string
+          maxLength: 200
+        distance_miles:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        source_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        last_checked_at:
+          type: string
+          format: date-time
+        demand:
+          $ref: '#/components/schemas/DemandEnum'
+        rationale:
+          type: string
+          maxLength: 2000
+        historical_notes:
+          type: string
+          default: ''
+          maxLength: 2000
+        id:
+          type: integer
+        version:
+          type: integer
+        stale:
+          type: boolean
+          readOnly: true
+      required:
+      - demand
+      - distance_miles
+      - end_date
+      - id
+      - last_checked_at
+      - rationale
+      - source_url
+      - stale
+      - start_date
+      - title
+      - venue
+      - version
+    EventUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        venue:
+          type: string
+          maxLength: 200
+        distance_miles:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,5}(?:\.\d{0,2})?$
+        source_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        last_checked_at:
+          type: string
+          format: date-time
+        demand:
+          $ref: '#/components/schemas/DemandEnum'
+        rationale:
+          type: string
+          maxLength: 2000
+        historical_notes:
+          type: string
+          default: ''
+          maxLength: 2000
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - demand
+      - distance_miles
+      - end_date
+      - last_checked_at
+      - rationale
+      - source_url
+      - start_date
+      - title
+      - venue
       - version
     EvidenceCategoryEnum:
       enum:
@@ -3135,6 +3691,35 @@ components:
       - must_change_password
       - properties
       - username
+    MetricOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        dataset:
+          type: string
+        business_date:
+          type: string
+          format: date
+        dimension:
+          type: string
+        payload: {}
+        source_id:
+          type: integer
+        source_time:
+          type: string
+          format: date-time
+        source_reference:
+          type: string
+      required:
+      - business_date
+      - dataset
+      - dimension
+      - id
+      - payload
+      - source_id
+      - source_reference
+      - source_time
     OutcomeEnum:
       enum:
       - won
@@ -3237,6 +3822,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CountOutput'
+    PaginatedEventOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventOutput'
     PaginatedExpenseOutputList:
       type: object
       required:
@@ -3329,6 +3937,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/IntegrationOutput'
+    PaginatedMetricOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MetricOutput'
     PaginatedParticipantOutputList:
       type: object
       required:
@@ -3398,6 +4029,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PurchaseOutput'
+    PaginatedRecommendationOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecommendationOutput'
+    PaginatedReportOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReportOutput'
     PaginatedRoomJobOutputList:
       type: object
       required:
@@ -3789,6 +4466,16 @@ components:
       required:
       - resolution
       - version
+    PeriodEnum:
+      enum:
+      - weekly
+      - monthly
+      - annual
+      type: string
+      description: |-
+        * `weekly` - weekly
+        * `monthly` - monthly
+        * `annual` - annual
     PhotoInput:
       type: object
       properties:
@@ -3802,6 +4489,33 @@ components:
       required:
       - file
       - item_key
+    PolicyInput:
+      type: object
+      properties:
+        minimum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        maximum:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        max_age_hours:
+          type: integer
+          maximum: 168
+          minimum: 1
+          default: 24
+        version:
+          type: integer
+          minimum: 0
+      required:
+      - maximum
+      - minimum
+      - version
     PriorityEnum:
       enum:
       - low
@@ -3960,6 +4674,150 @@ components:
       - idempotency_key
       - line_id
       - units
+    RecommendationInput:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        room_type:
+          type: string
+          maxLength: 80
+      required:
+      - business_date
+      - room_type
+    RecommendationOutput:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        room_type:
+          type: string
+          maxLength: 80
+        id:
+          type: integer
+        snapshot: {}
+        suggested_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        rationale:
+          type: string
+        confidence:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        reviewed_at:
+          type: string
+          format: date-time
+          nullable: true
+        review_note:
+          type: string
+      required:
+      - business_date
+      - confidence
+      - created_at
+      - id
+      - rationale
+      - review_note
+      - reviewed_at
+      - room_type
+      - snapshot
+      - status
+      - suggested_rate
+    RecommendationReviewInput:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/RecommendationReviewInputActionEnum'
+        note:
+          type: string
+          maxLength: 2000
+      required:
+      - action
+      - note
+    RecommendationReviewInputActionEnum:
+      enum:
+      - approve
+      - reject
+      type: string
+      description: |-
+        * `approve` - approve
+        * `reject` - reject
+    ReportInput:
+      type: object
+      properties:
+        property_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 1
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+        to_date:
+          type: boolean
+          default: false
+        executive_summary:
+          type: string
+          default: ''
+          maxLength: 3000
+        action_plan:
+          type: string
+          default: ''
+          maxLength: 3000
+      required:
+      - end_date
+      - period
+      - property_ids
+      - start_date
+    ReportOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        period:
+          type: string
+        to_date:
+          type: boolean
+        snapshot: {}
+        sha256:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - approved_at
+      - created_at
+      - end_date
+      - id
+      - period
+      - sha256
+      - snapshot
+      - start_date
+      - to_date
     ResolutionInput:
       type: object
       properties:
