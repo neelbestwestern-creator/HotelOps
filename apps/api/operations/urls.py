@@ -1,4 +1,13 @@
 from django.urls import path
+from .dashboard import (
+    DashboardView,
+    NotificationListView,
+    NotificationReadView,
+    JobListView,
+    JobRetryView,
+    LinenListView,
+    LinenCountView,
+)
 from .revenue import (
     EventListView,
     EventDetailView,
@@ -40,6 +49,13 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("dashboard/", DashboardView.as_view()),
+    path("notifications/", NotificationListView.as_view()),
+    path("notifications/<int:pk>/read/", NotificationReadView.as_view()),
+    path("jobs/", JobListView.as_view()),
+    path("jobs/<int:pk>/retry/", JobRetryView.as_view()),
+    path("linen/", LinenListView.as_view()),
+    path("linen/<int:pk>/count/", LinenCountView.as_view()),
     path("events/", EventListView.as_view()),
     path("events/<int:pk>/", EventDetailView.as_view()),
     path("revenue/policy/", PolicyView.as_view()),

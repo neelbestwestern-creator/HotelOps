@@ -378,8 +378,10 @@ class PhotoView(APIView):
     parser_classes = [MultiPartParser]
 
     @extend_schema(request=PhotoInput, responses={201: EvidenceOutput})
+    @transaction.atomic
     def post(self, request, property_id, pk):
         _, assignment = assignment_for(request.user, property_id, pk)
+        assignment = Assignment.objects.select_for_update().select_related("property", "template").get(pk=assignment.pk)
         if assignment.assignee_id != request.user.pk or assignment.status not in ["draft", "returned"]:
             raise PermissionDenied()
         data = PhotoInput(data=request.data)

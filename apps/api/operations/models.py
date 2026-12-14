@@ -454,3 +454,55 @@ class ReportSnapshot(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="approved_reports", null=True
     )
     approved_at = models.DateTimeField(null=True)
+
+
+class Notification(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    key = models.CharField(max_length=200)
+    kind = models.CharField(max_length=40)
+    target = models.CharField(max_length=100)
+    message = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "user", "key"], name="notification_dedupe")]
+        indexes = [models.Index(fields=["property", "user", "read_at"])]
+
+
+class JobRun(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=40)
+    business_date = models.DateField()
+    status = models.CharField(max_length=30, default="pending")
+    attempts = models.PositiveIntegerField(default=0)
+    detail = models.CharField(max_length=500, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "kind", "business_date"], name="job_dedupe")]
+
+
+class LinenStock(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    name = models.CharField(max_length=100)
+    location = models.CharField(max_length=100)
+    clean = models.PositiveIntegerField(default=0)
+    soiled = models.PositiveIntegerField(default=0)
+    damaged = models.PositiveIntegerField(default=0)
+    par = models.PositiveIntegerField()
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "name", "location"], name="linen_stock_unique")]
+
+
+class LinenCount(models.Model):
+    stock = models.ForeignKey(LinenStock, on_delete=models.PROTECT, related_name="counts")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    clean = models.PositiveIntegerField()
+    soiled = models.PositiveIntegerField()
+    damaged = models.PositiveIntegerField()
+    note = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)

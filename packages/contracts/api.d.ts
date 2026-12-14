@@ -308,6 +308,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/dashboard/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_dashboard_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/events/": {
         parameters: {
             query?: never;
@@ -676,6 +692,70 @@ export interface paths {
         patch: operations["properties_inventory_skus_partial_update"];
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/jobs/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_jobs_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/jobs/{id}/retry/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_jobs_retry_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/linen/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_linen_list"];
+        put?: never;
+        post: operations["properties_linen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/linen/{id}/count/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_linen_count_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/metrics/": {
         parameters: {
             query?: never;
@@ -686,6 +766,38 @@ export interface paths {
         get: operations["properties_metrics_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/notifications/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/notifications/{id}/read/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_notifications_read_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1183,6 +1295,9 @@ export interface components {
         CsrfOutput: {
             csrfToken: string;
         };
+        DashboardOutput: {
+            properties: unknown;
+        };
         /**
          * @description * `performance` - performance
          *     * `labor` - labor
@@ -1463,12 +1578,56 @@ export interface components {
             /** @default false */
             inventory_required: boolean;
         };
+        JobOutput: {
+            id: number;
+            kind: string;
+            /** Format: date */
+            business_date: string;
+            status: string;
+            attempts: number;
+            detail: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
         /**
          * @description * `en` - en
          *     * `es` - es
          * @enum {string}
          */
         LanguageEnum: "en" | "es";
+        LinenCountInput: {
+            version: number;
+            clean: number;
+            soiled: number;
+            damaged: number;
+            note: string;
+        };
+        LinenHistoryOutput: {
+            id: number;
+            actor_name: string;
+            clean: number;
+            soiled: number;
+            damaged: number;
+            note: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        LinenInput: {
+            name: string;
+            location: string;
+            par: number;
+        };
+        LinenOutput: {
+            name: string;
+            location: string;
+            par: number;
+            id: number;
+            version: number;
+            clean: number;
+            soiled: number;
+            damaged: number;
+            counts: components["schemas"]["LinenHistoryOutput"][];
+        };
         LoginInput: {
             username: string;
             password: string;
@@ -1493,6 +1652,16 @@ export interface components {
             /** Format: date-time */
             source_time: string;
             source_reference: string;
+        };
+        NotificationOutput: {
+            id: number;
+            kind: string;
+            target: string;
+            message: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            read_at: string | null;
         };
         /**
          * @description * `won` - won
@@ -1636,6 +1805,36 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["IntegrationOutput"][];
         };
+        PaginatedJobOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["JobOutput"][];
+        };
+        PaginatedLinenOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["LinenOutput"][];
+        };
         PaginatedMetricOutputList: {
             /** @example 123 */
             count: number;
@@ -1650,6 +1849,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["MetricOutput"][];
+        };
+        PaginatedNotificationOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["NotificationOutput"][];
         };
         PaginatedParticipantOutputList: {
             /** @example 123 */
@@ -2912,6 +3126,27 @@ export interface operations {
             };
         };
     };
+    properties_dashboard_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOutput"];
+                };
+            };
+        };
+    };
     properties_events_list: {
         parameters: {
             query?: {
@@ -3718,6 +3953,131 @@ export interface operations {
             };
         };
     };
+    properties_jobs_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedJobOutputList"];
+                };
+            };
+        };
+    };
+    properties_jobs_retry_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobOutput"];
+                };
+            };
+        };
+    };
+    properties_linen_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLinenOutputList"];
+                };
+            };
+        };
+    };
+    properties_linen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenInput"];
+                "multipart/form-data": components["schemas"]["LinenInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenOutput"];
+                };
+            };
+        };
+    };
+    properties_linen_count_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LinenCountInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LinenCountInput"];
+                "multipart/form-data": components["schemas"]["LinenCountInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LinenOutput"];
+                };
+            };
+        };
+    };
     properties_metrics_list: {
         parameters: {
             query?: {
@@ -3738,6 +4098,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedMetricOutputList"];
+                };
+            };
+        };
+    };
+    properties_notifications_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationOutputList"];
+                };
+            };
+        };
+    };
+    properties_notifications_read_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationOutput"];
                 };
             };
         };

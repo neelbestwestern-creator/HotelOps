@@ -598,6 +598,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/AssignmentOutput'
           description: ''
+  /api/v1/properties/{property_id}/dashboard/:
+    get:
+      operationId: properties_dashboard_retrieve
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardOutput'
+          description: ''
   /api/v1/properties/{property_id}/events/:
     get:
       operationId: properties_events_list
@@ -1603,6 +1624,156 @@ paths:
               schema:
                 $ref: '#/components/schemas/SKUOutput'
           description: ''
+  /api/v1/properties/{property_id}/jobs/:
+    get:
+      operationId: properties_jobs_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/jobs/{id}/retry/:
+    post:
+      operationId: properties_jobs_retry_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobOutput'
+          description: ''
+  /api/v1/properties/{property_id}/linen/:
+    get:
+      operationId: properties_linen_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLinenOutputList'
+          description: ''
+    post:
+      operationId: properties_linen_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenOutput'
+          description: ''
+  /api/v1/properties/{property_id}/linen/{id}/count/:
+    post:
+      operationId: properties_linen_count_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LinenCountInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LinenOutput'
+          description: ''
   /api/v1/properties/{property_id}/metrics/:
     get:
       operationId: properties_metrics_list
@@ -1629,6 +1800,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedMetricOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/notifications/:
+    get:
+      operationId: properties_notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/notifications/{id}/read/:
+    post:
+      operationId: properties_notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationOutput'
           description: ''
   /api/v1/properties/{property_id}/participants/:
     get:
@@ -3002,6 +3226,12 @@ components:
           type: string
       required:
       - csrfToken
+    DashboardOutput:
+      type: object
+      properties:
+        properties: {}
+      required:
+      - properties
     DatasetEnum:
       enum:
       - performance
@@ -3645,6 +3875,33 @@ components:
       - key
       - label_en
       - label_es
+    JobOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        business_date:
+          type: string
+          format: date
+        status:
+          type: string
+        attempts:
+          type: integer
+        detail:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - attempts
+      - business_date
+      - detail
+      - id
+      - kind
+      - status
+      - updated_at
     LanguageEnum:
       enum:
       - en
@@ -3653,6 +3910,113 @@ components:
       description: |-
         * `en` - en
         * `es` - es
+    LinenCountInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        clean:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        soiled:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        damaged:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - clean
+      - damaged
+      - note
+      - soiled
+      - version
+    LinenHistoryOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        actor_name:
+          type: string
+        clean:
+          type: integer
+        soiled:
+          type: integer
+        damaged:
+          type: integer
+        note:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - actor_name
+      - clean
+      - created_at
+      - damaged
+      - id
+      - note
+      - soiled
+    LinenInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        location:
+          type: string
+          maxLength: 100
+        par:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+      required:
+      - location
+      - name
+      - par
+    LinenOutput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        location:
+          type: string
+          maxLength: 100
+        par:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+        id:
+          type: integer
+        version:
+          type: integer
+        clean:
+          type: integer
+        soiled:
+          type: integer
+        damaged:
+          type: integer
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenHistoryOutput'
+      required:
+      - clean
+      - counts
+      - damaged
+      - id
+      - location
+      - name
+      - par
+      - soiled
+      - version
     LoginInput:
       type: object
       properties:
@@ -3720,6 +4084,31 @@ components:
       - source_id
       - source_reference
       - source_time
+    NotificationOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+        target:
+          type: string
+        message:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - id
+      - kind
+      - message
+      - read_at
+      - target
     OutcomeEnum:
       enum:
       - won
@@ -3937,6 +4326,52 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/IntegrationOutput'
+    PaginatedJobOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobOutput'
+    PaginatedLinenOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinenOutput'
     PaginatedMetricOutputList:
       type: object
       required:
@@ -3960,6 +4395,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MetricOutput'
+    PaginatedNotificationOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationOutput'
     PaginatedParticipantOutputList:
       type: object
       required:

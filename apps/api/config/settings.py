@@ -142,10 +142,11 @@ CELERY_TIMEZONE = TIME_ZONE
 from celery.schedules import crontab  # noqa: E402
 
 CELERY_BEAT_SCHEDULE = {
+    "hourly-reminders": {"task": "operations.tasks.hourly_reminders", "schedule": crontab(minute=0)},
     "monday-purchase-drafts": {
         "task": "operations.tasks.monday_purchase_drafts",
         "schedule": crontab(hour=7, minute=0, day_of_week="monday"),
-    }
+    },
 }
 CLAMD_HOST = os.getenv("CLAMD_HOST", "127.0.0.1")
 CLAMD_PORT = int(os.getenv("CLAMD_PORT", "3310"))
