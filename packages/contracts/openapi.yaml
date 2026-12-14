@@ -49,6 +49,28 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/v1/auth/password/:
+    post:
+      operationId: auth_password_create
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
   /api/v1/auth/refresh/:
     post:
       operationId: auth_refresh_create
@@ -93,6 +115,167 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PropertyOutput'
+          description: ''
+  /api/v1/properties/{property_id}/audit/:
+    get:
+      operationId: properties_audit_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditOutputList'
+          description: ''
+  /api/v1/properties/{property_id}/team/:
+    get:
+      operationId: properties_team_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTeamOutputList'
+          description: ''
+    post:
+      operationId: properties_team_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamCreateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamCreateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamCreateInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemporaryOutput'
+          description: ''
+  /api/v1/properties/{property_id}/team/{id}/:
+    patch:
+      operationId: properties_team_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamUpdateInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamUpdateInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTeamUpdateInput'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamOutput'
+          description: ''
+  /api/v1/properties/{property_id}/team/{id}/action/:
+    post:
+      operationId: properties_team_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TeamActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TeamActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemporaryOutput'
           description: ''
   /api/v1/schema/:
     get:
@@ -240,6 +423,41 @@ paths:
           description: ''
 components:
   schemas:
+    ActionEnum:
+      enum:
+      - reset_password
+      - revoke_sessions
+      - deactivate
+      - reactivate
+      type: string
+      description: |-
+        * `reset_password` - reset_password
+        * `revoke_sessions` - revoke_sessions
+        * `deactivate` - deactivate
+        * `reactivate` - reactivate
+    AuditOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor_name:
+          type: string
+          default: System
+        action:
+          type: string
+          maxLength: 80
+        target:
+          type: string
+          maxLength: 160
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - created_at
+      - id
     CsrfOutput:
       type: object
       properties:
@@ -247,6 +465,32 @@ components:
           type: string
       required:
       - csrfToken
+    DepartmentEnum:
+      enum:
+      - front_desk
+      - night_audit
+      - housekeeping
+      - maintenance
+      - breakfast
+      - laundry
+      - accounting
+      type: string
+      description: |-
+        * `front_desk` - Front Desk
+        * `night_audit` - Night Audit
+        * `housekeeping` - Housekeeping
+        * `maintenance` - Maintenance
+        * `breakfast` - Breakfast
+        * `laundry` - Laundry
+        * `accounting` - Accounting
+    LanguageEnum:
+      enum:
+      - en
+      - es
+      type: string
+      description: |-
+        * `en` - en
+        * `es` - es
     LoginInput:
       type: object
       properties:
@@ -268,14 +512,90 @@ components:
         email:
           type: string
           format: email
+        must_change_password:
+          type: boolean
+        language:
+          type: string
         properties:
           type: array
           items:
             $ref: '#/components/schemas/PropertyOutput'
       required:
       - email
+      - language
+      - must_change_password
       - properties
       - username
+    PaginatedAuditOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditOutput'
+    PaginatedTeamOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamOutput'
+    PasswordInput:
+      type: object
+      properties:
+        current_password:
+          type: string
+          maxLength: 1024
+        new_password:
+          type: string
+          maxLength: 1024
+      required:
+      - current_password
+      - new_password
+    PatchedTeamUpdateInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        is_active:
+          type: boolean
     PropertyOutput:
       type: object
       properties:
@@ -299,6 +619,121 @@ components:
       - name
       - permissions
       - role
+    RoleEnum:
+      enum:
+      - gm
+      - supervisor
+      - employee
+      type: string
+      description: |-
+        * `gm` - General manager
+        * `supervisor` - Supervisor
+        * `employee` - Employee
+    TeamActionInput:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+      required:
+      - action
+    TeamCreateInput:
+      type: object
+      properties:
+        username:
+          type: string
+          pattern: ^[a-zA-Z0-9._-]{3,150}$
+        email:
+          type: string
+          format: email
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          default: ''
+          maxLength: 150
+        language:
+          allOf:
+          - $ref: '#/components/schemas/LanguageEnum'
+          default: en
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        property_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 1
+      required:
+      - department
+      - email
+      - first_name
+      - property_ids
+      - role
+      - username
+    TeamOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        language:
+          type: string
+          readOnly: true
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        is_active:
+          type: boolean
+        account_active:
+          type: boolean
+          readOnly: true
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        must_change_password:
+          type: boolean
+          readOnly: true
+      required:
+      - account_active
+      - email
+      - id
+      - language
+      - must_change_password
+      - name
+      - role
+      - user_id
+      - username
+    TemporaryOutput:
+      type: object
+      properties:
+        temporary_password:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - temporary_password
   securitySchemes:
     cookieJWT:
       type: apiKey

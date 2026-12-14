@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["auth_password_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh/": {
         parameters: {
             query?: never;
@@ -100,6 +116,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/audit/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_audit_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/team/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_team_list"];
+        put?: never;
+        post: operations["properties_team_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/team/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["properties_team_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/team/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_team_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schema/": {
         parameters: {
             query?: never;
@@ -126,9 +206,43 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `reset_password` - reset_password
+         *     * `revoke_sessions` - revoke_sessions
+         *     * `deactivate` - deactivate
+         *     * `reactivate` - reactivate
+         * @enum {string}
+         */
+        ActionEnum: "reset_password" | "revoke_sessions" | "deactivate" | "reactivate";
+        AuditOutput: {
+            readonly id: number;
+            /** @default System */
+            actor_name: string;
+            action: string;
+            target?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         CsrfOutput: {
             csrfToken: string;
         };
+        /**
+         * @description * `front_desk` - Front Desk
+         *     * `night_audit` - Night Audit
+         *     * `housekeeping` - Housekeeping
+         *     * `maintenance` - Maintenance
+         *     * `breakfast` - Breakfast
+         *     * `laundry` - Laundry
+         *     * `accounting` - Accounting
+         * @enum {string}
+         */
+        DepartmentEnum: "front_desk" | "night_audit" | "housekeeping" | "maintenance" | "breakfast" | "laundry" | "accounting";
+        /**
+         * @description * `en` - en
+         *     * `es` - es
+         * @enum {string}
+         */
+        LanguageEnum: "en" | "es";
         LoginInput: {
             username: string;
             password: string;
@@ -137,7 +251,49 @@ export interface components {
             username: string;
             /** Format: email */
             email: string;
+            must_change_password: boolean;
+            language: string;
             properties: components["schemas"]["PropertyOutput"][];
+        };
+        PaginatedAuditOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["AuditOutput"][];
+        };
+        PaginatedTeamOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["TeamOutput"][];
+        };
+        PasswordInput: {
+            current_password: string;
+            new_password: string;
+        };
+        PatchedTeamUpdateInput: {
+            version?: number;
+            role?: components["schemas"]["RoleEnum"];
+            department?: components["schemas"]["DepartmentEnum"];
+            is_active?: boolean;
         };
         PropertyOutput: {
             /** Format: uuid */
@@ -146,6 +302,50 @@ export interface components {
             code: string;
             role: string;
             readonly permissions: string[];
+        };
+        /**
+         * @description * `gm` - General manager
+         *     * `supervisor` - Supervisor
+         *     * `employee` - Employee
+         * @enum {string}
+         */
+        RoleEnum: "gm" | "supervisor" | "employee";
+        TeamActionInput: {
+            action: components["schemas"]["ActionEnum"];
+        };
+        TeamCreateInput: {
+            username: string;
+            /** Format: email */
+            email: string;
+            first_name: string;
+            /** @default  */
+            last_name: string;
+            /** @default en */
+            language: components["schemas"]["LanguageEnum"];
+            role: components["schemas"]["RoleEnum"];
+            department: components["schemas"]["DepartmentEnum"];
+            property_ids: string[];
+        };
+        TeamOutput: {
+            readonly id: number;
+            readonly user_id: number;
+            readonly username: string;
+            /** Format: email */
+            readonly email: string;
+            readonly name: string;
+            readonly language: string;
+            role: components["schemas"]["RoleEnum"];
+            department?: components["schemas"]["DepartmentEnum"];
+            is_active?: boolean;
+            readonly account_active: boolean;
+            /** Format: int64 */
+            version?: number;
+            readonly must_change_password: boolean;
+        };
+        TemporaryOutput: {
+            temporary_password: string;
+            /** Format: date-time */
+            expires_at: string;
         };
     };
     responses: never;
@@ -217,6 +417,30 @@ export interface operations {
             };
         };
     };
+    auth_password_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PasswordInput"];
+                "multipart/form-data": components["schemas"]["PasswordInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     auth_refresh_create: {
         parameters: {
             query?: never;
@@ -271,6 +495,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PropertyOutput"];
+                };
+            };
+        };
+    };
+    properties_audit_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAuditOutputList"];
+                };
+            };
+        };
+    };
+    properties_team_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedTeamOutputList"];
+                };
+            };
+        };
+    };
+    properties_team_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamCreateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamCreateInput"];
+                "multipart/form-data": components["schemas"]["TeamCreateInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryOutput"];
+                };
+            };
+        };
+    };
+    properties_team_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTeamUpdateInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedTeamUpdateInput"];
+                "multipart/form-data": components["schemas"]["PatchedTeamUpdateInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamOutput"];
+                };
+            };
+        };
+    };
+    properties_team_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TeamActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["TeamActionInput"];
+                "multipart/form-data": components["schemas"]["TeamActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporaryOutput"];
                 };
             };
         };

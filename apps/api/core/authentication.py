@@ -13,6 +13,8 @@ class CookieJWTAuthentication(JWTAuthentication):
             return None
         token = self.get_validated_token(raw)
         user = self.get_user(token)
+        if user.must_change_password and (not user.temporary_expires_at or user.temporary_expires_at <= timezone.now()):
+            raise AuthenticationFailed("Temporary credential expired. Contact your GM.")
         if not LoginSession.objects.filter(
             pk=token.get("sid"), user=user, revoked=False, expires_at__gt=timezone.now()
         ).exists():

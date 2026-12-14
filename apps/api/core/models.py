@@ -7,9 +7,21 @@ from django.db.models.functions import Lower
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    language = models.CharField(max_length=2, choices=[("en", "English"), ("es", "Español")], default="en")
+    must_change_password = models.BooleanField(default=False)
+    temporary_expires_at = models.DateTimeField(null=True, blank=True)
+    temporary_used_at = models.DateTimeField(null=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.username = self.username.strip().lower()
+        self.email = self.email.strip().lower()
+        return super().save(*args, **kwargs)
 
     class Meta:
-        constraints = [models.UniqueConstraint(Lower("email"), name="user_email_case_unique")]
+        constraints = [
+            models.UniqueConstraint(Lower("email"), name="user_email_case_unique"),
+            models.UniqueConstraint(Lower("username"), name="user_id_case_unique"),
+        ]
 
 
 class Company(models.Model):
@@ -32,7 +44,20 @@ class Property(models.Model):
         ]
 
 
+class MembershipQuerySet(models.QuerySet):
+    def update(self, **kwargs):
+        raise ValidationError("Use membership.save() to synchronize permissions.")
+
+    def bulk_create(self, *args, **kwargs):
+        raise ValidationError("Use membership.save() to synchronize permissions.")
+
+    def bulk_update(self, *args, **kwargs):
+        raise ValidationError("Use membership.save() to synchronize permissions.")
+
+
 class Membership(models.Model):
+    objects = MembershipQuerySet.as_manager()
+
     class Role(models.TextChoices):
         GM = "gm", "General manager"
         SUPERVISOR = "supervisor", "Supervisor"
@@ -42,6 +67,23 @@ class Membership(models.Model):
     property = models.ForeignKey(Property, on_delete=models.PROTECT)
     role = models.CharField(max_length=20, choices=Role.choices)
     is_active = models.BooleanField(default=True)
+    department = models.CharField(
+        max_length=30,
+        default="front_desk",
+        choices=[
+            (name, name.replace("_", " ").title())
+            for name in [
+                "front_desk",
+                "night_audit",
+                "housekeeping",
+                "maintenance",
+                "breakfast",
+                "laundry",
+                "accounting",
+            ]
+        ],
+    )
+    version = models.PositiveIntegerField(default=1)
 
     def save(self, *args, **kwargs):
         with transaction.atomic():
@@ -60,6 +102,7 @@ class AuditEvent(models.Model):
     actor = models.ForeignKey(User, null=True, on_delete=models.SET_NULL)
     property = models.ForeignKey(Property, null=True, on_delete=models.PROTECT)
     action = models.CharField(max_length=80)
+    target = models.CharField(max_length=160, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
 

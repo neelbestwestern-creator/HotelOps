@@ -11,14 +11,14 @@ from drf_spectacular.utils import extend_schema, inline_serializer
 from guardian.shortcuts import get_perms
 from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.serializers import TokenRefreshSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
-from .models import AuditEvent, LoginSession, Membership
+from .models import AuditEvent, LoginSession, Membership, User
 
 
 class LoginInput(serializers.Serializer):
@@ -40,6 +40,8 @@ class PropertyOutput(serializers.Serializer):
 class MeOutput(serializers.Serializer):
     username = serializers.CharField()
     email = serializers.EmailField()
+    must_change_password = serializers.BooleanField()
+    language = serializers.CharField()
     properties = PropertyOutput(many=True)
 
 
@@ -84,10 +86,21 @@ class LoginView(PublicAuthView):
     def post(self, request):
         data = LoginInput(data=request.data)
         data.is_valid(raise_exception=True)
+        data.validated_data["username"] = data.validated_data["username"].strip().lower()
         user = authenticate(request=request._request, **data.validated_data)
         if user is None:
             raise AuthenticationFailed("Unable to sign in. Check your credentials or try later.")
         with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=user.pk)
+            if user.must_change_password:
+                if (
+                    not user.temporary_expires_at
+                    or user.temporary_expires_at <= timezone.now()
+                    or user.temporary_used_at
+                ):
+                    raise AuthenticationFailed("Temporary credential expired or used. Contact your GM.")
+                user.temporary_used_at = timezone.now()
+                user.save()
             session = LoginSession.objects.create(user=user, expires_at=timezone.now() + timedelta(hours=8))
             refresh = RefreshToken.for_user(user)
             refresh["sid"] = str(session.pk)
@@ -146,6 +159,8 @@ class LogoutView(PublicAuthView):
 
 
 class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
     @extend_schema(responses=MeOutput)
     def get(self, request):
         memberships = request.user.memberships.filter(is_active=True).select_related("property", "user")
@@ -153,6 +168,8 @@ class MeView(APIView):
             {
                 "username": request.user.username,
                 "email": request.user.email,
+                "must_change_password": request.user.must_change_password,
+                "language": request.user.language,
                 "properties": PropertyOutput(memberships, many=True).data,
             }
         )
