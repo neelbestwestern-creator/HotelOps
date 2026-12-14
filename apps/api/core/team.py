@@ -64,6 +64,7 @@ def issue_temporary(user):
 
 
 class TeamOutput(serializers.ModelSerializer):
+    version = serializers.IntegerField(read_only=True, min_value=1, max_value=2147483647)
     username = serializers.CharField(source="user.username", read_only=True)
     email = serializers.EmailField(source="user.email", read_only=True)
     name = serializers.CharField(source="user.get_full_name", read_only=True)
@@ -200,12 +201,12 @@ class TeamActionView(APIView):
         member = get_object_or_404(
             Membership.objects.select_related("user", "property"), pk=pk, property_id=property_id
         )
+        props = list(Property.objects.select_for_update().filter(membership__user_id=member.user_id).order_by("pk"))
         target = User.objects.select_for_update().get(pk=member.user_id)
         require_full_control(request.user, target)
         data = TeamActionInput(data=request.data)
         data.is_valid(raise_exception=True)
         action = data.validated_data["action"]
-        props = list(Property.objects.select_for_update().filter(membership__user=target).order_by("pk"))
         if action == "deactivate":
             for membership in target.memberships.select_related("user", "property"):
                 protect_last_gm(membership, membership.role, False)

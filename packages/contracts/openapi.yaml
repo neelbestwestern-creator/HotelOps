@@ -707,9 +707,9 @@ components:
           readOnly: true
         version:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          maximum: 2147483647
+          minimum: 1
+          readOnly: true
         must_change_password:
           type: boolean
           readOnly: true
@@ -723,6 +723,7 @@ components:
       - role
       - user_id
       - username
+      - version
     TemporaryOutput:
       type: object
       properties:

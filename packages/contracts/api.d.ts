@@ -338,8 +338,7 @@ export interface components {
             department?: components["schemas"]["DepartmentEnum"];
             is_active?: boolean;
             readonly account_active: boolean;
-            /** Format: int64 */
-            version?: number;
+            readonly version: number;
             readonly must_change_password: boolean;
         };
         TemporaryOutput: {

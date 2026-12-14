@@ -36,6 +36,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { ApiError, auth, get, type Me, type Property } from "./api";
+import { Team, Audit, PasswordForm } from "./Team";
 
 function Login() {
   const { t } = useTranslation();
@@ -127,6 +128,7 @@ function Login() {
 function Workspace({ me }: { me: Me }) {
   const { t } = useTranslation();
   const client = useQueryClient();
+  const [section, setSection] = useState("overview");
   const [params, setParams] = useSearchParams();
   const requested = params.get("property");
   const selected =
@@ -269,6 +271,32 @@ function Workspace({ me }: { me: Me }) {
               </CardContent>
             </Card>
           </Box>
+          <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            <Button onClick={() => setSection("password")}>
+              {t("changePassword")}
+            </Button>
+            {property.data.permissions.includes("manage_team") && (
+              <>
+                <Button onClick={() => setSection("team")}>{t("team")}</Button>
+                <Button onClick={() => setSection("audit")}>
+                  {t("audit")}
+                </Button>
+              </>
+            )}
+          </Stack>
+          {section === "password" && <PasswordForm />}
+          {section === "team" &&
+            property.data.permissions.includes("manage_team") && (
+              <Team
+                key={selected.id}
+                property={selected.id}
+                properties={me.properties}
+              />
+            )}
+          {section === "audit" &&
+            property.data.permissions.includes("manage_team") && (
+              <Audit key={selected.id} property={selected.id} />
+            )}
         </>
       )}
     </Container>
@@ -356,6 +384,10 @@ export default function App() {
             >
               {t("unavailable")}
             </Alert>
+          </Container>
+        ) : me.data.must_change_password ? (
+          <Container>
+            <PasswordForm />
           </Container>
         ) : (
           <Workspace me={me.data} />
