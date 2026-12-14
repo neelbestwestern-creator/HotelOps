@@ -132,6 +132,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/chargebacks/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_chargebacks_list"];
+        put?: never;
+        post: operations["properties_chargebacks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/chargebacks/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_chargebacks_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/chargebacks/{id}/evidence/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_chargebacks_evidence_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/chargebacks/{id}/packet/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_chargebacks_packet_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/checklists/": {
         parameters: {
             query?: never;
@@ -254,6 +318,70 @@ export interface paths {
         get: operations["properties_evidence_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/expenses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_expenses_list"];
+        put?: never;
+        post: operations["properties_expenses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/expenses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["properties_expenses_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/expenses/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_expenses_action_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/expenses/{id}/evidence/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_expenses_evidence_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -452,6 +580,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/payments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_payments_list"];
+        put?: never;
+        post: operations["properties_payments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/payments/{id}/resolve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_payments_resolve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/rooms/": {
         parameters: {
             query?: never;
@@ -612,6 +772,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/work/{id}/evidence/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_work_evidence_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schema/": {
         parameters: {
             query?: never;
@@ -673,6 +849,90 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        CaseActionInput: {
+            version: number;
+            action: components["schemas"]["CaseActionInputActionEnum"];
+            /** @default  */
+            response: string;
+            category?: components["schemas"]["EvidenceCategoryEnum"];
+            /** @default  */
+            note: string;
+            /** @default  */
+            reference: string;
+            outcome?: components["schemas"]["OutcomeEnum"];
+            /** Format: decimal */
+            recovered_amount?: string;
+        };
+        /**
+         * @description * `save_response` - save_response
+         *     * `waive` - waive
+         *     * `approve` - approve
+         *     * `mark_submitted` - mark_submitted
+         *     * `outcome` - outcome
+         * @enum {string}
+         */
+        CaseActionInputActionEnum: "save_response" | "waive" | "approve" | "mark_submitted" | "outcome";
+        /**
+         * @description * `fraud` - fraud
+         *     * `services_not_provided` - services_not_provided
+         *     * `duplicate` - duplicate
+         *     * `cancelled` - cancelled
+         *     * `other` - other
+         * @enum {string}
+         */
+        CaseCategoryEnum: "fraud" | "services_not_provided" | "duplicate" | "cancelled" | "other";
+        CaseDocumentInput: {
+            /** Format: uri */
+            file: string;
+            version: number;
+            category: components["schemas"]["EvidenceCategoryEnum"];
+        };
+        CaseDocumentOutput: {
+            evidence: components["schemas"]["EvidenceOutput"];
+            category: string;
+            sequence: number;
+        };
+        CaseInput: {
+            case_reference: string;
+            processor: string;
+            reason_code: string;
+            category: components["schemas"]["CaseCategoryEnum"];
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+            last_four?: string;
+            reservation_reference: string;
+            /** Format: date-time */
+            deadline: string;
+            assignee_id: number;
+        };
+        CaseOutput: {
+            case_reference: string;
+            processor: string;
+            reason_code: string;
+            category: components["schemas"]["CaseCategoryEnum"];
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+            last_four?: string;
+            reservation_reference: string;
+            /** Format: date-time */
+            deadline: string;
+            assignee_id: number;
+            id: number;
+            status: string;
+            response: string;
+            waivers: unknown;
+            version: number;
+            documents: components["schemas"]["CaseDocumentOutput"][];
+            submission_reference: string;
+            outcome: string;
+            /** Format: decimal */
+            recovered_amount: string;
+            readonly required_evidence: string[];
+        };
         CountInput: {
             /** Format: date */
             business_date: string;
@@ -718,11 +978,85 @@ export interface components {
          * @enum {string}
          */
         DepartmentEnum: "front_desk" | "night_audit" | "housekeeping" | "maintenance" | "breakfast" | "laundry" | "accounting";
+        DocumentInput: {
+            /** Format: uri */
+            file: string;
+            version: number;
+        };
+        /**
+         * @description * `authorization` - authorization
+         *     * `cancellation_policy` - cancellation_policy
+         *     * `communication` - communication
+         *     * `folio` - folio
+         *     * `other` - other
+         *     * `registration` - registration
+         *     * `service_record` - service_record
+         *     * `transaction_record` - transaction_record
+         * @enum {string}
+         */
+        EvidenceCategoryEnum: "authorization" | "cancellation_policy" | "communication" | "folio" | "other" | "registration" | "service_record" | "transaction_record";
         EvidenceOutput: {
             /** Format: uuid */
             id: string;
             item_key: string;
             size: number;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ExpenseActionInput: {
+            version: number;
+            action: components["schemas"]["ExpenseActionInputActionEnum"];
+            /** @default  */
+            note: string;
+            /** @default  */
+            reference: string;
+        };
+        /**
+         * @description * `submit` - submit
+         *     * `review` - review
+         *     * `approve` - approve
+         *     * `reject` - reject
+         *     * `reconcile` - reconcile
+         * @enum {string}
+         */
+        ExpenseActionInputActionEnum: "submit" | "review" | "approve" | "reject" | "reconcile";
+        ExpenseInput: {
+            /** Format: date */
+            business_date: string;
+            description: string;
+            category: string;
+            /** @default  */
+            gl_code: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+        };
+        ExpenseOutput: {
+            /** Format: date */
+            business_date: string;
+            description: string;
+            category: string;
+            /** @default  */
+            gl_code: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+            id: number;
+            status: string;
+            version: number;
+            external_reference: string;
+            submitted_by_id: number;
+            evidence: components["schemas"]["EvidenceOutput"][];
+            revisions: components["schemas"]["ExpenseRevisionOutput"][];
+        };
+        ExpenseRevisionOutput: {
+            id: number;
+            action: string;
+            note: string;
+            snapshot: unknown;
+            actor_name: string;
             /** Format: date-time */
             created_at: string;
         };
@@ -771,6 +1105,13 @@ export interface components {
             language: string;
             properties: components["schemas"]["PropertyOutput"][];
         };
+        /**
+         * @description * `won` - won
+         *     * `lost` - lost
+         *     * `partial` - partial
+         * @enum {string}
+         */
+        OutcomeEnum: "won" | "lost" | "partial";
         PaginatedAssignmentOutputList: {
             /** @example 123 */
             count: number;
@@ -801,6 +1142,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["AuditOutput"][];
         };
+        PaginatedCaseOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CaseOutput"][];
+        };
         PaginatedCountOutputList: {
             /** @example 123 */
             count: number;
@@ -815,6 +1171,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["CountOutput"][];
+        };
+        PaginatedExpenseOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ExpenseOutput"][];
         };
         PaginatedHandoverOutputList: {
             /** @example 123 */
@@ -845,6 +1216,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ParticipantOutput"][];
+        };
+        PaginatedPaymentOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PaymentOutput"][];
         };
         PaginatedPurchaseOutputList: {
             /** @example 123 */
@@ -981,6 +1367,19 @@ export interface components {
                 [key: string]: components["schemas"]["AnswerInput"];
             };
         };
+        PatchedExpenseUpdate: {
+            /** Format: date */
+            business_date?: string;
+            description?: string;
+            category?: string;
+            /** @default  */
+            gl_code: string;
+            /** Format: decimal */
+            amount?: string;
+            /** @default USD */
+            currency: string;
+            version?: number;
+        };
         PatchedRoomUpdate: {
             number?: string;
             room_type?: string;
@@ -1009,6 +1408,45 @@ export interface components {
             role?: components["schemas"]["RoleEnum"];
             department?: components["schemas"]["DepartmentEnum"];
             is_active?: boolean;
+        };
+        PaymentInput: {
+            kind: components["schemas"]["PaymentKindEnum"];
+            reference: string;
+            last_four?: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+            notes: string;
+        };
+        /**
+         * @description * `declined_authorization` - declined_authorization
+         *     * `missing_authorization` - missing_authorization
+         *     * `balance` - balance
+         *     * `duplicate_charge` - duplicate_charge
+         *     * `refund` - refund
+         *     * `direct_bill` - direct_bill
+         *     * `clc` - clc
+         * @enum {string}
+         */
+        PaymentKindEnum: "declined_authorization" | "missing_authorization" | "balance" | "duplicate_charge" | "refund" | "direct_bill" | "clc";
+        PaymentOutput: {
+            kind: components["schemas"]["PaymentKindEnum"];
+            reference: string;
+            last_four?: string;
+            /** Format: decimal */
+            amount: string;
+            /** @default USD */
+            currency: string;
+            notes: string;
+            id: number;
+            status: string;
+            resolution: string;
+            version: number;
+        };
+        PaymentResolveInput: {
+            version: number;
+            resolution: string;
         };
         PhotoInput: {
             /** Format: uri */
@@ -1538,6 +1976,133 @@ export interface operations {
             };
         };
     };
+    properties_chargebacks_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCaseOutputList"];
+                };
+            };
+        };
+    };
+    properties_chargebacks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CaseInput"];
+                "multipart/form-data": components["schemas"]["CaseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseOutput"];
+                };
+            };
+        };
+    };
+    properties_chargebacks_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CaseActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CaseActionInput"];
+                "multipart/form-data": components["schemas"]["CaseActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseOutput"];
+                };
+            };
+        };
+    };
+    properties_chargebacks_evidence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["CaseDocumentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CaseDocumentOutput"];
+                };
+            };
+        };
+    };
+    properties_chargebacks_packet_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     properties_checklists_list: {
         parameters: {
             query?: {
@@ -1792,6 +2357,139 @@ export interface operations {
                 };
                 content: {
                     "image/jpeg": string;
+                };
+            };
+        };
+    };
+    properties_expenses_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedExpenseOutputList"];
+                };
+            };
+        };
+    };
+    properties_expenses_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseInput"];
+                "multipart/form-data": components["schemas"]["ExpenseInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOutput"];
+                };
+            };
+        };
+    };
+    properties_expenses_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedExpenseUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedExpenseUpdate"];
+                "multipart/form-data": components["schemas"]["PatchedExpenseUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOutput"];
+                };
+            };
+        };
+    };
+    properties_expenses_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["ExpenseActionInput"];
+                "multipart/form-data": components["schemas"]["ExpenseActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpenseOutput"];
+                };
+            };
+        };
+    };
+    properties_expenses_evidence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOutput"];
                 };
             };
         };
@@ -2212,6 +2910,85 @@ export interface operations {
             };
         };
     };
+    properties_payments_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPaymentOutputList"];
+                };
+            };
+        };
+    };
+    properties_payments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentInput"];
+                "multipart/form-data": components["schemas"]["PaymentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOutput"];
+                };
+            };
+        };
+    };
+    properties_payments_resolve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentResolveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PaymentResolveInput"];
+                "multipart/form-data": components["schemas"]["PaymentResolveInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOutput"];
+                };
+            };
+        };
+    };
     properties_rooms_list: {
         parameters: {
             query?: {
@@ -2567,6 +3344,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorkOutput"];
+                };
+            };
+        };
+    };
+    properties_work_evidence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["DocumentInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvidenceOutput"];
                 };
             };
         };

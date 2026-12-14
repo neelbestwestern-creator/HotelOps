@@ -143,6 +143,162 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAuditOutputList'
           description: ''
+  /api/v1/properties/{property_id}/chargebacks/:
+    get:
+      operationId: properties_chargebacks_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCaseOutputList'
+          description: ''
+    post:
+      operationId: properties_chargebacks_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CaseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CaseInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/chargebacks/{id}/action/:
+    post:
+      operationId: properties_chargebacks_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaseActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CaseActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CaseActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/chargebacks/{id}/evidence/:
+    post:
+      operationId: properties_chargebacks_evidence_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CaseDocumentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaseDocumentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/chargebacks/{id}/packet/:
+    get:
+      operationId: properties_chargebacks_packet_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/v1/properties/{property_id}/checklists/:
     get:
       operationId: properties_checklists_list
@@ -469,6 +625,172 @@ paths:
               schema:
                 type: string
                 format: binary
+          description: ''
+  /api/v1/properties/{property_id}/expenses/:
+    get:
+      operationId: properties_expenses_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedExpenseOutputList'
+          description: ''
+    post:
+      operationId: properties_expenses_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/expenses/{id}/:
+    patch:
+      operationId: properties_expenses_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseUpdate'
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/expenses/{id}/action/:
+    post:
+      operationId: properties_expenses_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/expenses/{id}/evidence/:
+    post:
+      operationId: properties_expenses_evidence_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOutput'
           description: ''
   /api/v1/properties/{property_id}/handover/:
     get:
@@ -985,6 +1307,103 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedParticipantOutputList'
           description: ''
+  /api/v1/properties/{property_id}/payments/:
+    get:
+      operationId: properties_payments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPaymentOutputList'
+          description: ''
+    post:
+      operationId: properties_payments_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOutput'
+          description: ''
+  /api/v1/properties/{property_id}/payments/{id}/resolve/:
+    post:
+      operationId: properties_payments_resolve_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentResolveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentResolveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentResolveInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentOutput'
+          description: ''
   /api/v1/properties/{property_id}/rooms/:
     get:
       operationId: properties_rooms_list
@@ -1418,6 +1837,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/WorkOutput'
           description: ''
+  /api/v1/properties/{property_id}/work/{id}/evidence/:
+    post:
+      operationId: properties_work_evidence_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenceOutput'
+          description: ''
   /api/v1/schema/:
     get:
       operationId: schema_retrieve
@@ -1652,6 +2103,221 @@ components:
       - action
       - created_at
       - id
+    CaseActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/CaseActionInputActionEnum'
+        response:
+          type: string
+          default: ''
+          maxLength: 10000
+        category:
+          $ref: '#/components/schemas/EvidenceCategoryEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+        reference:
+          type: string
+          default: ''
+          maxLength: 200
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        recovered_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - action
+      - version
+    CaseActionInputActionEnum:
+      enum:
+      - save_response
+      - waive
+      - approve
+      - mark_submitted
+      - outcome
+      type: string
+      description: |-
+        * `save_response` - save_response
+        * `waive` - waive
+        * `approve` - approve
+        * `mark_submitted` - mark_submitted
+        * `outcome` - outcome
+    CaseCategoryEnum:
+      enum:
+      - fraud
+      - services_not_provided
+      - duplicate
+      - cancelled
+      - other
+      type: string
+      description: |-
+        * `fraud` - fraud
+        * `services_not_provided` - services_not_provided
+        * `duplicate` - duplicate
+        * `cancelled` - cancelled
+        * `other` - other
+    CaseDocumentInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        version:
+          type: integer
+          minimum: 1
+        category:
+          $ref: '#/components/schemas/EvidenceCategoryEnum'
+      required:
+      - category
+      - file
+      - version
+    CaseDocumentOutput:
+      type: object
+      properties:
+        evidence:
+          $ref: '#/components/schemas/EvidenceOutput'
+        category:
+          type: string
+        sequence:
+          type: integer
+      required:
+      - category
+      - evidence
+      - sequence
+    CaseInput:
+      type: object
+      properties:
+        case_reference:
+          type: string
+          maxLength: 100
+        processor:
+          type: string
+          maxLength: 100
+        reason_code:
+          type: string
+          maxLength: 50
+        category:
+          $ref: '#/components/schemas/CaseCategoryEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        last_four:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^\d{4}$
+          - type: string
+            maxLength: 0
+        reservation_reference:
+          type: string
+          maxLength: 100
+        deadline:
+          type: string
+          format: date-time
+        assignee_id:
+          type: integer
+      required:
+      - amount
+      - assignee_id
+      - case_reference
+      - category
+      - deadline
+      - processor
+      - reason_code
+      - reservation_reference
+    CaseOutput:
+      type: object
+      properties:
+        case_reference:
+          type: string
+          maxLength: 100
+        processor:
+          type: string
+          maxLength: 100
+        reason_code:
+          type: string
+          maxLength: 50
+        category:
+          $ref: '#/components/schemas/CaseCategoryEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        last_four:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^\d{4}$
+          - type: string
+            maxLength: 0
+        reservation_reference:
+          type: string
+          maxLength: 100
+        deadline:
+          type: string
+          format: date-time
+        assignee_id:
+          type: integer
+        id:
+          type: integer
+        status:
+          type: string
+        response:
+          type: string
+        waivers: {}
+        version:
+          type: integer
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseDocumentOutput'
+        submission_reference:
+          type: string
+        outcome:
+          type: string
+        recovered_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        required_evidence:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - amount
+      - assignee_id
+      - case_reference
+      - category
+      - deadline
+      - documents
+      - id
+      - outcome
+      - processor
+      - reason_code
+      - recovered_amount
+      - required_evidence
+      - reservation_reference
+      - response
+      - status
+      - submission_reference
+      - version
+      - waivers
     CountInput:
       type: object
       properties:
@@ -1745,6 +2411,38 @@ components:
         * `breakfast` - Breakfast
         * `laundry` - Laundry
         * `accounting` - Accounting
+    DocumentInput:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - file
+      - version
+    EvidenceCategoryEnum:
+      enum:
+      - authorization
+      - cancellation_policy
+      - communication
+      - folio
+      - other
+      - registration
+      - service_record
+      - transaction_record
+      type: string
+      description: |-
+        * `authorization` - authorization
+        * `cancellation_policy` - cancellation_policy
+        * `communication` - communication
+        * `folio` - folio
+        * `other` - other
+        * `registration` - registration
+        * `service_record` - service_record
+        * `transaction_record` - transaction_record
     EvidenceOutput:
       type: object
       properties:
@@ -1763,6 +2461,144 @@ components:
       - id
       - item_key
       - size
+    ExpenseActionInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          $ref: '#/components/schemas/ExpenseActionInputActionEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 2000
+        reference:
+          type: string
+          default: ''
+          maxLength: 200
+      required:
+      - action
+      - version
+    ExpenseActionInputActionEnum:
+      enum:
+      - submit
+      - review
+      - approve
+      - reject
+      - reconcile
+      type: string
+      description: |-
+        * `submit` - submit
+        * `review` - review
+        * `approve` - approve
+        * `reject` - reject
+        * `reconcile` - reconcile
+    ExpenseInput:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 500
+        category:
+          type: string
+          maxLength: 100
+        gl_code:
+          type: string
+          default: ''
+          maxLength: 50
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+      required:
+      - amount
+      - business_date
+      - category
+      - description
+    ExpenseOutput:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 500
+        category:
+          type: string
+          maxLength: 100
+        gl_code:
+          type: string
+          default: ''
+          maxLength: 50
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        id:
+          type: integer
+        status:
+          type: string
+        version:
+          type: integer
+        external_reference:
+          type: string
+        submitted_by_id:
+          type: integer
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenceOutput'
+        revisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseRevisionOutput'
+      required:
+      - amount
+      - business_date
+      - category
+      - description
+      - evidence
+      - external_reference
+      - id
+      - revisions
+      - status
+      - submitted_by_id
+      - version
+    ExpenseRevisionOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+        action:
+          type: string
+        note:
+          type: string
+        snapshot: {}
+        actor_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - action
+      - actor_name
+      - created_at
+      - id
+      - note
+      - snapshot
     HandoverOutput:
       type: object
       properties:
@@ -1876,6 +2712,16 @@ components:
       - must_change_password
       - properties
       - username
+    OutcomeEnum:
+      enum:
+      - won
+      - lost
+      - partial
+      type: string
+      description: |-
+        * `won` - won
+        * `lost` - lost
+        * `partial` - partial
     PaginatedAssignmentOutputList:
       type: object
       required:
@@ -1922,6 +2768,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditOutput'
+    PaginatedCaseOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaseOutput'
     PaginatedCountOutputList:
       type: object
       required:
@@ -1945,6 +2814,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CountOutput'
+    PaginatedExpenseOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseOutput'
     PaginatedHandoverOutputList:
       type: object
       required:
@@ -1991,6 +2883,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ParticipantOutput'
+    PaginatedPaymentOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentOutput'
     PaginatedPurchaseOutputList:
       type: object
       required:
@@ -2210,6 +3125,33 @@ components:
           type: object
           additionalProperties:
             $ref: '#/components/schemas/AnswerInput'
+    PatchedExpenseUpdate:
+      type: object
+      properties:
+        business_date:
+          type: string
+          format: date
+        description:
+          type: string
+          maxLength: 500
+        category:
+          type: string
+          maxLength: 100
+        gl_code:
+          type: string
+          default: ''
+          maxLength: 50
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        version:
+          type: integer
+          minimum: 1
     PatchedRoomUpdate:
       type: object
       properties:
@@ -2274,6 +3216,110 @@ components:
           $ref: '#/components/schemas/DepartmentEnum'
         is_active:
           type: boolean
+    PaymentInput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PaymentKindEnum'
+        reference:
+          type: string
+          maxLength: 100
+        last_four:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^\d{4}$
+          - type: string
+            maxLength: 0
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        notes:
+          type: string
+          maxLength: 2000
+      required:
+      - amount
+      - kind
+      - notes
+      - reference
+    PaymentKindEnum:
+      enum:
+      - declined_authorization
+      - missing_authorization
+      - balance
+      - duplicate_charge
+      - refund
+      - direct_bill
+      - clc
+      type: string
+      description: |-
+        * `declined_authorization` - declined_authorization
+        * `missing_authorization` - missing_authorization
+        * `balance` - balance
+        * `duplicate_charge` - duplicate_charge
+        * `refund` - refund
+        * `direct_bill` - direct_bill
+        * `clc` - clc
+    PaymentOutput:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PaymentKindEnum'
+        reference:
+          type: string
+          maxLength: 100
+        last_four:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^\d{4}$
+          - type: string
+            maxLength: 0
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          default: USD
+          pattern: ^[A-Z]{3}$
+        notes:
+          type: string
+          maxLength: 2000
+        id:
+          type: integer
+        status:
+          type: string
+        resolution:
+          type: string
+        version:
+          type: integer
+      required:
+      - amount
+      - id
+      - kind
+      - notes
+      - reference
+      - resolution
+      - status
+      - version
+    PaymentResolveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        resolution:
+          type: string
+          maxLength: 2000
+      required:
+      - resolution
+      - version
     PhotoInput:
       type: object
       properties:

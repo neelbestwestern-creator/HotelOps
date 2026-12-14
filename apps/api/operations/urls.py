@@ -1,4 +1,7 @@
 from django.urls import path
+from .documents import DocumentView
+from .chargebacks import CaseListView, CaseDocumentView, CaseActionView, CasePacketView
+from .finance import ExpenseListView, ExpenseDetailView, ExpenseActionView, PaymentListView, PaymentResolveView
 from .work import RoomListView, RoomDetailView, RoomJobListView, RoomJobActionView, WorkListView, WorkActionView
 from .inventory import (
     SKUListView,
@@ -27,6 +30,17 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("chargebacks/", CaseListView.as_view()),
+    path("chargebacks/<int:pk>/evidence/", CaseDocumentView.as_view()),
+    path("chargebacks/<int:pk>/action/", CaseActionView.as_view()),
+    path("chargebacks/<int:pk>/packet/", CasePacketView.as_view()),
+    path("expenses/", ExpenseListView.as_view()),
+    path("expenses/<int:pk>/", ExpenseDetailView.as_view()),
+    path("expenses/<int:pk>/action/", ExpenseActionView.as_view()),
+    path("expenses/<int:pk>/evidence/", DocumentView.as_view()),
+    path("work/<int:pk>/evidence/", DocumentView.as_view(kind="work")),
+    path("payments/", PaymentListView.as_view()),
+    path("payments/<int:pk>/resolve/", PaymentResolveView.as_view()),
     path("rooms/", RoomListView.as_view()),
     path("rooms/<int:pk>/", RoomDetailView.as_view()),
     path("housekeeping/", RoomJobListView.as_view()),

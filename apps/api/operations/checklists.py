@@ -397,16 +397,28 @@ class PhotoView(APIView):
 class EvidenceDownloadView(APIView):
     @extend_schema(responses={(200, "image/jpeg"): bytes})
     def get(self, request, property_id, evidence_id):
-        membership_for(request.user, property_id)
+        member = membership_for(request.user, property_id)
         evidence = get_object_or_404(Evidence, pk=evidence_id, property_id=property_id)
         if evidence.assignment_id:
             assignment_for(request.user, property_id, evidence.assignment_id)
+        elif evidence.expense_id:
+            from .finance import expense_rows
+
+            get_object_or_404(expense_rows(member), pk=evidence.expense_id)
+        elif evidence.work_id:
+            from .work import work_rows
+
+            get_object_or_404(work_rows(member), pk=evidence.work_id)
+        elif evidence.chargeback_id:
+            from .chargebacks import case_rows
+
+            get_object_or_404(case_rows(member), pk=evidence.chargeback_id)
         elif evidence.uploaded_by_id != request.user.pk:
             membership_for(request.user, property_id, "manage_team")
         response = FileResponse(
             default_storage.open(evidence.storage_key, "rb"),
             as_attachment=True,
-            filename=f"evidence-{evidence.pk}.jpg",
+            filename=f"evidence-{evidence.pk}.{'pdf' if evidence.mime_type == 'application/pdf' else 'jpg'}",
             content_type=evidence.mime_type,
         )
         response["Cache-Control"] = "no-store"

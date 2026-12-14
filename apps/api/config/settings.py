@@ -96,6 +96,26 @@ SPECTACULAR_SETTINGS = {
     "ENUM_NAME_OVERRIDES": {
         "RoomJobKindEnum": ["checkout", "stayover", "cart"],
         "WorkKindEnum": ["maintenance", "compliance", "service_recovery"],
+        "CaseCategoryEnum": ["fraud", "services_not_provided", "duplicate", "cancelled", "other"],
+        "EvidenceCategoryEnum": [
+            "authorization",
+            "cancellation_policy",
+            "communication",
+            "folio",
+            "other",
+            "registration",
+            "service_record",
+            "transaction_record",
+        ],
+        "PaymentKindEnum": [
+            "declined_authorization",
+            "missing_authorization",
+            "balance",
+            "duplicate_charge",
+            "refund",
+            "direct_bill",
+            "clc",
+        ],
     },
 }
 LANGUAGE_CODE = "en-us"

@@ -61,6 +61,9 @@ class Evidence(models.Model):
     sha256 = models.CharField(max_length=64)
     size = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+    work = models.ForeignKey("WorkItem", null=True, on_delete=models.PROTECT, related_name="evidence")
+    expense = models.ForeignKey("Expense", null=True, on_delete=models.PROTECT, related_name="evidence")
+    chargeback = models.ForeignKey("ChargebackCase", null=True, on_delete=models.PROTECT, related_name="evidence")
 
 
 class Submission(models.Model):
@@ -253,4 +256,89 @@ class WorkLog(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     action = models.CharField(max_length=30)
     note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class Expense(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    business_date = models.DateField()
+    description = models.CharField(max_length=500)
+    category = models.CharField(max_length=100)
+    gl_code = models.CharField(max_length=50, blank=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, default="USD")
+    status = models.CharField(max_length=20, default="draft")
+    version = models.PositiveIntegerField(default=1)
+    external_reference = models.CharField(max_length=200, blank=True)
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT, related_name="approved_expenses"
+    )
+
+
+class ExpenseRevision(models.Model):
+    expense = models.ForeignKey(Expense, on_delete=models.PROTECT, related_name="revisions")
+    snapshot = models.JSONField()
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=30)
+    note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PaymentException(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=30)
+    reference = models.CharField(max_length=100)
+    last_four = models.CharField(max_length=4, blank=True)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, default="USD")
+    notes = models.TextField()
+    status = models.CharField(max_length=20, default="open")
+    resolution = models.TextField(blank=True)
+    version = models.PositiveIntegerField(default=1)
+
+
+class ChargebackCase(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    case_reference = models.CharField(max_length=100)
+    processor = models.CharField(max_length=100)
+    reason_code = models.CharField(max_length=50)
+    category = models.CharField(max_length=40)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    currency = models.CharField(max_length=3, default="USD")
+    last_four = models.CharField(max_length=4, blank=True)
+    reservation_reference = models.CharField(max_length=100)
+    deadline = models.DateTimeField()
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    response = models.TextField(blank=True)
+    waivers = models.JSONField(default=dict)
+    status = models.CharField(max_length=20, default="open")
+    submission_reference = models.CharField(max_length=200, blank=True)
+    outcome = models.CharField(max_length=20, blank=True)
+    recovered_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    version = models.PositiveIntegerField(default=1)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "processor", "case_reference"], name="chargeback_case_unique")
+        ]
+
+
+class CaseEvidence(models.Model):
+    case = models.ForeignKey(ChargebackCase, on_delete=models.PROTECT, related_name="documents")
+    evidence = models.OneToOneField(Evidence, on_delete=models.PROTECT)
+    category = models.CharField(max_length=60)
+    sequence = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["case", "sequence"], name="case_evidence_sequence")]
+
+
+class CasePacket(models.Model):
+    case = models.OneToOneField(ChargebackCase, on_delete=models.PROTECT, related_name="packet")
+    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    snapshot = models.JSONField()
+    storage_key = models.CharField(max_length=500)
+    sha256 = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)

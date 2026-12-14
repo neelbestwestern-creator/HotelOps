@@ -64,3 +64,51 @@ def save_photo(file, user, prop, assignment=None, item_key=""):
     except Exception:
         default_storage.delete(key)
         raise
+
+
+def save_document(file, user, prop, **links):
+    """Accept scanned PDF or normalized photos into private storage."""
+    if file.size > 10 * 1024 * 1024:
+        raise ValidationError("Documents must be no larger than 10 MB.")
+    raw = file.read()
+    file.seek(0)
+    if not raw.startswith(b"%PDF-"):
+        evidence = save_photo(file, user, prop)
+        for key, value in links.items():
+            setattr(evidence, key, value)
+        evidence.save(update_fields=list(links))
+        return evidence
+    scan(raw)
+    from pypdf import PdfReader, PdfWriter
+
+    try:
+        reader = PdfReader(BytesIO(raw), strict=True)
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= 100:
+            raise ValueError("Encrypted or oversized document")
+        writer = PdfWriter()
+        for page in reader.pages:
+            writer.add_page(page, excluded_keys=["/Annots", "/AA", "/OpenAction", "/AF"])
+        writer.add_metadata({})
+        output = BytesIO()
+        writer.write(output)
+        data = output.getvalue()
+    except Exception as exc:
+        raise ValidationError("Use an unencrypted PDF with 1–100 pages.") from exc
+    key = f"evidence/{prop.company_id}/{prop.pk}/{uuid.uuid4()}.pdf"
+    try:
+        key = default_storage.save(key, ContentFile(data))
+    except Exception as exc:
+        raise EvidenceUnavailable() from exc
+    try:
+        return Evidence.objects.create(
+            property=prop,
+            uploaded_by=user,
+            storage_key=key,
+            mime_type="application/pdf",
+            size=len(data),
+            sha256=hashlib.sha256(data).hexdigest(),
+            **links,
+        )
+    except Exception:
+        default_storage.delete(key)
+        raise
