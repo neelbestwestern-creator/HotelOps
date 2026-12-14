@@ -6,11 +6,9 @@ import {
   Button,
   Card,
   CardContent,
-  Chip,
   CircularProgress,
   Container,
   CssBaseline,
-  Divider,
   FormControl,
   IconButton,
   InputLabel,
@@ -27,7 +25,6 @@ import {
   Apartment,
   DarkModeOutlined,
   LogoutOutlined,
-  VerifiedUserOutlined,
 } from "@mui/icons-material";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -43,6 +40,7 @@ import { Housekeeping, WorkQueue } from "./Work";
 import { Finance, Chargebacks } from "./Finance";
 import { Integrations } from "./Integrations";
 import { Reports, Revenue, Events } from "./Reporting";
+import { Overview, Reminders, Jobs, LinenInventory } from "./Dashboard";
 
 function Login() {
   const { t } = useTranslation();
@@ -134,7 +132,9 @@ function Login() {
 function Workspace({ me }: { me: Me }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [section, setSection] = useState("checklists");
+  const [section, setSection] = useState(
+    me.properties.some((p) => p.role === "gm") ? "overview" : "checklists",
+  );
   const [params, setParams] = useSearchParams();
   const requested = params.get("property");
   const selected =
@@ -223,66 +223,32 @@ function Workspace({ me }: { me: Me }) {
         </Alert>
       ) : (
         <>
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "2fr 1fr" },
-              gap: 3,
-            }}
-          >
-            <Card>
-              <CardContent sx={{ p: 4 }}>
-                <Chip
-                  icon={<Apartment />}
-                  label={property.data.code}
-                  variant="outlined"
-                />
-                <Typography variant="overline" display="block" sx={{ mt: 3 }}>
-                  {t("selected")}
-                </Typography>
-                <Typography
-                  variant="h4"
-                  sx={{ fontFamily: "Georgia, serif", mb: 3 }}
-                >
-                  {property.data.name}
-                </Typography>
-                <Divider />
-                <Typography variant="h6" sx={{ mt: 3, mb: 1 }}>
-                  {t("foundation")}
-                </Typography>
-                <Typography color="text.secondary">{t("coming")}</Typography>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent sx={{ p: 4 }}>
-                <VerifiedUserOutlined color="primary" />
-                <Typography variant="h6" sx={{ mt: 2 }}>
-                  {t("access")}
-                </Typography>
-                <Typography color="text.secondary" sx={{ mb: 3 }}>
-                  {t(property.data.role)}
-                </Typography>
-                <Stack spacing={1}>
-                  {property.data.permissions.map((permission) => (
-                    <Typography key={permission}>{t(permission)}</Typography>
-                  ))}
-                </Stack>
-                <Typography
-                  color="text.secondary"
-                  variant="body2"
-                  sx={{ mt: 3 }}
-                >
-                  {t("accessHelp")}
-                </Typography>
-              </CardContent>
-            </Card>
-          </Box>
+          <Typography variant="h5">{property.data.name}</Typography>
+          <Typography color="text.secondary">
+            {t(property.data.role)} · {t(property.data.department)}
+          </Typography>
+          <Stack direction="row" spacing={2}>
+            {property.data.permissions.map((permission) => (
+              <Typography variant="caption" key={permission}>
+                {t(permission)}
+              </Typography>
+            ))}
+          </Stack>
           <Stack
             direction="row"
             spacing={2}
             useFlexGap
             sx={{ mt: 3, flexWrap: "wrap" }}
           >
+            <Button onClick={() => setSection("notifications")}>
+              {t("notifications")}
+            </Button>
+            {(property.data.role === "gm" ||
+              ["housekeeping", "laundry"].includes(
+                property.data.department,
+              )) && (
+              <Button onClick={() => setSection("linen")}>{t("linen")}</Button>
+            )}
             <Button onClick={() => setSection("finance")}>
               {t("finance")}
             </Button>
@@ -313,6 +279,10 @@ function Workspace({ me }: { me: Me }) {
             </Button>
             {property.data.permissions.includes("manage_team") && (
               <>
+                <Button onClick={() => setSection("overview")}>
+                  {t("overview")}
+                </Button>
+                <Button onClick={() => setSection("jobs")}>{t("jobs")}</Button>
                 <Button onClick={() => setSection("reports")}>
                   {t("reports")}
                 </Button>
@@ -330,6 +300,26 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "overview" && property.data.role === "gm" && (
+            <Overview key={selected.id} property={selected.id} />
+          )}
+          {section === "jobs" && property.data.role === "gm" && (
+            <Jobs key={selected.id} property={selected.id} />
+          )}
+          {section === "notifications" && (
+            <Reminders key={selected.id} property={selected.id} />
+          )}
+          {section === "linen" &&
+            (property.data.role === "gm" ||
+              ["housekeeping", "laundry"].includes(
+                property.data.department,
+              )) && (
+              <LinenInventory
+                key={selected.id}
+                property={selected.id}
+                role={property.data.role}
+              />
+            )}
           {section === "reports" && property.data.role === "gm" && (
             <Reports
               key={selected.id}
