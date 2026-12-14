@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.test_settings"
+pythonpath = ["apps/api"]
+testpaths = ["apps/api/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+exclude = ["docs/HotelOps-AI-v0.9.9.1-hospitality-checklists", ".venv"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]

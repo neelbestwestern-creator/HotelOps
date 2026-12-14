@@ -1,0 +1,59 @@
+name: Foundation checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: hotelops
+          POSTGRES_USER: hotelops
+          POSTGRES_PASSWORD: test-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hotelops"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_POSTGRES: "1"
+      POSTGRES_PASSWORD: test-only-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r apps/api/requirements.txt
+      - run: ruff check apps/api
+      - run: python apps/api/manage.py check --settings=config.test_settings
+      - run: python apps/api/manage.py makemigrations --check --dry-run --settings=config.test_settings
+      - run: pytest --cov=core --cov-report=term-missing --cov-fail-under=80 --junitxml=test-results/backend.xml
+      - run: python apps/api/manage.py spectacular --settings=config.test_settings --file packages/contracts/openapi.yaml --validate --fail-on-warn
+      - run: git diff --exit-code packages/contracts/openapi.yaml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-results
+          path: test-results/
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run generate:api
+      - run: git diff --exit-code ../../packages/contracts/api.d.ts
