@@ -39,6 +39,7 @@ import { ApiError, auth, get, type Me, type Property } from "./api";
 import { Team, Audit, PasswordForm } from "./Team";
 import { Checklists, Handover } from "./Checklists";
 import { Inventory } from "./Inventory";
+import { Housekeeping, WorkQueue } from "./Work";
 
 function Login() {
   const { t } = useTranslation();
@@ -274,6 +275,10 @@ function Workspace({ me }: { me: Me }) {
             </Card>
           </Box>
           <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            <Button onClick={() => setSection("housekeeping")}>
+              {t("housekeeping")}
+            </Button>
+            <Button onClick={() => setSection("work")}>{t("work")}</Button>
             {(property.data.role === "gm" ||
               ["front_desk", "night_audit"].includes(
                 property.data.department,
@@ -301,6 +306,24 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "housekeeping" && (
+            <Housekeeping
+              key={selected.id}
+              property={selected.id}
+              role={property.data.role}
+              department={property.data.department}
+              user={me.id}
+            />
+          )}
+          {section === "work" && (
+            <WorkQueue
+              key={selected.id}
+              property={selected.id}
+              role={property.data.role}
+              department={property.data.department}
+              user={me.id}
+            />
+          )}
           {section === "inventory" &&
             (property.data.role === "gm" ||
               ["front_desk", "night_audit"].includes(
