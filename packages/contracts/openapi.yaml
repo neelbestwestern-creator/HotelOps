@@ -1899,6 +1899,8 @@ components:
           type: string
         role:
           type: string
+        department:
+          type: string
         permissions:
           type: array
           items:
@@ -1906,6 +1908,7 @@ components:
           readOnly: true
       required:
       - code
+      - department
       - id
       - name
       - permissions

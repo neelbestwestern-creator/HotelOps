@@ -38,6 +38,7 @@ import { z } from "zod";
 import { ApiError, auth, get, type Me, type Property } from "./api";
 import { Team, Audit, PasswordForm } from "./Team";
 import { Checklists, Handover } from "./Checklists";
+import { Inventory } from "./Inventory";
 
 function Login() {
   const { t } = useTranslation();
@@ -273,6 +274,14 @@ function Workspace({ me }: { me: Me }) {
             </Card>
           </Box>
           <Stack direction="row" spacing={2} sx={{ mt: 3 }}>
+            {(property.data.role === "gm" ||
+              ["front_desk", "night_audit"].includes(
+                property.data.department,
+              )) && (
+              <Button onClick={() => setSection("inventory")}>
+                {t("inventory")}
+              </Button>
+            )}
             <Button onClick={() => setSection("checklists")}>
               {t("checklists")}
             </Button>
@@ -292,6 +301,17 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "inventory" &&
+            (property.data.role === "gm" ||
+              ["front_desk", "night_audit"].includes(
+                property.data.department,
+              )) && (
+              <Inventory
+                key={selected.id}
+                property={selected.id}
+                gm={property.data.role === "gm"}
+              />
+            )}
           {section === "checklists" && (
             <Checklists
               key={selected.id}

@@ -8,6 +8,7 @@ const property = {
   code: "ONE",
   name: "Demo hotel",
   role: "gm",
+  department: "front_desk",
   permissions: ["manage_team"],
 };
 const member = {

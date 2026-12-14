@@ -31,6 +31,7 @@ class PropertyOutput(serializers.Serializer):
     name = serializers.CharField(source="property.name")
     code = serializers.CharField(source="property.code")
     role = serializers.CharField()
+    department = serializers.CharField()
     permissions = serializers.SerializerMethodField()
 
     def get_permissions(self, obj) -> list[str]:

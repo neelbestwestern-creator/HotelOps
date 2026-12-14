@@ -67,7 +67,7 @@ it("opens an assignment without marking unanswered tasks complete", async () => 
   expect(within(dialog).getByText("Check doors")).toBeInTheDocument();
   expect(
     within(dialog).getByRole("combobox", { name: "Status" }),
-  ).not.toHaveTextContent('Done');
+  ).not.toHaveTextContent("Done");
   expect(
     within(dialog).queryByRole("button", { name: "GM approval" }),
   ).not.toBeInTheDocument();

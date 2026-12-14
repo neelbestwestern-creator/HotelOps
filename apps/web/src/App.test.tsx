@@ -30,6 +30,7 @@ const prop = {
   code: "HIE",
   name: "Demo HIE",
   role: "gm",
+  department: "front_desk",
   permissions: ["view_property", "manage_team"],
 };
 const prop2 = {
@@ -37,6 +38,7 @@ const prop2 = {
   code: "SSP",
   name: "Demo SSP",
   role: "employee",
+  department: "front_desk",
   permissions: ["view_property"],
 };
 const response = (data: unknown, status = 200) =>

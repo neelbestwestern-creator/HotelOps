@@ -863,6 +863,7 @@ export interface components {
             name: string;
             code: string;
             role: string;
+            department: string;
             readonly permissions: string[];
         };
         PurchaseActionInput: {
