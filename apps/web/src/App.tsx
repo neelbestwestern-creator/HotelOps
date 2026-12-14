@@ -42,6 +42,7 @@ import { Inventory } from "./Inventory";
 import { Housekeeping, WorkQueue } from "./Work";
 import { Finance, Chargebacks } from "./Finance";
 import { Integrations } from "./Integrations";
+import { Reports, Revenue, Events } from "./Reporting";
 
 function Login() {
   const { t } = useTranslation();
@@ -292,6 +293,7 @@ function Workspace({ me }: { me: Me }) {
               {t("housekeeping")}
             </Button>
             <Button onClick={() => setSection("work")}>{t("work")}</Button>
+            <Button onClick={() => setSection("events")}>{t("events")}</Button>
             {(property.data.role === "gm" ||
               ["front_desk", "night_audit"].includes(
                 property.data.department,
@@ -311,6 +313,12 @@ function Workspace({ me }: { me: Me }) {
             </Button>
             {property.data.permissions.includes("manage_team") && (
               <>
+                <Button onClick={() => setSection("reports")}>
+                  {t("reports")}
+                </Button>
+                <Button onClick={() => setSection("revenue")}>
+                  {t("revenue")}
+                </Button>
                 <Button onClick={() => setSection("integrations")}>
                   {t("integrations")}
                 </Button>
@@ -322,6 +330,23 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "reports" && property.data.role === "gm" && (
+            <Reports
+              key={selected.id}
+              property={selected.id}
+              properties={me.properties}
+            />
+          )}
+          {section === "revenue" && property.data.role === "gm" && (
+            <Revenue key={selected.id} property={selected.id} />
+          )}
+          {section === "events" && (
+            <Events
+              key={selected.id}
+              property={selected.id}
+              gm={property.data.role === "gm"}
+            />
+          )}
           {section === "integrations" && property.data.role === "gm" && (
             <Integrations key={selected.id} property={selected.id} />
           )}
