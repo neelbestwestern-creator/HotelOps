@@ -1,0 +1,11 @@
+import { defineConfig, devices } from '@playwright/test';
+import { resolve } from 'node:path';
+const python = process.env.E2E_PYTHON || resolve(process.platform === 'win32' ? '../../.venv/Scripts/python.exe' : '../../.venv/bin/python');
+export default defineConfig({
+ testDir:'./e2e', testMatch:'**/*.spec.ts', fullyParallel:false, workers:1, timeout:60000,
+ expect:{timeout:15000}, retries:0,
+ reporter:[['list'],['junit',{outputFile:'../../test-results/browser.xml'}],['html',{outputFolder:'../../playwright-report',open:'never'}]],
+ use:{baseURL:'http://127.0.0.1:5173',trace:'retain-on-failure',screenshot:'only-on-failure'},
+ projects:[{name:'chromium',use:{...devices['Desktop Chrome']}},{name:'firefox',use:{...devices['Desktop Firefox']}},{name:'webkit',use:{...devices['Desktop Safari']}},{name:'mobile-chromium',use:{...devices['Pixel 7']}},{name:'mobile-webkit',use:{...devices['iPhone 14']}}],
+ webServer:[{command:`"${python}" ../../tests/e2e/serve.py`,url:'http://127.0.0.1:8000/api/v1/auth/csrf/',reuseExistingServer:false,timeout:120000},{command:'npm run dev -- --port 5173 --strictPort',url:'http://127.0.0.1:5173',reuseExistingServer:false,timeout:120000}],
+});

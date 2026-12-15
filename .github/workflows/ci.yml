@@ -29,9 +29,12 @@ jobs:
           python-version: "3.13"
       - run: pip install -r apps/api/requirements.txt
       - run: ruff check apps/api
+      - run: python tests/check_repository.py
       - run: python apps/api/manage.py check --settings=config.test_settings
       - run: python apps/api/manage.py makemigrations --check --dry-run --settings=config.test_settings
-      - run: pytest --cov=core --cov=operations --cov-report=term-missing --cov-fail-under=80 --junitxml=test-results/backend.xml
+      - run: pytest --cov=core --cov=operations --cov-report=term-missing --cov-fail-under=90 --junitxml=test-results/backend.xml
+      - run: pip install pip-audit==2.10.1
+      - run: pip-audit -r apps/api/requirements.txt --disable-pip --no-deps
       - run: python apps/api/manage.py spectacular --settings=config.test_settings --file packages/contracts/openapi.yaml --validate --fail-on-warn
       - run: git diff --exit-code packages/contracts/openapi.yaml
       - uses: actions/upload-artifact@v4
@@ -52,8 +55,52 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=moderate
       - run: npm run lint
       - run: npm test
       - run: npm run build
       - run: npm run generate:api
       - run: git diff --exit-code ../../packages/contracts/api.d.ts
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: hotelops
+          POSTGRES_USER: hotelops
+          POSTGRES_PASSWORD: test-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U hotelops"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_POSTGRES: "1"
+      POSTGRES_PASSWORD: test-only-password
+      E2E_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: pip install -r apps/api/requirements.txt
+      - run: npm ci
+        working-directory: apps/web
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: apps/web
+      - run: npx playwright test
+        working-directory: apps/web
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-results
+          path: |
+            test-results/
+            playwright-report/
+            apps/web/test-results/

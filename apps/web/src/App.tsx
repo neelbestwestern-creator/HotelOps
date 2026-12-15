@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Alert,
   AppBar,
@@ -21,11 +21,9 @@ import {
   Typography,
   createTheme,
 } from "@mui/material";
-import {
-  Apartment,
-  DarkModeOutlined,
-  LogoutOutlined,
-} from "@mui/icons-material";
+import Apartment from "@mui/icons-material/Apartment";
+import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
+import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -180,9 +178,15 @@ function Workspace({ me }: { me: Me }) {
                 labelId="property-label"
                 label={t("property")}
                 value={selected.id}
-                onChange={(event) =>
-                  setParams({ property: event.target.value })
-                }
+                onChange={(event) => {
+                  setParams({ property: event.target.value });
+                  setSection(
+                    me.properties.find((p) => p.id === event.target.value)
+                      ?.role === "gm"
+                      ? "overview"
+                      : "checklists",
+                  );
+                }}
               >
                 {me.properties.map((p) => (
                   <MenuItem key={p.id} value={p.id}>
@@ -448,6 +452,13 @@ export default function App() {
     queryFn: ({ signal }) => get<Me>("me/", true, signal),
     refetchInterval: 60000,
   });
+  const languageUser = useRef<string | null>(null);
+  useEffect(() => {
+    if (me.data?.username && languageUser.current !== me.data.username) {
+      languageUser.current = me.data.username;
+      if (me.data.language) void i18n.changeLanguage(me.data.language);
+    }
+  }, [me.data?.username, me.data?.language, i18n]);
   const signedOut =
     me.error instanceof ApiError && [401, 403].includes(me.error.status);
   return (
