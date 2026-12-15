@@ -11,6 +11,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.generics import ListAPIView
 from rest_framework.parsers import MultiPartParser
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.permissions import membership_for
@@ -270,8 +271,14 @@ def normalize(raw, integration):
     return rows, errors, totals
 
 
+class ImportPagination(PageNumberPagination):
+    # A run may contain 5,000 validated rows; fetch one preview at a time.
+    page_size = 1
+
+
 class ImportListView(ListAPIView):
     serializer_class = ImportOutput
+    pagination_class = ImportPagination
     parser_classes = [MultiPartParser]
 
     def get_queryset(self):

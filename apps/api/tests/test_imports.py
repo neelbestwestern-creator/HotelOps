@@ -45,6 +45,7 @@ def confirm(team, base, run, reason="", verified=True):
 
 
 def test_preview_reconcile_commit_replay_and_corrections(team):
+    client, _, one, _, _ = team
     base = setup_source(team)
     first = preview(team, base)
     assert first.status_code == 201
@@ -61,6 +62,11 @@ def test_preview_reconcile_commit_replay_and_corrections(team):
     assert confirm(team, base, changed.data, reason="Corrected source total").status_code == 200
     assert MetricRecord.objects.get().payload["room_revenue"] == "4200.00"
     assert ImportRun.objects.get(pk=first.data["id"]).rows[0]["room_revenue"] == "4100.00"
+    latest = client.get(route(one, base + "imports/"))
+    older = client.get(route(one, base + "imports/?page=2"))
+    assert latest.data["count"] == 2 and len(latest.data["results"]) == 1
+    assert latest.data["results"][0]["id"] == changed.data["id"]
+    assert older.data["results"][0]["id"] == first.data["id"]
 
 
 def test_invalid_rows_block_entire_import_and_scope(team):

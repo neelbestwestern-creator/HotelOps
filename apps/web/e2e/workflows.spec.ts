@@ -342,3 +342,157 @@ test("GM creates and downloads an ownership snapshot", async ({ page }) => {
     /^ownership-\d+\.xlsx$/,
   );
 });
+
+test("GM reconciles and confirms an authorized CSV import", async ({
+  page,
+}) => {
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const sources = await (
+    await page.request.get(`/api/v1/properties/${prop}/integrations/`)
+  ).json();
+  if (
+    !sources.results.some(
+      (row: { provider: string; dataset: string }) =>
+        row.provider === "manual" && row.dataset === "performance",
+    )
+  ) {
+    expect(
+      (
+        await write(page, `properties/${prop}/integrations/`, {
+          provider: "manual",
+          dataset: "performance",
+          manual_enabled: true,
+        })
+      ).status(),
+    ).toBe(201);
+  }
+  await page
+    .getByRole("button", { name: "Integrations & imports", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "manual · PMS daily totals", exact: true })
+    .click();
+  await page.getByLabel(/^Source observation time/).fill("2026-12-01T12:00");
+  await page
+    .getByLabel(/^Source export reference/)
+    .fill(`Synthetic export ${Date.now()}`);
+  const revenue = (1000 + (Date.now() % 100000)) / 100;
+  await page.getByLabel(/^CSV file/).setInputFiles({
+    name: "synthetic.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      `business_date,available_rooms,sold_rooms,room_revenue\n2026-11-01,20,10,${revenue.toFixed(2)}\n`,
+    ),
+  });
+  await page
+    .getByRole("button", { name: "Validate & preview CSV", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /^#\d+ · preview$/ }),
+  ).toBeVisible();
+  const confirm = page.getByRole("button", {
+    name: "Confirm import",
+    exact: true,
+  });
+  await expect(confirm).toBeDisabled();
+  await page
+    .getByLabel("Reason for replacing existing values", { exact: true })
+    .fill("Synthetic browser correction");
+  await page
+    .getByRole("checkbox", {
+      name: "I reconciled these totals and rows with the original export",
+      exact: true,
+    })
+    .check();
+  await confirm.click();
+  await expect(
+    page.getByRole("heading", { name: /^#\d+ · committed$/ }),
+  ).toBeVisible();
+});
+
+test("housekeeper completes safe service and GM verifies room readiness", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const team = await (
+    await page.request.get(
+      `/api/v1/properties/${prop}/team/?search=acceptance-housekeeper`,
+    )
+  ).json();
+  const number = `T${Date.now().toString().slice(-8)}`;
+  const created = await write(page, `properties/${prop}/rooms/`, {
+    number,
+    room_type: "Synthetic King",
+    floor: "1",
+  });
+  expect(created.status()).toBe(201);
+  const room = await created.json();
+  const assigned = await write(page, `properties/${prop}/housekeeping/`, {
+    room_id: room.id,
+    assignee_id: team.results[0].user_id,
+    business_date: "2026-12-15",
+    kind: "checkout",
+    idempotency_key: crypto.randomUUID(),
+  });
+  expect(assigned.status()).toBe(201);
+  const context = await browser.newContext();
+  const worker = await context.newPage();
+  await login(worker, "acceptance-housekeeper");
+  await worker
+    .getByRole("button", { name: "Housekeeping", exact: true })
+    .click();
+  await worker
+    .getByRole("row")
+    .filter({ hasText: number })
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  const dialog = worker.getByRole("dialog");
+  await expect(
+    dialog.getByRole("button", { name: "Start work", exact: true }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole("checkbox", { name: "Guest is not present", exact: true })
+    .check();
+  await dialog
+    .getByRole("checkbox", {
+      name: "I will not handle personal belongings",
+      exact: true,
+    })
+    .check();
+  await dialog.getByRole("button", { name: "Start work", exact: true }).click();
+  await dialog.getByRole("button", { name: "Complete", exact: true }).click();
+  await expect(
+    dialog.getByRole("heading", {
+      name: new RegExp(`${number}.*Awaiting inspection`),
+    }),
+  ).toBeVisible();
+  await page.bringToFront();
+  await page.getByRole("button", { name: "Housekeeping", exact: true }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: number })
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  const review = page.getByRole("dialog");
+  await review
+    .getByLabel("Inspection findings", { exact: true })
+    .fill("Synthetic inspection passed");
+  await review
+    .getByRole("button", { name: "Pass inspection", exact: true })
+    .click();
+  await expect(
+    review.getByRole("heading", { name: new RegExp(`${number}.*Complete`) }),
+  ).toBeVisible();
+  const rooms = await (
+    await page.request.get(`/api/v1/properties/${prop}/rooms/`)
+  ).json();
+  expect(
+    rooms.results.find((r: { id: number }) => r.id === room.id).readiness,
+  ).toBe("ready");
+  await context.close();
+});

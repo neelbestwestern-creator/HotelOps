@@ -8,6 +8,7 @@ import {
   Checkbox,
   FormControlLabel,
   MenuItem,
+  Pagination,
   Stack,
   TextField,
   Typography,
@@ -18,7 +19,7 @@ import {
   TableRow,
 } from "@mui/material";
 import type { components } from "../../../packages/contracts/api";
-import { get, listAll, upload, write } from "./api";
+import { get, listAll, upload, write, type Page } from "./api";
 import i18n from "./i18n";
 const labels = {
   en: {
@@ -33,7 +34,7 @@ const labels = {
     mappingHelp:
       "UTF-8 CSV, up to 5,000 rows. Map canonical fields to export headings. Blank optional values stay missing, not zero.",
     saveSource: "Save source settings",
-    sourceTime: "Source observation time (local)",
+    importSourceTime: "Source observation time (local)",
     sourceReference: "Source export reference",
     previewImport: "Validate & preview CSV",
     chooseCSV: "CSV file",
@@ -63,7 +64,7 @@ const labels = {
     mappingHelp:
       "CSV UTF-8 de hasta 5.000 filas. Asocia campos con encabezados. Los valores opcionales vacíos siguen faltantes; no son cero.",
     saveSource: "Guardar configuración",
-    sourceTime: "Hora de observación (local)",
+    importSourceTime: "Hora de observación (local)",
     sourceReference: "Referencia de exportación",
     previewImport: "Validar y previsualizar CSV",
     chooseCSV: "Archivo CSV",
@@ -105,6 +106,7 @@ const providers = [
 ];
 const datasets = ["performance", "labor", "str", "scores", "rates"];
 function Json({ value }: { value: unknown }) {
+  const [page, setPage] = useState(1);
   const rows = Array.isArray(value) ? value : [value];
   if (!rows.length) return null;
   const records = rows as Record<string, unknown>[];
@@ -120,7 +122,7 @@ function Json({ value }: { value: unknown }) {
           </TableRow>
         </TableHead>
         <TableBody>
-          {records.map((row, index) => (
+          {records.slice((page - 1) * 50, page * 50).map((row, index) => (
             <TableRow key={index}>
               {columns.map((column) => (
                 <TableCell key={column}>
@@ -137,6 +139,13 @@ function Json({ value }: { value: unknown }) {
           ))}
         </TableBody>
       </Table>
+      {records.length > 50 && (
+        <Pagination
+          count={Math.ceil(records.length / 50)}
+          page={page}
+          onChange={(_, value) => setPage(value)}
+        />
+      )}
     </Box>
   );
 }
@@ -224,6 +233,7 @@ function SourcePanel({
   const [file, setFile] = useState<File | null>(null);
   const [time, setTime] = useState("");
   const [reference, setReference] = useState("");
+  const [page, setPage] = useState(1);
   const refresh = () => {
     void client.invalidateQueries({ queryKey: ["integrations", property] });
   };
@@ -251,11 +261,14 @@ function SourcePanel({
       form.append("source_reference", reference);
       return upload<Run>(base + "imports/", form);
     },
-    onSuccess: refresh,
+    onSuccess: () => {
+      setPage(1);
+      refresh();
+    },
   });
   const runs = useQuery({
-    queryKey: ["integrations", property, "runs", source.id],
-    queryFn: () => listAll<Run>(base + "imports/"),
+    queryKey: ["integrations", property, "runs", source.id, page],
+    queryFn: () => get<Page<Run>>(`${base}imports/?page=${page}`),
   });
   const fields =
     definitions.find((x) => x.dataset === source.dataset)?.fields ?? [];
@@ -313,7 +326,7 @@ function SourcePanel({
           <TextField
             required
             type="datetime-local"
-            label={t("sourceTime")}
+            label={t("importSourceTime")}
             value={time}
             onChange={(e) => setTime(e.target.value)}
             slotProps={{ inputLabel: { shrink: true } }}
@@ -347,7 +360,7 @@ function SourcePanel({
         </Alert>
       )}
       <Typography variant="h6">{t("importHistory")}</Typography>
-      {runs.data?.map((run) => (
+      {runs.data?.results.map((run) => (
         <Preview
           key={`${run.id}-${run.status}`}
           run={run}
@@ -355,6 +368,13 @@ function SourcePanel({
           refresh={refresh}
         />
       ))}
+      {!!runs.data?.count && (
+        <Pagination
+          count={runs.data.count}
+          page={page}
+          onChange={(_, value) => setPage(value)}
+        />
+      )}
     </Stack>
   );
 }
