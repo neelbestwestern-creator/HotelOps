@@ -29,6 +29,10 @@ class HotelUser(HttpUser):
         )
         if response.status_code != 204:
             raise StopUser()
+        # Django rotates CSRF at login. Match the browser's post-login token retrieval.
+        self.headers = {
+            "X-CSRFToken": self.client.get("/api/v1/auth/csrf/", name="csrf after login").json()["csrfToken"]
+        }
         me = self.client.get("/api/v1/me/", name="me").json()
         self.property = me["properties"][0]["id"]
         self.base = f"/api/v1/properties/{self.property}/"
@@ -40,6 +44,15 @@ class HotelUser(HttpUser):
         )
         self.assignment = assignment["id"]
         self.version = assignment["version"]
+        preflight = self.client.patch(
+            self.base + f"checklists/{self.assignment}/",
+            json={"version": self.version, "answers": {}},
+            headers=self.headers,
+            name="write preflight",
+        )
+        if preflight.status_code != 200:
+            raise StopUser()
+        self.version = preflight.json()["version"]
         # Seed uses two fixed properties; this is deliberately an unauthorized UUID.
         self.forbidden = "00000000-0000-0000-0000-000000000000"
         ready_users.add(index)
@@ -55,7 +68,10 @@ class HotelUser(HttpUser):
 
     def refresh(self):
         if time.monotonic() - self.last_refresh > 240:
-            self.client.post("/api/v1/auth/refresh/", headers=self.headers, name="refresh")
+            response = self.client.post("/api/v1/auth/refresh/", headers=self.headers, name="refresh")
+            if response.status_code != 204:
+                ready_users.discard(self.index)
+                raise StopUser()
             self.last_refresh = time.monotonic()
 
     @task(5)
