@@ -106,6 +106,16 @@ test("worker completes assigned checklist and cannot access another hotel", asyn
     await write(gm, `properties/${one.id}/templates/`, {
       ...templates.results.find((r: { key: string }) => r.key === "acceptance"),
       key: `acceptance-${Date.now()}`,
+      title_en: `Photo inspection ${Date.now()}`,
+      items: [
+        {
+          key: "inspect",
+          label_en: "Inspect the desk",
+          label_es: "Inspecciona la recepción",
+          photo_required: true,
+          inventory_required: false,
+        },
+      ],
       version: 1,
     })
   ).json();
@@ -131,11 +141,22 @@ test("worker completes assigned checklist and cannot access another hotel", asyn
   await expect(
     page.getByRole("button", { name: "Add employee", exact: true }),
   ).toHaveCount(0);
-  const row = page.getByRole("row").filter({ hasText: day }).first();
+  const row = page.getByRole("row").filter({ hasText: template.title_en });
   await row.getByRole("button", { name: "Open", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("combobox", { name: "Status", exact: true }).click();
   await page.getByRole("option", { name: "Done", exact: true }).click();
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "synthetic.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  });
+  await expect(
+    dialog.getByRole("button", { name: "Open 1", exact: true }),
+  ).toBeVisible();
   await dialog
     .getByRole("button", { name: "Save progress", exact: true })
     .click();
@@ -234,6 +255,7 @@ test("GM screens load without browser errors and dashboard is accessible", async
     "Integrations & imports",
     "Background jobs",
     "Reminders",
+    "Property policies & fees",
   ]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(
@@ -241,6 +263,59 @@ test("GM screens load without browser errors and dashboard is accessible", async
     ).toBeVisible();
   }
   expect(errors).toEqual([]);
+});
+
+test("GM records a sourced property policy and workers have read-only access", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  await page
+    .getByRole("button", { name: "Property policies & fees", exact: true })
+    .click();
+  const code = `SYNTHETIC_${Date.now()}`;
+  await page.getByLabel(/^Policy code/).fill(code);
+  await page.getByLabel(/^Policy title/).fill("Synthetic text policy");
+  await page.getByLabel(/^Effective from/).fill("2026-01-01");
+  await page
+    .getByLabel(/^Applicability and exemptions/)
+    .fill("Test only. No actual fee.");
+  await page
+    .getByLabel(/^Verified source URL/)
+    .fill("https://example.org/synthetic");
+  await page.getByLabel(/^Verified at/).fill("2026-01-01T12:00");
+  await page
+    .getByLabel(/^Reason for recording or correcting/)
+    .fill("Synthetic browser acceptance");
+  await page
+    .getByRole("button", { name: "Record verified policy", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("heading", {
+        name: `${code} · Synthetic text policy`,
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible();
+  const context = await browser.newContext();
+  const worker = await context.newPage();
+  await login(worker, "acceptance-worker");
+  await worker
+    .getByRole("button", { name: "Property policies & fees", exact: true })
+    .click();
+  await expect(
+    worker
+      .getByRole("heading", {
+        name: `${code} · Synthetic text policy`,
+        exact: true,
+      })
+      .first(),
+  ).toBeVisible();
+  await expect(
+    worker.getByRole("button", { name: "Record verified policy", exact: true }),
+  ).toHaveCount(0);
+  await context.close();
 });
 
 test("GM creates and downloads an ownership snapshot", async ({ page }) => {

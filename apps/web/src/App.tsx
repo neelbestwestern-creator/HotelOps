@@ -39,6 +39,7 @@ import { Finance, Chargebacks } from "./Finance";
 import { Integrations } from "./Integrations";
 import { Reports, Revenue, Events } from "./Reporting";
 import { Overview, Reminders, Jobs, LinenInventory } from "./Dashboard";
+import { Policies } from "./Policies";
 
 function Login() {
   const { t } = useTranslation();
@@ -247,6 +248,9 @@ function Workspace({ me }: { me: Me }) {
             <Button onClick={() => setSection("notifications")}>
               {t("notifications")}
             </Button>
+            <Button onClick={() => setSection("policies")}>
+              {t("propertyRules")}
+            </Button>
             {(property.data.role === "gm" ||
               ["housekeeping", "laundry"].includes(
                 property.data.department,
@@ -304,6 +308,13 @@ function Workspace({ me }: { me: Me }) {
             )}
           </Stack>
           {section === "password" && <PasswordForm />}
+          {section === "policies" && (
+            <Policies
+              key={selected.id}
+              property={selected.id}
+              gm={property.data.role === "gm"}
+            />
+          )}
           {section === "overview" && property.data.role === "gm" && (
             <Overview key={selected.id} property={selected.id} />
           )}
