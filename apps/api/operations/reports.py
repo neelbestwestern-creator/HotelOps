@@ -11,6 +11,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.generics import ListAPIView
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.models import Property, Membership
@@ -220,8 +221,14 @@ def build_snapshot(properties, values):
     return snapshot
 
 
+class ReportPagination(PageNumberPagination):
+    # Snapshots include source lineage; never send an entire report archive at once.
+    page_size = 5
+
+
 class ReportListView(ListAPIView):
     serializer_class = ReportOutput
+    pagination_class = ReportPagination
 
     def get_queryset(self):
         member = membership_for(self.request.user, self.kwargs["property_id"], "manage_team")

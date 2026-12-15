@@ -90,6 +90,18 @@ def test_weighted_portfolio_missing_days_snapshot_and_exports(team):
     assert worker.get(route(one, f"reports/{pk}/export/pdf/")).status_code == 403
 
 
+def test_report_archive_uses_bounded_pages(team):
+    client, _, one, two, _ = team
+    for _ in range(6):
+        assert client.post(route(one, "reports/"), report_data(one, two), format="json").status_code == 201
+    first = client.get(route(one, "reports/"))
+    second = client.get(route(one, "reports/?page=2"))
+    assert first.data["count"] == 6
+    assert len(first.data["results"]) == 5
+    assert len(second.data["results"]) == 1
+    assert not {row["id"] for row in first.data["results"]} & {row["id"] for row in second.data["results"]}
+
+
 def test_zero_denominators_comparator_pairing_and_dates(team):
     values = metrics([performance(0, 0, 0)])
     assert values["occupancy_percent"] is None and values["adr"] is None

@@ -10,6 +10,7 @@ import {
   Checkbox,
   FormControlLabel,
   MenuItem,
+  Pagination,
   Stack,
   Table,
   TableBody,
@@ -19,7 +20,15 @@ import {
   Typography,
 } from "@mui/material";
 import type { components } from "../../../packages/contracts/api";
-import { ApiError, download, get, listAll, write, type Property } from "./api";
+import {
+  ApiError,
+  download,
+  get,
+  listAll,
+  write,
+  type Property,
+  type Page,
+} from "./api";
 import i18n from "./i18n";
 
 const labels = {
@@ -379,10 +388,11 @@ export function Reports({
   const client = useQueryClient();
   const [selected, setSelected] = useState([property]);
   const [toDate, setToDate] = useState(false);
+  const [page, setPage] = useState(1);
   const base = `properties/${property}/reports/`;
   const list = useQuery({
-    queryKey: ["reports", property],
-    queryFn: () => listAll<Report>(base),
+    queryKey: ["reports", property, page],
+    queryFn: () => get<Page<Report>>(`${base}?page=${page}`),
   });
   const create = useMutation({
     mutationFn: (data: Record<string, string>) =>
@@ -442,10 +452,17 @@ export function Reports({
         <Field name="action_plan" label="actionPlan" optional />
       </Form>
       <ErrorBox error={list.error || create.error} />
-      {list.data?.length === 0 && <Typography>{t("noReport")}</Typography>}
-      {list.data?.map((row) => (
+      {list.data?.count === 0 && <Typography>{t("noReport")}</Typography>}
+      {list.data?.results.map((row) => (
         <ReportCard key={row.id} row={row} property={property} />
       ))}
+      {!!list.data?.count && (
+        <Pagination
+          count={Math.ceil(list.data.count / 5)}
+          page={page}
+          onChange={(_, value) => setPage(value)}
+        />
+      )}
     </Stack>
   );
 }

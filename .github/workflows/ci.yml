@@ -33,6 +33,7 @@ jobs:
       - run: python apps/api/manage.py check --settings=config.test_settings
       - run: python apps/api/manage.py makemigrations --check --dry-run --settings=config.test_settings
       - run: pytest --cov=core --cov=operations --cov-report=term-missing --cov-fail-under=90 --junitxml=test-results/backend.xml
+      - run: coverage report --include="*/core/authentication.py,*/core/permissions.py,*/core/team.py,*/core/views.py,*/operations/inventory.py,*/operations/reports.py,*/operations/revenue.py" --fail-under=90
       - run: pip install pip-audit==2.10.1
       - run: pip-audit -r apps/api/requirements.txt --disable-pip --no-deps
       - run: python apps/api/manage.py spectacular --settings=config.test_settings --file packages/contracts/openapi.yaml --validate --fail-on-warn
