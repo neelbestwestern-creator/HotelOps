@@ -42,7 +42,7 @@ jobs:
           mkdir -p test-results
           lscpu > test-results/hardware.txt
           free -m >> test-results/hardware.txt
-          gunicorn --chdir apps/api config.wsgi:application --bind 127.0.0.1:8000 --workers 4 --threads 4 --timeout 120 > test-results/server.log 2>&1 &
+          gunicorn --chdir apps/api config.wsgi:application --bind 127.0.0.1:8000 --workers 4 --threads 4 --timeout 120 --keep-alive 30 > test-results/server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/v1/auth/csrf/ && break || sleep 1; done
           locust -f tests/load/locustfile.py --headless --host http://127.0.0.1:8000 --users 100 --spawn-rate 5 --run-time 17m --stop-timeout 20 --csv test-results/capacity --html test-results/capacity.html
       - uses: actions/upload-artifact@v4

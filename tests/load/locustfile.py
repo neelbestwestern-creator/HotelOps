@@ -9,6 +9,7 @@ from locust.exception import StopUser
 identities = count()
 ready_users = set()
 steady_started = None
+isolation_breaches = set()
 
 
 class HotelUser(HttpUser):
@@ -106,12 +107,16 @@ class HotelUser(HttpUser):
             if response.status_code in [403, 404]:
                 response.success()
             else:
+                if 200 <= response.status_code < 400:
+                    isolation_breaches.add(self.index)
                 response.failure("Property isolation did not deny access")
 
 
 @events.quitting.add_listener
 def assess(environment, **kwargs):
     failures = []
+    if isolation_breaches:
+        failures.append("Unauthorized property request returned a successful response")
     stats = environment.stats
     if stats.total.fail_ratio >= 0.01:
         failures.append("Unexpected error rate >= 1%")
