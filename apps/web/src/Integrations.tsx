@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
-  Box,
   Button,
   Checkbox,
   FormControlLabel,
@@ -12,15 +11,11 @@ import {
   Stack,
   TextField,
   Typography,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
 } from "@mui/material";
 import type { components } from "../../../packages/contracts/api";
 import { get, listAll, upload, write, type Page } from "./api";
 import i18n from "./i18n";
+const SourceGrid = lazy(() => import("./SourceGrid"));
 const labels = {
   en: {
     integrations: "Integrations & imports",
@@ -106,47 +101,14 @@ const providers = [
 ];
 const datasets = ["performance", "labor", "str", "scores", "rates"];
 function Json({ value }: { value: unknown }) {
-  const [page, setPage] = useState(1);
+  const { t } = useTranslation();
   const rows = Array.isArray(value) ? value : [value];
   if (!rows.length) return null;
   const records = rows as Record<string, unknown>[];
-  const columns = [...new Set(records.flatMap((row) => Object.keys(row)))];
   return (
-    <Box sx={{ overflow: "auto", maxHeight: 320 }}>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            {columns.map((column) => (
-              <TableCell key={column}>{column.replaceAll("_", " ")}</TableCell>
-            ))}
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {records.slice((page - 1) * 50, page * 50).map((row, index) => (
-            <TableRow key={index}>
-              {columns.map((column) => (
-                <TableCell key={column}>
-                  {row[column] == null
-                    ? "—"
-                    : typeof row[column] === "object"
-                      ? Object.entries(row[column] as Record<string, unknown>)
-                          .map(([key, detail]) => `${key}: ${String(detail)}`)
-                          .join("; ")
-                      : String(row[column])}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      {records.length > 50 && (
-        <Pagination
-          count={Math.ceil(records.length / 50)}
-          page={page}
-          onChange={(_, value) => setPage(value)}
-        />
-      )}
-    </Box>
+    <Suspense fallback={<Typography>{t("loading")}</Typography>}>
+      <SourceGrid records={records} />
+    </Suspense>
   );
 }
 function Preview({

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,6 +30,7 @@ import {
   type Page,
 } from "./api";
 import i18n from "./i18n";
+const RateChart = lazy(() => import("./RateChart"));
 
 const labels = {
   en: {
@@ -683,6 +684,11 @@ export function Revenue({ property }: { property: string }) {
         </TextField>
       )}
       <Typography variant="h6">{t("sourceRecords")}</Typography>
+      {dataset === "rates" && !!records.data?.length && (
+        <Suspense fallback={<Typography>{t("loading")}</Typography>}>
+          <RateChart rows={records.data} start={today} end={end} />
+        </Suspense>
+      )}
       {records.data?.length === 0 && (
         <Alert severity="info">
           {t(dataset === "rates" ? "rateMissing" : "noMetrics")}

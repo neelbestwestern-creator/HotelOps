@@ -54,6 +54,90 @@ test("Sunday count creates a reviewed purchase and records receiving once", asyn
 });
 import AxeBuilder from "@axe-core/playwright";
 
+test("rate calendar displays sourced group and corporate observations", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const sources = await (
+    await page.request.get(`/api/v1/properties/${prop}/integrations/`)
+  ).json();
+  let source = sources.results.find(
+    (row: { provider: string; dataset: string }) =>
+      row.provider === "manual" && row.dataset === "rates",
+  );
+  if (!source)
+    source = await (
+      await write(page, `properties/${prop}/integrations/`, {
+        provider: "manual",
+        dataset: "rates",
+        manual_enabled: true,
+      })
+    ).json();
+  const day = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Los_Angeles",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+  const csv = `business_date,room_type,current_bar,comparable_rate,group_rate,corporate_rate,occupancy,pickup,pace,tax_basis,cancellation_basis\n${day},Synthetic King,100,110,90,95,50,1,0,excluded,24 hours\n`;
+  const csrf = (await (await page.request.get("/api/v1/auth/csrf/")).json())
+    .csrfToken;
+  const preview = await page.request.post(
+    `/api/v1/properties/${prop}/integrations/${source.id}/imports/`,
+    {
+      headers: { "X-CSRFToken": csrf },
+      multipart: {
+        file: {
+          name: "synthetic-rates.csv",
+          mimeType: "text/csv",
+          buffer: Buffer.from(csv),
+        },
+        source_time: new Date().toISOString(),
+        source_reference: "Synthetic authorized rate export",
+      },
+    },
+  );
+  expect([200, 201]).toContain(preview.status());
+  const run = await preview.json();
+  expect(
+    (
+      await write(
+        page,
+        `properties/${prop}/integrations/${source.id}/imports/${run.id}/confirm/`,
+        {
+          checksum: run.checksum,
+          source_totals_verified: true,
+          correction_reason: "Synthetic rate reconciliation",
+        },
+      )
+    ).status(),
+  ).toBe(200);
+  await page
+    .getByRole("button", { name: "Revenue & scores", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Observed rate calendar", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", {
+      name: "Observed rate calendar: Synthetic King, USD",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.getByText("Group rate", { exact: true })).toBeVisible();
+  await expect(page.getByText("Corporate rate", { exact: true })).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("GM freezes a chargeback evidence packet and records manual recovery", async ({
   page,
 }) => {

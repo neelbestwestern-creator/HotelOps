@@ -10,6 +10,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (!id.includes("node_modules")) return;
+          if (id.includes("/@mui/x-")) return "grid";
           if (id.includes("/@mui/") || id.includes("/@emotion/"))
             return "material";
           if (/\/(react|react-dom|scheduler)\//.test(id)) return "react";
