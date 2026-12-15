@@ -30,6 +30,7 @@ def csrf(client):
 
 def test_login_cookies_and_no_tokens_in_body(setup, settings):
     settings.DEBUG = False
+    settings.SESSION_COOKIE_SECURE = True
     settings.SECURE_SSL_REDIRECT = False
     client = APIClient(enforce_csrf_checks=True)
     assert login(client).status_code == 204

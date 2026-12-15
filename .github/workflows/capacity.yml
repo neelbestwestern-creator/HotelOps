@@ -1,0 +1,52 @@
+name: 100-user capacity check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tests/load/**', '.github/workflows/capacity.yml', 'apps/api/config/benchmark_settings.py']
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: hotelops_benchmark
+          POSTGRES_USER: hotelops
+          POSTGRES_PASSWORD: synthetic-benchmark-only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U hotelops -d hotelops_benchmark"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.benchmark_settings
+      DJANGO_SECRET_KEY: synthetic-capacity-check-not-for-deployment-only
+      HOTEL_BENCHMARK: '1'
+      POSTGRES_DB: hotelops_benchmark
+      POSTGRES_USER: hotelops
+      POSTGRES_PASSWORD: synthetic-benchmark-only
+      ACCEPTANCE_PASSWORD: Synthetic-capacity-test-123!
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r apps/api/requirements.txt locust==2.48.0
+      - run: python apps/api/manage.py migrate --noinput
+      - run: python apps/api/manage.py seed_acceptance --users 100
+      - name: Measure 100 concurrent users for 15 minutes
+        run: |
+          mkdir -p test-results
+          lscpu > test-results/hardware.txt
+          free -m >> test-results/hardware.txt
+          gunicorn --chdir apps/api config.wsgi:application --bind 127.0.0.1:8000 --workers 4 --threads 4 --timeout 120 > test-results/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/api/v1/auth/csrf/ && break || sleep 1; done
+          locust -f tests/load/locustfile.py --headless --host http://127.0.0.1:8000 --users 100 --spawn-rate 5 --run-time 17m --stop-timeout 20 --csv test-results/capacity --html test-results/capacity.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capacity-results
+          path: test-results/

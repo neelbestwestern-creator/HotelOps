@@ -54,7 +54,7 @@ def set_tokens(response, access, refresh):
             str(value),
             max_age=age,
             httponly=True,
-            secure=not settings.DEBUG,
+            secure=settings.SESSION_COOKIE_SECURE,
             samesite="Strict",
             path="/api/v1/",
         )
