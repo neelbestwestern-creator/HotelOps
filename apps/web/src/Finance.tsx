@@ -39,6 +39,7 @@ const labels = {
     financeHelp:
       "Approvals record internal decisions. Payments, refunds and portal submissions are handled manually outside HotelOps.",
     newCase: "Add chargeback case",
+    assignee: "Assigned employee",
     caseReference: "Processor case reference",
     processor: "Processor",
     reasonCode: "Processor reason code",
@@ -115,6 +116,7 @@ const labels = {
     financeHelp:
       "Las aprobaciones registran decisiones internas. Pagos, reembolsos y envíos al portal se realizan manualmente fuera de HotelOps.",
     newCase: "Agregar contracargo",
+    assignee: "Empleado asignado",
     caseReference: "Referencia del caso",
     processor: "Procesador",
     reasonCode: "Código de motivo del procesador",

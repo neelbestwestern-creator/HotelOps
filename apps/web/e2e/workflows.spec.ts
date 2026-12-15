@@ -1,5 +1,132 @@
 import { test, expect, type Page } from "@playwright/test";
+
+test("Sunday count creates a reviewed purchase and records receiving once", async ({
+  page,
+}) => {
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const counts = await (
+    await page.request.get(`/api/v1/properties/${prop}/inventory/counts/`)
+  ).json();
+  let cursor = Date.UTC(2026, 10, 29);
+  while (
+    counts.results.some(
+      (row: { business_date: string }) =>
+        row.business_date === new Date(cursor).toISOString().slice(0, 10),
+    )
+  )
+    cursor -= 7 * 86400000;
+  const day = new Date(cursor).toISOString().slice(0, 10);
+  await page
+    .getByRole("button", { name: "Market inventory", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Submit Sunday count", exact: true })
+    .click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel(/^Business date/).fill(day);
+  await form.getByLabel(/^TEST-WATER/).fill("7");
+  await form
+    .getByRole("button", { name: "Submit for review", exact: true })
+    .click();
+  await expect(form).toBeHidden();
+  await page
+    .getByRole("heading", { name: new RegExp(`^${day}`) })
+    .locator("..")
+    .getByRole("button", { name: "Create purchase draft", exact: true })
+    .click();
+  const purchase = page.getByRole("dialog");
+  await purchase.getByRole("button", { name: "Approve", exact: true }).click();
+  await purchase
+    .getByLabel("Order reference / reason", { exact: true })
+    .fill("SYNTHETIC-NO-REAL-ORDER");
+  await purchase
+    .getByRole("button", { name: "Record manual order", exact: true })
+    .click();
+  await purchase.getByLabel("Units received", { exact: true }).fill("18");
+  await purchase
+    .getByRole("button", { name: "Record receiving", exact: true })
+    .click();
+  await expect(
+    purchase.getByRole("heading", { name: new RegExp(`${day}.*Received`) }),
+  ).toBeVisible();
+});
 import AxeBuilder from "@axe-core/playwright";
+
+test("GM freezes a chargeback evidence packet and records manual recovery", async ({
+  page,
+}) => {
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const reference = `SYNTHETIC-CB-${Date.now()}`;
+  const result = await write(page, `properties/${prop}/chargebacks/`, {
+    case_reference: reference,
+    processor: "Synthetic processor",
+    reason_code: "test-only",
+    category: "other",
+    amount: "100.00",
+    currency: "USD",
+    last_four: "1234",
+    reservation_reference: "SYNTHETIC-NO-GUEST",
+    deadline: "2026-12-20T20:00:00Z",
+    assignee_id: me.id,
+  });
+  expect(result.status()).toBe(201);
+  await page.getByRole("button", { name: "Chargebacks", exact: true }).click();
+  const card = page
+    .getByRole("heading", { name: new RegExp(`^${reference}`) })
+    .locator("..");
+  const file = {
+    name: "synthetic.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  };
+  await card.locator('input[type="file"]').setInputFiles(file);
+  await expect(
+    card.getByRole("button", { name: /^Documents 1/ }),
+  ).toBeVisible();
+  await card
+    .getByRole("combobox", { name: /^Category/ })
+    .first()
+    .click();
+  await page
+    .getByRole("option", { name: "Communication", exact: true })
+    .click();
+  await card.locator('input[type="file"]').setInputFiles(file);
+  await expect(
+    card.getByRole("button", { name: /^Documents 2/ }),
+  ).toBeVisible();
+  await card
+    .getByLabel("Factual response supported by evidence", { exact: true })
+    .fill("Synthetic acceptance response; no actual dispute or guest.");
+  await card
+    .getByRole("button", { name: "Save response", exact: true })
+    .click();
+  await card.getByRole("button", { name: "Approve", exact: true }).click();
+  const download = page.waitForEvent("download");
+  await card
+    .getByRole("button", { name: "Download approved packet", exact: true })
+    .click();
+  expect((await download).suggestedFilename()).toMatch(/^chargeback-\d+\.pdf$/);
+  await card
+    .getByLabel("External ledger / portal reference", { exact: true })
+    .fill("SYNTHETIC-PORTAL-NO-SUBMISSION");
+  await card
+    .getByRole("button", { name: "Record manual submission", exact: true })
+    .click();
+  await card.getByLabel("Amount recovered", { exact: true }).fill("100");
+  await card
+    .getByRole("button", { name: "Record outcome", exact: true })
+    .click();
+  await expect(
+    card.getByText("Won · Amount recovered: USD 100.00", { exact: true }),
+  ).toBeVisible();
+});
 const password =
   process.env.ACCEPTANCE_PASSWORD || "Synthetic-browser-test-123!";
 async function login(page: Page, username = "acceptance-gm") {
