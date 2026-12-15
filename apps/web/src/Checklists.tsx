@@ -25,7 +25,15 @@ import {
   Typography,
 } from "@mui/material";
 import type { components } from "../../../packages/contracts/api";
-import { get, write, upload, download, listAll, type Page } from "./api";
+import {
+  ApiError,
+  get,
+  write,
+  upload,
+  download,
+  listAll,
+  type Page,
+} from "./api";
 import i18n from "./i18n";
 
 i18n.addResourceBundle(
@@ -61,6 +69,9 @@ i18n.addResourceBundle(
     open: "Open",
     status: "Status",
     submit: "Submit for review",
+    retrySubmission: "Retry submission",
+    uncertainSubmission:
+      "The submission response was interrupted. Retry to recover the same submission; your answers are held unchanged.",
     saveProgress: "Save progress",
     done: "Done",
     na: "Not applicable",
@@ -130,6 +141,9 @@ i18n.addResourceBundle(
     open: "Abrir",
     status: "Estado",
     submit: "Enviar a revisión",
+    retrySubmission: "Reintentar envío",
+    uncertainSubmission:
+      "Se interrumpió la respuesta del envío. Reintente para recuperar el mismo envío; sus respuestas se mantienen sin cambios.",
     saveProgress: "Guardar avance",
     done: "Hecho",
     na: "No aplica",
@@ -546,9 +560,14 @@ function ChecklistEditor({
   const [reason, setReason] = useState("");
   const [waiverKey, setWaiverKey] = useState("");
   const [history, setHistory] = useState(false);
+  const [pendingSubmit, setPendingSubmit] = useState<{
+    version: number;
+    idempotency_key: string;
+  } | null>(null);
   const editable =
     assignment.assignee_name === username &&
-    ["draft", "returned"].includes(assignment.status);
+    ["draft", "returned"].includes(assignment.status) &&
+    !pendingSubmit;
   const revisions = useQuery({
     queryKey: ["history", property, record.id],
     queryFn: () =>
@@ -580,21 +599,38 @@ function ChecklistEditor({
   });
   const submit = useMutation({
     mutationFn: async () => {
-      const saved = await write<Assignment>(
-        `properties/${property}/checklists/${assignment.id}/`,
-        {
-          version: assignment.version,
-          answers: Object.fromEntries(
-            Object.entries(answers).filter(([, value]) => value.state),
-          ),
-        },
-        "PATCH",
-      );
-      setAssignment(saved);
+      let attempt = pendingSubmit;
+      if (!attempt) {
+        const saved = await write<Assignment>(
+          `properties/${property}/checklists/${assignment.id}/`,
+          {
+            version: assignment.version,
+            answers: Object.fromEntries(
+              Object.entries(answers).filter(([, value]) => value.state),
+            ),
+          },
+          "PATCH",
+        );
+        setAssignment(saved);
+        attempt = {
+          version: saved.version,
+          idempotency_key: crypto.randomUUID(),
+        };
+        setPendingSubmit(attempt);
+      }
       return write(
         `properties/${property}/checklists/${assignment.id}/submit/`,
-        { version: saved.version, idempotency_key: crypto.randomUUID() },
+        attempt,
       );
+    },
+    onError: (error) => {
+      if (
+        error instanceof ApiError &&
+        error.status >= 400 &&
+        error.status < 500
+      )
+        setPendingSubmit(null);
+      refresh();
     },
     onSuccess: () => {
       refresh();
@@ -682,6 +718,9 @@ function ChecklistEditor({
         <Stack spacing={3} sx={{ pt: 1 }}>
           <Chip label={t(assignment.status)} />
           {error && <Alert severity="error">{error.message}</Alert>}
+          {pendingSubmit && submit.isError && (
+            <Alert severity="warning">{t("uncertainSubmission")}</Alert>
+          )}
           <Alert severity="info">{t("photoSafety")}</Alert>
           {assignment.template.items.map((item) => (
             <Card key={item.key}>
@@ -853,9 +892,12 @@ function ChecklistEditor({
         <Button onClick={onClose} disabled={busy}>
           {t("close")}
         </Button>
-        {editable && (
+        {(editable || pendingSubmit) && (
           <>
-            <Button onClick={() => save.mutate()} disabled={busy}>
+            <Button
+              onClick={() => save.mutate()}
+              disabled={busy || !!pendingSubmit}
+            >
               {t("saveProgress")}
             </Button>
             <Button
@@ -863,7 +905,7 @@ function ChecklistEditor({
               onClick={() => submit.mutate()}
               disabled={busy}
             >
-              {t("submit")}
+              {t(pendingSubmit ? "retrySubmission" : "submit")}
             </Button>
           </>
         )}

@@ -261,6 +261,7 @@ test("worker completes assigned checklist and cannot access another hotel", asyn
     business_date: day,
   });
   expect([200, 201]).toContain(assignment.status());
+  const assigned = await assignment.json();
   await login(page, "acceptance-worker");
   expect([403, 404]).toContain(
     (await page.request.get(`/api/v1/properties/${two.id}/`)).status(),
@@ -287,11 +288,39 @@ test("worker completes assigned checklist and cannot access another hotel", asyn
   await dialog
     .getByRole("button", { name: "Save progress", exact: true })
     .click();
+  const attempts: unknown[] = [];
+  await page.route(`**/checklists/${assigned.id}/submit/`, async (route) => {
+    attempts.push(route.request().postDataJSON());
+    if (attempts.length === 1) {
+      expect((await route.fetch()).status()).toBe(200);
+      await route.abort("failed");
+    } else await route.continue();
+  });
   await dialog
     .getByRole("button", { name: "Submit for review", exact: true })
     .click();
+  await expect(
+    dialog.getByText(/The submission response was interrupted/),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("combobox", { name: /^Status/ }),
+  ).toBeDisabled();
+  await dialog
+    .getByRole("button", { name: "Retry submission", exact: true })
+    .click();
   await expect(dialog).toBeHidden();
   await expect(row.getByText("Submitted", { exact: true })).toBeVisible();
+  expect(attempts).toHaveLength(2);
+  expect(attempts[1]).toEqual(attempts[0]);
+  expect(
+    (
+      await (
+        await page.request.get(
+          `/api/v1/properties/${one.id}/checklists/${assigned.id}/history/`,
+        )
+      ).json()
+    ).count,
+  ).toBe(1);
   await admin.close();
 });
 
