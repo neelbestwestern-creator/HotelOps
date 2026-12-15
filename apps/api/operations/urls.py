@@ -1,4 +1,5 @@
 from django.urls import path
+from .policies import RuleListView
 from .starters import StarterDraftView
 from .dashboard import (
     DashboardView,
@@ -64,6 +65,7 @@ urlpatterns = [
     path("revenue/recommendations/", RecommendationListView.as_view()),
     path("revenue/recommendations/<int:pk>/review/", RecommendationReviewView.as_view()),
     path("metrics/", MetricListView.as_view()),
+    path("policies/", RuleListView.as_view()),
     path("reports/", ReportListView.as_view()),
     path("reports/<int:pk>/approve/", ReportApproveView.as_view()),
     path("reports/<int:pk>/export/<str:kind>/", ReportExportView.as_view()),

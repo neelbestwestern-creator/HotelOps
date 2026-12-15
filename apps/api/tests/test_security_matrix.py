@@ -38,6 +38,7 @@ team = team_fixture
         "integrations/",
         "integrations/datasets/",
         "events/",
+        "policies/",
         "metrics/",
         "reports/",
         "dashboard/",

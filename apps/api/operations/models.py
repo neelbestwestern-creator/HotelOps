@@ -506,3 +506,28 @@ class LinenCount(models.Model):
     damaged = models.PositiveIntegerField()
     note = models.CharField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PropertyRule(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    key = models.CharField(max_length=80)
+    effective_from = models.DateField()
+    version = models.PositiveIntegerField()
+    title = models.CharField(max_length=160)
+    unit = models.CharField(max_length=20)
+    value = models.DecimalField(max_digits=12, decimal_places=4, null=True)
+    currency = models.CharField(max_length=3, blank=True)
+    applicability = models.TextField()
+    source_url = models.URLField(max_length=1000)
+    verified_at = models.DateTimeField()
+    change_reason = models.CharField(max_length=1000)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["property", "key", "effective_from", "version"], name="property_rule_revision"
+            )
+        ]
+        indexes = [models.Index(fields=["property", "key", "effective_from"])]

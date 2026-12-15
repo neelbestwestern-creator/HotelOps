@@ -104,6 +104,15 @@ class RateInput(DailyInput):
     pace = serializers.IntegerField(min_value=-100000, max_value=100000)
     tax_basis = serializers.ChoiceField(choices=["included", "excluded"])
     cancellation_basis = serializers.CharField(max_length=100)
+    group_rate = money(False)
+    corporate_rate = money(False)
+    comparable_property = serializers.CharField(max_length=160, required=False, allow_blank=True)
+    comparable_source_url = serializers.URLField(max_length=1000, required=False, allow_blank=True)
+
+    def validate_comparable_source_url(self, value):
+        if value and not value.startswith("https://"):
+            raise ValidationError("Use an authorized HTTPS source link.")
+        return value
 
     def validate(self, values):
         values["dimension"] = values["room_type"]

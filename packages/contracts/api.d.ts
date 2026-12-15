@@ -852,6 +852,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/policies/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_policies_list"];
+        put?: never;
+        post: operations["properties_policies_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/reports/": {
         parameters: {
             query?: never;
@@ -2024,6 +2040,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["RoomOutput"][];
         };
+        PaginatedRuleOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["RuleOutput"][];
+        };
         PaginatedSKUOutputList: {
             /** @example 123 */
             count: number;
@@ -2445,6 +2476,43 @@ export interface components {
             readiness: string;
             version: number;
         };
+        RuleInput: {
+            key: string;
+            /** Format: date */
+            effective_from: string;
+            version: number;
+            title: string;
+            unit: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            value: string | null;
+            currency?: string;
+            applicability: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            verified_at: string;
+            change_reason: string;
+        };
+        RuleOutput: {
+            key: string;
+            /** Format: date */
+            effective_from: string;
+            version: number;
+            title: string;
+            unit: components["schemas"]["UnitEnum"];
+            /** Format: decimal */
+            value: string | null;
+            currency?: string;
+            applicability: string;
+            /** Format: uri */
+            source_url: string;
+            /** Format: date-time */
+            verified_at: string;
+            change_reason: string;
+            id: number;
+            /** Format: date-time */
+            created_at: string;
+        };
         SKUInput: {
             code: string;
             name: string;
@@ -2582,6 +2650,13 @@ export interface components {
             /** Format: date-time */
             expires_at?: string;
         };
+        /**
+         * @description * `percent` - percent
+         *     * `fixed` - fixed
+         *     * `policy` - policy
+         * @enum {string}
+         */
+        UnitEnum: "percent" | "fixed" | "policy";
         WaiverInput: {
             version: number;
             item_key: string;
@@ -4320,6 +4395,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaymentOutput"];
+                };
+            };
+        };
+    };
+    properties_policies_list: {
+        parameters: {
+            query?: {
+                /** @description Business date YYYY-MM-DD. Omit for immutable revision history. */
+                effective_on?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRuleOutputList"];
+                };
+            };
+        };
+    };
+    properties_policies_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["RuleInput"];
+                "multipart/form-data": components["schemas"]["RuleInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOutput"];
                 };
             };
         };

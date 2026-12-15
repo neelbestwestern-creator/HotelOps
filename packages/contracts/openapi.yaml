@@ -1978,6 +1978,70 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentOutput'
           description: ''
+  /api/v1/properties/{property_id}/policies/:
+    get:
+      operationId: properties_policies_list
+      parameters:
+      - in: query
+        name: effective_on
+        schema:
+          type: string
+        description: Business date YYYY-MM-DD. Omit for immutable revision history.
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRuleOutputList'
+          description: ''
+    post:
+      operationId: properties_policies_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RuleInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleOutput'
+          description: ''
   /api/v1/properties/{property_id}/reports/:
     get:
       operationId: properties_reports_list
@@ -4690,6 +4754,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/RoomOutput'
+    PaginatedRuleOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleOutput'
     PaginatedSKUOutputList:
       type: object
       required:
@@ -5609,6 +5696,119 @@ components:
       - readiness
       - room_type
       - version
+    RuleInput:
+      type: object
+      properties:
+        key:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{0,79}$
+        effective_from:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+        title:
+          type: string
+          maxLength: 160
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        currency:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^(?:[A-Z]{3})?$
+          - type: string
+            maxLength: 0
+        applicability:
+          type: string
+          maxLength: 3000
+        source_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        verified_at:
+          type: string
+          format: date-time
+        change_reason:
+          type: string
+          maxLength: 1000
+      required:
+      - applicability
+      - change_reason
+      - effective_from
+      - key
+      - source_url
+      - title
+      - unit
+      - value
+      - verified_at
+      - version
+    RuleOutput:
+      type: object
+      properties:
+        key:
+          type: string
+          pattern: ^[A-Z][A-Z0-9_]{0,79}$
+        effective_from:
+          type: string
+          format: date
+        version:
+          type: integer
+          minimum: 0
+        title:
+          type: string
+          maxLength: 160
+        unit:
+          $ref: '#/components/schemas/UnitEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,4})?$
+          nullable: true
+        currency:
+          oneOf:
+          - type: string
+            default: ''
+            pattern: ^(?:[A-Z]{3})?$
+          - type: string
+            maxLength: 0
+        applicability:
+          type: string
+          maxLength: 3000
+        source_url:
+          type: string
+          format: uri
+          maxLength: 1000
+        verified_at:
+          type: string
+          format: date-time
+        change_reason:
+          type: string
+          maxLength: 1000
+        id:
+          type: integer
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - applicability
+      - change_reason
+      - created_at
+      - effective_from
+      - id
+      - key
+      - source_url
+      - title
+      - unit
+      - value
+      - verified_at
+      - version
     SKUInput:
       type: object
       properties:
@@ -5989,6 +6189,16 @@ components:
         expires_at:
           type: string
           format: date-time
+    UnitEnum:
+      enum:
+      - percent
+      - fixed
+      - policy
+      type: string
+      description: |-
+        * `percent` - percent
+        * `fixed` - fixed
+        * `policy` - policy
     WaiverInput:
       type: object
       properties:
