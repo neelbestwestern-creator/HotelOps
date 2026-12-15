@@ -1,0 +1,84 @@
+# HotelOps staff guide / Guía del personal
+
+## English
+
+1. Sign in with your individual User ID and password. A GM-issued temporary password
+   expires after 24 hours and must be changed at first sign-in. Never share accounts.
+   Ask your GM for a reset if needed. Email recovery is not enabled yet.
+2. Choose the hotel in **Property**. Only assigned hotels appear. Your department and
+   role determine available actions. Check the property before recording work.
+3. In **My checklists**, open your assignment, answer each item and save progress.
+   Add required photos and exception/N/A reasons. Submit when complete. Submitted
+   revisions cannot be silently edited; follow supervisor/GM return instructions.
+4. Supervisors review permitted departments. GMs make final approvals and document
+   any evidence waiver. Use **Handover** for the next shift's notes.
+5. Count actual stock on Sunday, including explicit zero quantities. Do not assume a
+   blank count means zero. Monday drafts need GM review; recording an order requires
+   the real supplier reference. Record delivered quantities and discrepancies once.
+6. Housekeepers start assigned work only after the guest-absence/safety checks. Record
+   completion; inspection and any reclean determine room readiness. Linen counts keep
+   clean, soiled and damaged quantities separate.
+7. Use **Work queues** for maintenance, compliance and service recovery. Add factual
+   notes/evidence and submit for verification. Costs do not initiate payments.
+8. Expenses need supporting receipts. Submit through the review chain. Reconciliation
+   records an external ledger reference; HotelOps does not pay or move money.
+9. Chargeback assignees prepare evidence. GMs approve/freeze packets and separately
+   record actual submission and outcome. A downloaded packet is not a submitted case.
+10. Sign out when leaving a shared computer. Do not leave downloaded evidence on it.
+    Change language/theme in the header. In-app reminders are available; email/SMS is not.
+
+## GM setup and reporting
+
+- **Team**: create an individual identity, select hotels/role/department and privately
+  hand over the one-time temporary password. Adding a second hotel links the same
+  identity. Disable/revoke access when someone leaves. The last active GM is protected.
+- Review templates before publishing. Imported reference templates remain drafts;
+  unresolved Spanish translations block publication. Configure approved room/SKU data.
+- **Integrations & imports**: explicitly enable manual import, map source columns,
+  upload CSV and review errors/totals. Confirm only reconciled data; corrections require
+  a reason. Source checksum and import history stay available. Automatic feeds are blocked.
+- **Revenue & scores**: set approved bounds and use fresh comparable observations.
+  Missing/stale data suppresses suggestions. GM approval does not publish a rate.
+- **Property policies & fees**: record a stable policy code, effective date, verified
+  value/type, applicability, source and reason. Re-recording the same code/date creates
+  an immutable correction; later effective dates supersede earlier values. Staff can
+  view current/historical rules. This register does not calculate or post charges.
+- **Ownership reports**: choose a closed week/month/year or labeled current-to-date
+  period and authorized properties. Review missing dates, source lineage, summary and
+  action plan; approve and download PDF/XLSX. The snapshot remains unchanged if source
+  data later changes. Create another snapshot to reflect corrections.
+- **Background jobs**: resolve missing Sunday counts before retrying blocked purchase
+  drafts. Failed/dead-letter jobs need review. No successful job should be ordered again.
+
+## Español
+
+1. Inicie sesión con su ID y contraseña individual. La contraseña temporal del gerente
+   vence en 24 horas; cámbiela al entrar por primera vez. No comparta cuentas. Solicite
+   al gerente un restablecimiento; la recuperación por correo aún no está habilitada.
+2. Elija la propiedad correcta. Solo verá hoteles asignados y acciones de su función
+   y departamento. Confirme el hotel antes de registrar información.
+3. Abra su lista asignada, conteste los puntos y guarde el avance. Agregue las fotos
+   obligatorias y motivos de excepción/no aplicable. Envíe para revisión al terminar.
+   Los cambios posteriores requieren devolución por el supervisor o gerente.
+4. Los supervisores revisan sus departamentos; el gerente da la aprobación final y
+   registra cualquier exención de evidencia. Use el relevo para notas del próximo turno.
+5. Registre existencias reales el domingo, incluidos los ceros. Un campo vacío no es
+   cero. El gerente revisa los borradores del lunes; registre la referencia real del
+   pedido y las cantidades recibidas/discrepancias una sola vez.
+6. Antes de limpiar, confirme ausencia del huésped y condiciones de seguridad.
+   Complete el trabajo y la inspección/relimpieza correspondiente. Separe los conteos
+   de ropa limpia, sucia y dañada.
+7. Registre mantenimiento, cumplimiento y recuperación del servicio con notas y
+   evidencia. Los gastos requieren recibos y aprobación; la aplicación no efectúa pagos.
+8. Prepare la evidencia de contracargos asignados. El gerente aprueba el paquete y
+   registra por separado el envío real y el resultado. Descargar no equivale a enviar.
+9. Cierre sesión al dejar una computadora compartida y no deje evidencia descargada.
+   Cambie idioma/tema en el encabezado. Los recordatorios están dentro de la aplicación;
+   aún no se envían correos ni SMS.
+
+El gerente administra personal, plantillas, inventario y fuentes autorizadas. Debe
+revisar los totales antes de confirmar CSV, los límites antes de aprobar recomendaciones
+y los datos faltantes antes de aprobar informes. Aprobar una recomendación no cambia
+tarifas externas. Los informes PDF/XLSX conservan una copia fija de datos y fuentes.
+
+Training and operational wording require owner/staff UAT before live use.

@@ -26,4 +26,15 @@ Owner directions supersede the original local PRD/handoff where they differ.
 
 Account-only django-axes lockouts intentionally avoid locking all staff behind the same hotel NAT after five failures. The development proxy is not an abuse-control boundary; production requires independent edge IP throttling and a private gateway. No public deployment is included here. Bulk membership updates bypass Django signals: use individual model saves within transactions, never queryset update/bulk_create for provisioning.
 
-Local SQLite tests are fast functional checks, not proof of PostgreSQL transaction correctness. CI runs the same tests against PostgreSQL. Browser tests, load tests, full release security review, backup restoration, real roster approval, vendor validation and production UAT remain release gates.
+Local SQLite tests are fast functional checks, not proof of PostgreSQL transaction correctness. CI runs PostgreSQL tests, including concurrent last-GM protection, plus browser acceptance and dependency checks. See VALIDATION.md for measured results. Full release security review, backup restoration, real roster approval, vendor validation and production UAT remain release gates.
+
+## December 15 implementation decisions
+
+- Property policy revisions store verified sources, applicability and effective dates;
+  corrections retain history. No uncertain tax values are seeded and no charges are posted.
+- Group/corporate and comparable-source rate fields are optional: missing observations
+  remain missing. Rate suggestions remain review-only.
+- Import archives fetch one run at a time and preview tables show 50 rows per page;
+  report archives fetch five snapshots per page. API exports retain complete validated data.
+- Browser evidence tests use an isolated scanner double. Production scanning fails closed.
+- All hosting, email, SMS, paid services and real vendor connections remain deferred.
