@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -392,6 +392,7 @@ function PurchaseDetail({
   const [purchase, setPurchase] = useState(initial);
   const [reference, setReference] = useState("");
   const [quantities, setQuantities] = useState<Record<number, string>>({});
+  const receiptKeys = useRef<Record<number, string>>({});
   const [note, setNote] = useState("");
   const refresh = (value: Purchase) => {
     setPurchase(value);
@@ -413,10 +414,14 @@ function PurchaseDetail({
           line_id: line,
           units: Number(quantities[line]),
           discrepancy: note,
-          idempotency_key: crypto.randomUUID(),
+          idempotency_key: (receiptKeys.current[line] ??= crypto.randomUUID()),
         },
       ),
-    onSuccess: refresh,
+    onSuccess: (value, line) => {
+      delete receiptKeys.current[line];
+      setQuantities((current) => ({ ...current, [line]: "" }));
+      refresh(value);
+    },
   });
   const exportFile = useMutation({
     mutationFn: (kind: string) =>

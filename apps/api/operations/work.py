@@ -146,6 +146,8 @@ class RoomJobListView(ListAPIView):
         if target.department != "housekeeping" and target.role != "gm":
             raise ValidationError("Assign housekeeping work to housekeeping staff.")
         room = get_object_or_404(Room, pk=values["room_id"], property_id=property_id) if values["room_id"] else None
+        if values["kind"] == "cart" and room:
+            raise ValidationError("Cart restocking is not a room service assignment. Leave room empty.")
         if values["kind"] != "cart" and not room:
             raise ValidationError("A room is required for cleaning work.")
         if values["kind"] == "stayover" and not values["service_requested"]:
@@ -383,7 +385,12 @@ class WorkActionView(APIView):
                         "room": work.room,
                         "equipment": work.equipment,
                         "priority": work.priority,
-                        "assignee": work.assignee if work.assignee and work.assignee.is_active else None,
+                        "assignee": work.assignee
+                        if work.assignee
+                        and Membership.objects.filter(
+                            user=work.assignee, property=work.property, is_active=True, user__is_active=True
+                        ).exists()
+                        else None,
                         "reported_by": request.user,
                         "due_date": timezone.localdate() + timedelta(days=work.recurrence_days),
                         "recurrence_days": work.recurrence_days,

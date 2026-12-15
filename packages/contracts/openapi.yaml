@@ -3582,6 +3582,8 @@ components:
           type: string
         size:
           type: integer
+        mime_type:
+          type: string
         created_at:
           type: string
           format: date-time
@@ -3589,6 +3591,7 @@ components:
       - created_at
       - id
       - item_key
+      - mime_type
       - size
     ExistingAssignmentInput:
       type: object

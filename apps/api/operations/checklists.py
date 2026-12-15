@@ -377,6 +377,7 @@ class EvidenceOutput(serializers.Serializer):
     id = serializers.UUIDField()
     item_key = serializers.CharField()
     size = serializers.IntegerField()
+    mime_type = serializers.CharField()
     created_at = serializers.DateTimeField()
 
 

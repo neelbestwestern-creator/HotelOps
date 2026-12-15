@@ -85,6 +85,40 @@ def save_document(file, user, prop, **links):
         reader = PdfReader(BytesIO(raw), strict=True)
         if reader.is_encrypted or not 1 <= len(reader.pages) <= 100:
             raise ValueError("Encrypted or oversized document")
+        from pypdf.generic import DictionaryObject, ArrayObject, IndirectObject
+
+        visited = set()
+        stack = [reader.trailer]
+        forbidden = {
+            "/JS",
+            "/JavaScript",
+            "/Launch",
+            "/EmbeddedFiles",
+            "/RichMedia",
+            "/XFA",
+            "/AcroForm",
+            "/OpenAction",
+            "/AA",
+            "/SubmitForm",
+            "/ImportData",
+            "/GoToR",
+        }
+        while stack:
+            node = stack.pop()
+            if isinstance(node, IndirectObject):
+                node = node.get_object()
+            marker = id(node)
+            if marker in visited:
+                continue
+            visited.add(marker)
+            if len(visited) > 50000:
+                raise ValueError("Document structure is too complex")
+            if isinstance(node, DictionaryObject):
+                if forbidden.intersection(node.keys()) or node.get("/S") in forbidden:
+                    raise ValueError("Active PDF content is not accepted")
+                stack.extend(node.values())
+            elif isinstance(node, ArrayObject):
+                stack.extend(node)
         writer = PdfWriter()
         for page in reader.pages:
             writer.add_page(page, excluded_keys=["/Annots", "/AA", "/OpenAction", "/AF"])
@@ -93,7 +127,9 @@ def save_document(file, user, prop, **links):
         writer.write(output)
         data = output.getvalue()
     except Exception as exc:
-        raise ValidationError("Use an unencrypted PDF with 1–100 pages.") from exc
+        raise ValidationError(
+            "Use a flattened, unencrypted PDF with 1–100 pages and no active forms, scripts or attachments."
+        ) from exc
     key = f"evidence/{prop.company_id}/{prop.pk}/{uuid.uuid4()}.pdf"
     try:
         key = default_storage.save(key, ContentFile(data))

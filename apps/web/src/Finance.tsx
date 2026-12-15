@@ -303,7 +303,10 @@ export function Documents({
   });
   const fetchFile = useMutation({
     mutationFn: (id: string) =>
-      download(`properties/${property}/evidence/${id}/`, `evidence-${id}`),
+      download(
+        `properties/${property}/evidence/${id}/`,
+        `evidence-${id}.${evidence.find((file) => file.id === id)?.mime_type === "application/pdf" ? "pdf" : "jpg"}`,
+      ),
   });
   return (
     <Stack spacing={1}>

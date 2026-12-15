@@ -285,6 +285,8 @@ class PurchaseActionView(APIView):
             purchase.status = "approved"
             purchase.approved_by = request.user
         elif values["action"] == "mark_ordered" and purchase.status == "approved":
+            if not any(line["units"] for line in purchase.snapshot):
+                raise ValidationError("No units are required. Cancel this draft with a no-order-needed reason.")
             if not values["reference"].strip():
                 raise ValidationError("Enter the reference for the order you placed manually.")
             purchase.status = "ordered"

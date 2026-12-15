@@ -1466,6 +1466,7 @@ export interface components {
             id: string;
             item_key: string;
             size: number;
+            mime_type: string;
             /** Format: date-time */
             created_at: string;
         };
