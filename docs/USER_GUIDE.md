@@ -12,7 +12,8 @@
    revisions cannot be silently edited; follow supervisor/GM return instructions.
 4. Supervisors review permitted departments. GMs make final approvals and document
    any evidence waiver. Use **Handover** for the next shift's notes.
-5. Count actual stock on Sunday, including explicit zero quantities. Do not assume a
+5. Count sellable shelf and storage units separately on Sunday. Record expired and
+   damaged units separately; those are excluded from sellable stock. Enter explicit zeros. Do not assume a
    blank count means zero. Monday drafts need GM review; recording an order requires
    the real supplier reference. Record delivered quantities and discrepancies once.
 6. Housekeepers start assigned work only after the guest-absence/safety checks. Record
@@ -26,6 +27,11 @@
    record actual submission and outcome. A downloaded packet is not a submitted case.
 10. Sign out when leaving a shared computer. Do not leave downloaded evidence on it.
     Change language/theme in the header. In-app reminders are available; email/SMS is not.
+
+In **My checklists > Checklist completion report**, choose first/last shift dates
+and view status counts or download PDF/XLSX. Reports show current status, including
+returned/reopened work, within your permitted employee/department/property scope.
+Exporting refreshes the status; this is separate from frozen ownership snapshots.
 
 ## GM setup and reporting
 
@@ -80,5 +86,14 @@ El gerente administra personal, plantillas, inventario y fuentes autorizadas. De
 revisar los totales antes de confirmar CSV, los límites antes de aprobar recomendaciones
 y los datos faltantes antes de aprobar informes. Aprobar una recomendación no cambia
 tarifas externas. Los informes PDF/XLSX conservan una copia fija de datos y fuentes.
+
+En el conteo del domingo, registre por separado unidades vendibles en estante y
+almacén, unidades vencidas y unidades dañadas. Los vencidos/dañados no cuentan como
+vendibles. Escriba cero cuando corresponda; no deje conteos vacíos.
+
+En **Mis listas > Informe de listas completadas**, seleccione las fechas de inicio
+de turno y consulte o descargue PDF/XLSX. El informe muestra el estado actual dentro
+de su acceso autorizado; exportar actualiza ese estado. Es distinto de las copias
+fijas de los informes de propietarios.
 
 Training and operational wording require owner/staff UAT before live use.

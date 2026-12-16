@@ -6,10 +6,10 @@ This public index records implementation locations and open release dependencies
 | Requirement | Implementation | Verification / remaining boundary |
 | --- | --- | --- |
 | FR-01 Identity | `core` models, permissions, team/auth APIs; Team and App screens | Identity/team/security tests; browser enrollment/switch/revocation. MFA removed by owner; roster activation awaits approval. |
-| FR-02 Checklist engine | `operations/checklists.py`, template/revision/evidence models; Checklists | Checklist API scenarios and browser required-photo submission. Owner text/Spanish approval pending. |
+| FR-02 Checklist engine | `operations/checklists.py`, template/revision/evidence models; Checklists | Checklist API scenarios, scoped employee/property completion reports with exports, and browser required-photo submission. Owner text/Spanish approval pending. |
 | FR-03 Front desk | Reference draft import, shift templates, handover | Read-only reference audit and draft import tests; no unreviewed template is automatically published. |
 | FR-04 Night audit | Weekday/overnight assignments, photo requirements, Sunday linkage | Shift-start/DST/evidence tests; actual PMS rollover remains external and source status must be verified. |
-| FR-05 Market | Inventory/count/purchase/receipt models, Celery Monday job, Inventory screen | Pack rounding, idempotency, missing counts, receiving/export tests; browser count/order/receipt. No automatic order placement. |
+| FR-05 Market | Inventory/count/purchase/receipt models, Celery Monday job, Inventory screen | Shelf/storage/expired/damaged counts, pack rounding, idempotency, missing counts, receiving/export tests; browser count/order/receipt. No automatic order placement. |
 | FR-06 Housekeeping | Rooms/jobs/inspections, linen counts, breakfast/laundry starters | Work/dashboard tests; browser safety acknowledgement and inspected readiness. Standards/template rollout needs GM review. |
 | FR-07 Work/compliance | Work queues, recurrence, notes/costs, verification and private documents | Work/attachment/security tests; actual permits and due dates require owner entry. |
 | FR-08 Accounting/labor | Expense/payment workflows, manual labor/performance imports and source history | Finance/import reconciliation tests. Authorized payroll/vendor connectors deferred; no money movement. |
@@ -26,3 +26,5 @@ not built-in legal assumptions. Missing source data is displayed as missing, nev
 The supplied archive contained configuration but no historical SQLite database. Historical
 ETL cannot be validated without that source. Read-only inspection reconciled configuration
 counts; migration/activation requires the approved roster and actual data.
+
+See [master handoff reconciliation](MASTER_HANDOFF_REVIEW.md) for the December 16 source comparison and follow-up changes.

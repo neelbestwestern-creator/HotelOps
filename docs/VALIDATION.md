@@ -90,3 +90,20 @@ device test. Spanish operational text requires owner/staff review.
 
 Dependency findings can change after this date; CI reruns scans on each push. Synthetic
 benchmark results on a GitHub runner cannot guarantee performance on a future Droplet.
+
+
+## December 16 master handoff follow-up
+
+[CI run 49932264097](https://github.com/neelbestwestern-creator/HotelOps/actions/runs/49932264097)
+passed 130 PostgreSQL backend tests (92.02% coverage), 17 frontend tests and 65 compiled-app
+browser scenarios across the five configurations. Lint/types/build, migrations, generated
+contracts, repository hygiene and dependency scans passed. The browser tests now include
+shelf/storage/expired/damaged counting and checklist completion PDF/XLSX downloads.
+
+Earlier follow-up browser runs failed because required-field test selectors did not account
+for label markers. Investigation also caught and fixed an inventory translation-key collision.
+The corrected full run above passed. The December 15 capacity measurement has not been rerun
+for these additions; it does not benchmark completion report/export workloads.
+
+See [master handoff review](MASTER_HANDOFF_REVIEW.md) for source comparisons, changes and
+remaining boundaries. No real staff or vendor data was used or activated.

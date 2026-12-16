@@ -37,5 +37,5 @@ No SQLite database/history was supplied. No real staff was activated, history in
 or private source material committed. Hosting, real vendor connectivity, roster approval,
 historical migration, recovery testing and staff UAT remain open.
 
-The local ignored reference translation file contains 64 Spanish drafts for GM review;
+The local ignored reference translation file contains 65 Spanish drafts for GM review;
 both properties' template previews resolve all translation placeholders with that file.

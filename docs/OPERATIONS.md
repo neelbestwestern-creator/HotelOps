@@ -34,7 +34,7 @@ drafts. The actor argument is the GM's username. Use `--help` for translation ma
 and cannot publish. Never activate reference staff without roster approval.
 
 This owner's local workspace also contains `docs/private/reference-es.draft.json`:
-64 complete Spanish draft translations covering both reference properties. It is
+65 Spanish draft translations covering both reference properties. It is
 intentionally ignored by Git and still needs GM review. After review, pass that file
 to `--translations`; importing it still creates unpublished drafts only.
 
