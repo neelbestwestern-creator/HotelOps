@@ -95,7 +95,24 @@ def suggested_units(target, sellable, inbound, pack_size, round_to_pack):
 
 class CountLineInput(serializers.Serializer):
     sku_id = serializers.IntegerField()
-    sellable = serializers.IntegerField(min_value=0, max_value=1_000_000)
+    sellable = serializers.IntegerField(min_value=0, max_value=1_000_000, required=False)
+    shelf_sellable = serializers.IntegerField(min_value=0, max_value=1_000_000, required=False)
+    storage_sellable = serializers.IntegerField(min_value=0, max_value=1_000_000, required=False)
+    expired = serializers.IntegerField(min_value=0, max_value=1_000_000, required=False)
+    damaged = serializers.IntegerField(min_value=0, max_value=1_000_000, required=False)
+
+    def validate(self, values):
+        detailed = {"shelf_sellable", "storage_sellable", "expired", "damaged"}
+        if detailed.intersection(values):
+            if not detailed.issubset(values):
+                raise ValidationError("Enter all four stock counts, including explicit zeros.")
+            total = values["shelf_sellable"] + values["storage_sellable"]
+            if total > 1_000_000 or ("sellable" in values and values["sellable"] != total):
+                raise ValidationError("Sellable total must equal shelf plus storage, excluding expired/damaged stock.")
+            values["sellable"] = total
+        elif "sellable" not in values:
+            raise ValidationError("A count is required; missing stock is not zero.")
+        return values
 
 
 class CountInput(serializers.Serializer):
@@ -151,6 +168,7 @@ class CountListView(ListAPIView):
             )
         skus = list(InventorySKU.objects.filter(property_id=property_id, active=True).order_by("pk"))
         submitted = {line["sku_id"]: line["sellable"] for line in values["lines"]}
+        details = {line["sku_id"]: line for line in values["lines"]}
         if not skus or len(submitted) != len(values["lines"]) or set(submitted) != {sku.pk for sku in skus}:
             raise ValidationError("Count every active SKU exactly once. Missing counts are not zero.")
         inbound = dict(
@@ -172,6 +190,10 @@ class CountListView(ListAPIView):
                     "name": sku.name,
                     "vendor": sku.vendor,
                     "sellable": submitted[sku.pk],
+                    **{
+                        key: details[sku.pk].get(key)
+                        for key in ["shelf_sellable", "storage_sellable", "expired", "damaged"]
+                    },
                     "target": sku.target,
                     "inbound": inbound.get(sku.pk, 0),
                     "pack_size": sku.pack_size,
@@ -372,12 +394,28 @@ class PurchaseExportView(APIView):
                 line["inbound"],
                 line["units"],
                 line["estimated_cost"],
+                *[
+                    line.get(key) if line.get(key) is not None else "Not recorded"
+                    for key in ["shelf_sellable", "storage_sellable", "expired", "damaged"]
+                ],
             ]
             for line in purchase.snapshot
         ]
         return table_export(
             f"{purchase.property.name} — Purchase {purchase.business_date} — {purchase.status}",
-            ["SKU", "Product", "Sellable", "Target", "Inbound", "Order units", "Estimated cost"],
+            [
+                "SKU",
+                "Product",
+                "Sellable",
+                "Target",
+                "Inbound",
+                "Order units",
+                "Estimated cost",
+                "Shelf",
+                "Storage",
+                "Expired",
+                "Damaged",
+            ],
             rows,
             kind,
             f"purchase-{purchase.pk}",

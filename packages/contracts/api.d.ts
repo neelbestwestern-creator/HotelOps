@@ -1344,7 +1344,11 @@ export interface components {
         };
         CountLineInput: {
             sku_id: number;
-            sellable: number;
+            sellable?: number;
+            shelf_sellable?: number;
+            storage_sellable?: number;
+            expired?: number;
+            damaged?: number;
         };
         CountOutput: {
             id: number;

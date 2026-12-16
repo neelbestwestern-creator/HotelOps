@@ -41,6 +41,11 @@ i18n.addResourceBundle(
     roundPack: "Round to case packs",
     unitCost: "Unit cost",
     sellable: "Sellable units",
+    shelf_sellable: "Sellable shelf units",
+    storage_sellable: "Sellable storage units",
+    expired: "Expired units (excluded)",
+    damaged: "Damaged units (excluded)",
+    notRecorded: "Not recorded",
     inbound: "Confirmed inbound",
     orderUnits: "Suggested units",
     sundayCount: "Submit Sunday count",
@@ -80,6 +85,11 @@ i18n.addResourceBundle(
     roundPack: "Redondear a cajas completas",
     unitCost: "Costo unitario",
     sellable: "Unidades vendibles",
+    shelf_sellable: "Unidades vendibles en estante",
+    storage_sellable: "Unidades vendibles en almac\u00e9n",
+    expired: "Unidades vencidas (excluidas)",
+    damaged: "Unidades da\u00f1adas (excluidas)",
+    notRecorded: "Sin registrar",
     inbound: "Entrada confirmada",
     orderUnits: "Unidades sugeridas",
     sundayCount: "Enviar conteo del domingo",
@@ -114,6 +124,10 @@ type StockLine = {
   code: string;
   name: string;
   sellable: number;
+  shelf_sellable?: number | null;
+  storage_sellable?: number | null;
+  expired?: number | null;
+  damaged?: number | null;
   target: number;
   inbound: number;
   units: number;
@@ -140,7 +154,25 @@ function StockTable({ lines }: { lines: StockLine[] }) {
               <TableCell>
                 {line.code} · {line.name}
               </TableCell>
-              <TableCell>{line.sellable}</TableCell>
+              <TableCell>
+                {line.sellable}
+                <Typography
+                  variant="caption"
+                  component="div"
+                  color="text.secondary"
+                >
+                  {(
+                    [
+                      "shelf_sellable",
+                      "storage_sellable",
+                      "expired",
+                      "damaged",
+                    ] as const
+                  )
+                    .map((key) => `${t(key)}: ${line[key] ?? t("notRecorded")}`)
+                    .join(" / ")}
+                </Typography>
+              </TableCell>
               <TableCell>{line.target}</TableCell>
               <TableCell>{line.inbound}</TableCell>
               <TableCell>{line.units}</TableCell>
@@ -294,7 +326,9 @@ function CountForm({
   const client = useQueryClient();
   const [date, setDate] = useState("");
   const [reason, setReason] = useState("");
-  const [values, setValues] = useState<Record<number, string>>({});
+  const [values, setValues] = useState<Record<number, Record<string, string>>>(
+    {},
+  );
   const [requestKey] = useState(crypto.randomUUID());
   const active = skus.filter((sku) => sku.active);
   const mutation = useMutation({
@@ -305,7 +339,17 @@ function CountForm({
         correction_reason: reason,
         lines: active.map((sku) => ({
           sku_id: sku.id,
-          sellable: Number(values[sku.id]),
+          ...Object.fromEntries(
+            ["shelf_sellable", "storage_sellable", "expired", "damaged"].map(
+              (key) => [
+                key,
+                values[sku.id]?.[key] === undefined ||
+                values[sku.id][key] === ""
+                  ? null
+                  : Number(values[sku.id][key]),
+              ],
+            ),
+          ),
         })),
       }),
     onSuccess: () => {
@@ -341,17 +385,51 @@ function CountForm({
             onChange={(e) => setDate(e.target.value)}
           />
           {active.map((sku) => (
-            <TextField
+            <Box
               key={sku.id}
-              required
-              type="number"
-              slotProps={{ htmlInput: { min: 0, max: 1000000 } }}
-              label={`${sku.code} · ${sku.name}`}
-              value={values[sku.id] ?? ""}
-              onChange={(e) =>
-                setValues({ ...values, [sku.id]: e.target.value })
-              }
-            />
+              component="fieldset"
+              sx={{
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 2,
+                p: 2,
+                m: 0,
+                minWidth: 0,
+              }}
+            >
+              <Typography component="legend" sx={{ px: 1, fontWeight: 600 }}>
+                {sku.code} &middot; {sku.name}
+              </Typography>
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                  gap: 2,
+                }}
+              >
+                {[
+                  "shelf_sellable",
+                  "storage_sellable",
+                  "expired",
+                  "damaged",
+                ].map((key) => (
+                  <TextField
+                    key={key}
+                    required
+                    type="number"
+                    slotProps={{ htmlInput: { min: 0, max: 1000000, step: 1 } }}
+                    label={`${sku.code} - ${t(key)}`}
+                    value={values[sku.id]?.[key] ?? ""}
+                    onChange={(e) =>
+                      setValues({
+                        ...values,
+                        [sku.id]: { ...values[sku.id], [key]: e.target.value },
+                      })
+                    }
+                  />
+                ))}
+              </Box>
+            </Box>
           ))}
           {gm && (
             <TextField

@@ -145,3 +145,40 @@ def test_monday_job_is_idempotent(stock, monkeypatch):
     assert monday_purchase_drafts() == 1
     assert PurchaseDraft.objects.count() == 1
     assert InventoryCount.objects.count() == 1
+
+
+def test_detailed_counts_exclude_unsellable_and_export_breakdown(stock):
+    (client, _, prop, _, _), sku, _ = stock
+    body = count_request(sku)
+    body["lines"] = [{"sku_id": sku, "shelf_sellable": 4, "storage_sellable": 3, "expired": 2, "damaged": 1}]
+    url = route(prop, "inventory/counts/")
+    response = client.post(url, body, format="json")
+    assert response.status_code == 201
+    row = response.data["snapshot"][0]
+    assert row["sellable"] == 7 and row["units"] == 18
+    assert row["expired"] == 2 and row["damaged"] == 1
+    assert client.post(url, body, format="json").data["id"] == response.data["id"]
+    body["lines"][0]["expired"] = 3
+    assert client.post(url, body, format="json").status_code == 409
+    purchase = create_purchase(response.data["id"])
+    result = client.get(route(prop, f"inventory/purchases/{purchase.pk}/export/xlsx/"))
+    sheet = load_workbook(BytesIO(result.content)).active
+    assert [sheet.cell(3, col).value for col in range(8, 12)] == [4, 3, 2, 1]
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {},
+        {"shelf_sellable": 1},
+        {"shelf_sellable": 1, "storage_sellable": 2, "expired": 0, "damaged": 0, "sellable": 4},
+        {"shelf_sellable": 1_000_000, "storage_sellable": 1, "expired": 0, "damaged": 0},
+        {"shelf_sellable": 1, "storage_sellable": 2, "expired": -1, "damaged": 0},
+    ],
+)
+def test_detailed_counts_reject_missing_invalid_or_inconsistent_values(stock, fields):
+    (client, _, prop, _, _), sku, _ = stock
+    body = count_request(sku)
+    body["lines"] = [{"sku_id": sku, **fields}]
+    assert client.post(route(prop, "inventory/counts/"), body, format="json").status_code == 400
+    assert not InventoryCount.objects.exists()

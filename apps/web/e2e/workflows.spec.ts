@@ -26,7 +26,18 @@ test("Sunday count creates a reviewed purchase and records receiving once", asyn
     .click();
   const form = page.getByRole("dialog");
   await form.getByLabel(/^Business date/).fill(day);
-  await form.getByLabel(/^TEST-WATER/).fill("7");
+  await form
+    .getByLabel("TEST-WATER - Sellable shelf units", { exact: true })
+    .fill("4");
+  await form
+    .getByLabel("TEST-WATER - Sellable storage units", { exact: true })
+    .fill("3");
+  await form
+    .getByLabel("TEST-WATER - Expired units (excluded)", { exact: true })
+    .fill("2");
+  await form
+    .getByLabel("TEST-WATER - Damaged units (excluded)", { exact: true })
+    .fill("1");
   await form
     .getByRole("button", { name: "Submit for review", exact: true })
     .click();

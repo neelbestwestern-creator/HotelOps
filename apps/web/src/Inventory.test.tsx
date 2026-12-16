@@ -52,12 +52,12 @@ it("starts every inventory quantity blank instead of silently counting zero", as
   await vi.waitFor(() => expect(button).toBeEnabled());
   fireEvent.click(button);
   const dialog = await screen.findByRole("dialog");
-  expect(
-    within(dialog).getByRole("spinbutton", { name: "WATER · Water" }),
-  ).toHaveValue(null);
-  expect(
-    within(dialog).getByRole("spinbutton", { name: "WATER · Water" }),
-  ).toBeRequired();
+  const counts = within(dialog).getAllByRole("spinbutton");
+  expect(counts).toHaveLength(4);
+  for (const field of counts) {
+    expect(field).toHaveValue(null);
+    expect(field).toBeRequired();
+  }
   expect(
     screen.queryByRole("button", { name: "Add product" }),
   ).not.toBeInTheDocument();
