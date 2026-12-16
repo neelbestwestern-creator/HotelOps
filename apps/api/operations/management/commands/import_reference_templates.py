@@ -37,6 +37,7 @@ class Command(BaseCommand):
                                 "key": row["key"],
                                 "items": len(row["items"]),
                                 "weekdays": row["weekdays"],
+                                "effective_from": row["effective_from"].isoformat(),
                                 "photos": sum(item["photo_required"] for item in row["items"]),
                             }
                             for row in rows

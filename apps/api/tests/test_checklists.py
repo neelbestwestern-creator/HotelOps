@@ -223,3 +223,29 @@ def test_scanner_outage_rejects_upload(checklist, monkeypatch):
         ).status_code
         == 503
     )
+
+
+def test_template_effective_date_preserves_earlier_assignments(team):
+    client, _, prop, _, member = team
+    original = template_data()
+    original["weekdays"] = list(range(7))
+    old = client.post(route(prop, "templates/"), original, format="json").data
+    assert client.post(route(prop, f"templates/{old['id']}/publish/")).status_code == 200
+    payload = {"template_id": old["id"], "assignee_id": member.user_id, "business_date": "2026-12-12"}
+    earlier = client.post(route(prop, "checklists/"), payload)
+    assert earlier.status_code == 201
+    new = client.post(
+        route(prop, "templates/"), {**original, "version": 2, "effective_from": "2026-12-13"}, format="json"
+    )
+    assert new.status_code == 201
+    assert new.data["effective_from"] == "2026-12-13"
+    tid = new.data["id"]
+    assert client.post(route(prop, f"templates/{tid}/publish/")).status_code == 200
+    payload["template_id"] = tid
+    assert client.post(route(prop, "checklists/"), payload).status_code == 400
+    payload["business_date"] = "2026-12-13"
+    assert client.post(route(prop, "checklists/"), payload).status_code == 201
+    preserved = Assignment.objects.get(pk=earlier.data["id"])
+    assert preserved.template_id == old["id"]
+    assert preserved.template.items == old["items"]
+    assert client.get(route(prop, "templates/")).status_code == 200

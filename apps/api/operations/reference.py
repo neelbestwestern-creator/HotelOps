@@ -1,5 +1,6 @@
 """Read legacy literals as data. Never import or execute the supplied application."""
 
+from datetime import date
 import ast
 import hashlib
 import json
@@ -72,6 +73,7 @@ def reference_templates(path, code, translations=None):
                 "title_es": translations.get(title, PENDING + title),
                 "department": "night_audit" if shift == "NA" else "front_desk",
                 "shift": shift,
+                "effective_from": date(2026, 12, 13),
                 "weekdays": weekdays,
                 "items": items,
             }

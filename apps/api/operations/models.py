@@ -13,6 +13,7 @@ class TemplateVersion(models.Model):
     title_es = models.CharField(max_length=200)
     department = models.CharField(max_length=30)
     shift = models.CharField(max_length=2, choices=[("AM", "AM"), ("PM", "PM"), ("NA", "NA")])
+    effective_from = models.DateField(null=True, blank=True)
     weekdays = models.JSONField(default=list)
     items = models.JSONField(default=list)
     published = models.BooleanField(default=False)

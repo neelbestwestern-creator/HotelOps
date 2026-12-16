@@ -42,6 +42,9 @@ i18n.addResourceBundle(
   {
     templates: "Checklist templates",
     newTemplate: "New template",
+    templateEffectiveFrom: "First shift date (optional)",
+    templateEffectiveHelp:
+      "Leave blank for no date restriction. Earlier assignments keep their original version.",
     starterDrafts: "Add breakfast / laundry drafts",
     publish: "Publish",
     newVersion: "New version",
@@ -114,6 +117,9 @@ i18n.addResourceBundle(
   {
     templates: "Plantillas de tareas",
     newTemplate: "Nueva plantilla",
+    templateEffectiveFrom: "Primera fecha de turno (opcional)",
+    templateEffectiveHelp:
+      "Deja en blanco para no limitar fechas. Las asignaciones anteriores conservan su versi\u00f3n original.",
     starterDrafts: "Agregar borradores de desayuno / lavandería",
     publish: "Publicar",
     newVersion: "Nueva versión",
@@ -233,11 +239,16 @@ function TemplateEditor({
     title_es: initial?.title_es ?? "",
     department: initial?.department ?? "front_desk",
     shift: initial?.shift ?? "AM",
+    effective_from: initial?.effective_from ?? "",
     weekdays: initial?.weekdays ?? [0, 1, 2, 3, 4, 5, 6],
     items: initial?.items ?? [blankItem(1)],
   });
   const mutation = useMutation({
-    mutationFn: () => write(`properties/${property}/templates/`, form),
+    mutationFn: () =>
+      write(`properties/${property}/templates/`, {
+        ...form,
+        effective_from: form.effective_from || null,
+      }),
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["templates", property] });
       onClose();
@@ -333,6 +344,16 @@ function TemplateEditor({
               ))}
             </TextField>
           </Stack>
+          <TextField
+            label={t("templateEffectiveFrom")}
+            type="date"
+            value={form.effective_from}
+            onChange={(e) =>
+              setForm({ ...form, effective_from: e.target.value })
+            }
+            slotProps={{ inputLabel: { shrink: true } }}
+            helperText={t("templateEffectiveHelp")}
+          />
           <Typography>{t("weekdays")}</Typography>
           <Box>
             {dayNames.map((day, i) => (

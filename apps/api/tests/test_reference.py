@@ -1,3 +1,4 @@
+from datetime import date
 import json
 from io import StringIO
 import pytest
@@ -37,6 +38,7 @@ def test_reference_is_read_as_data_and_drafts_are_idempotent(team, tmp_path):
     call_command("import_reference_templates", str(path), **options)
     assert TemplateVersion.objects.count() == 4
     template = TemplateVersion.objects.first()
+    assert all(row.effective_from == date(2026, 12, 13) for row in TemplateVersion.objects.all())
     assert not template.published
     assert client.post(route(one, f"templates/{template.pk}/publish/")).status_code == 400
 

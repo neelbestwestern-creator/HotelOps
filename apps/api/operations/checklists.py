@@ -35,6 +35,7 @@ class TemplateInput(serializers.Serializer):
     title_es = serializers.CharField(max_length=200)
     department = serializers.ChoiceField(choices=Membership._meta.get_field("department").choices)
     shift = serializers.ChoiceField(choices=["AM", "PM", "NA"])
+    effective_from = serializers.DateField(required=False, allow_null=True, default=None)
     weekdays = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=6), min_length=1, max_length=7
     )
@@ -159,6 +160,10 @@ class AssignmentListView(ListAPIView):
         if target.department != template.department and target.role != "gm":
             raise ValidationError("Assign a checklist for this employee’s department.")
         day = values["business_date"]
+        if template.effective_from and day < template.effective_from:
+            raise ValidationError(
+                {"business_date": f"This template applies to shifts starting on or after {template.effective_from}."}
+            )
         if day.weekday() not in template.weekdays:
             raise ValidationError("This template does not apply to that shift-start weekday.")
         hour = {"AM": 7, "PM": 15, "NA": 23}[template.shift]

@@ -2630,6 +2630,8 @@ export interface components {
             title_es: string;
             department: components["schemas"]["DepartmentEnum"];
             shift: components["schemas"]["ShiftEnum"];
+            /** Format: date */
+            effective_from?: string | null;
             weekdays: number[];
             items: components["schemas"]["ItemInput"][];
         };
@@ -2640,6 +2642,8 @@ export interface components {
             title_es: string;
             department: components["schemas"]["DepartmentEnum"];
             shift: components["schemas"]["ShiftEnum"];
+            /** Format: date */
+            effective_from?: string | null;
             weekdays: number[];
             items: components["schemas"]["ItemInput"][];
             readonly id: number;
