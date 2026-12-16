@@ -8,6 +8,7 @@ import {
   Card,
   CardContent,
   Stack,
+  Skeleton,
   TextField,
   Typography,
 } from "@mui/material";
@@ -130,11 +131,14 @@ export function Overview({ property }: { property: string }) {
   return (
     <Stack spacing={3} sx={{ mt: 3 }}>
       <Typography variant="h5">{t("overview")}</Typography>
+      {data.isPending && (
+        <Skeleton variant="rounded" height={240} aria-label={t("loading")} />
+      )}
       {data.error && <Alert severity="error">{data.error.message}</Alert>}
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
+          gridTemplateColumns: "minmax(0, 1fr)",
           gap: 2,
         }}
       >
@@ -148,17 +152,69 @@ export function Overview({ property }: { property: string }) {
                 {!prop.today_assigned && (
                   <Alert severity="warning">{t("noAssignments")}</Alert>
                 )}
-                <Values
-                  values={{
-                    [t("todayAssigned")]: prop.today_assigned,
-                    [t("overdueChecklists")]: prop.overdue_checklists,
-                    [t("awaitingReview")]: prop.awaiting_review,
-                    [t("overdueWork")]: prop.overdue_work,
-                    [t("casesDue")]: prop.chargebacks_due,
-                    [t("failedJobs")]: prop.failed_jobs,
+                <Box
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "repeat(2, minmax(0, 1fr))",
+                      lg: "repeat(3, minmax(0, 1fr))",
+                    },
+                    gap: 1.5,
                   }}
-                />
-                <Stack direction="row" spacing={2}>
+                >
+                  {[
+                    ["todayAssigned", prop.today_assigned, false],
+                    [
+                      "awaitingReview",
+                      prop.awaiting_review,
+                      prop.awaiting_review > 0,
+                    ],
+                    [
+                      "overdueChecklists",
+                      prop.overdue_checklists,
+                      prop.overdue_checklists > 0,
+                    ],
+                    ["overdueWork", prop.overdue_work, prop.overdue_work > 0],
+                    [
+                      "casesDue",
+                      prop.chargebacks_due,
+                      prop.chargebacks_due > 0,
+                    ],
+                    ["failedJobs", prop.failed_jobs, prop.failed_jobs > 0],
+                  ].map(([label, value, attention]) => (
+                    <Box
+                      key={String(label)}
+                      sx={{
+                        p: 2,
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        bgcolor: "background.default",
+                      }}
+                    >
+                      <Typography
+                        variant="h4"
+                        component="p"
+                        sx={{
+                          fontWeight: 700,
+                          color: attention ? "warning.main" : "text.primary",
+                          mb: 0.5,
+                        }}
+                      >
+                        {value}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary">
+                        {t(String(label))}
+                      </Typography>
+                    </Box>
+                  ))}
+                </Box>
+                <Stack
+                  direction="row"
+                  spacing={2}
+                  useFlexGap
+                  sx={{ flexWrap: "wrap" }}
+                >
                   {Object.entries(prop.room_readiness).map(([key, value]) => (
                     <Typography key={key}>
                       {t(key)}: {value}

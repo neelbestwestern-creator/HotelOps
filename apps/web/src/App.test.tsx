@@ -77,7 +77,7 @@ describe("workspace", () => {
     );
   });
 
-  it("switches hotel and replaces the displayed permissions", async () => {
+  it("switches hotel and updates the available navigation", async () => {
     const fetcher = vi.fn(async (url: string) => {
       if (url.includes("/checklists/"))
         return response({ count: 0, results: [], next: null, previous: null });
@@ -93,7 +93,9 @@ describe("workspace", () => {
     });
     vi.stubGlobal("fetch", fetcher);
     mount();
-    expect(await screen.findByText("Manage team")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", { name: "Team" }),
+    ).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Property" }));
     fireEvent.click(
       await screen.findByRole("option", { name: "SSP · Demo SSP" }),
@@ -108,7 +110,9 @@ describe("workspace", () => {
       await screen.findByRole("heading", { name: "My checklists" }),
     ).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.queryByText("Manage team")).not.toBeInTheDocument(),
+      expect(
+        screen.queryByRole("button", { name: "Team" }),
+      ).not.toBeInTheDocument(),
     );
   });
 

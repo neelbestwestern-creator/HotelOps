@@ -21,6 +21,7 @@ import {
   Typography,
   createTheme,
 } from "@mui/material";
+import { WorkspaceNav } from "./WorkspaceNav";
 import Apartment from "@mui/icons-material/Apartment";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
@@ -153,27 +154,46 @@ function Workspace({ me }: { me: Me }) {
     },
   });
   return (
-    <Container maxWidth="lg" sx={{ py: 5 }}>
+    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 } }}>
       <Stack
         direction={{ xs: "column", md: "row" }}
         spacing={3}
         justifyContent="space-between"
-        sx={{ mb: 5 }}
+        sx={{
+          mb: 3,
+          p: { xs: 2, md: 3 },
+          bgcolor: "background.paper",
+          border: 1,
+          borderColor: "divider",
+          borderRadius: "16px",
+        }}
       >
         <Box>
           <Typography variant="overline" color="text.secondary">
             {t("workspace")}
           </Typography>
-          <Typography variant="h4">
-            {selected?.role === "gm" ? t("portfolio") : t("checklists")}
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{ fontSize: { xs: "1.5rem", md: "1.85rem" }, fontWeight: 700 }}
+          >
+            {selected?.name ?? t("workspace")}
           </Typography>
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {me.username}
+            {me.username} &middot; {selected ? t(selected.role) : ""}
           </Typography>
         </Box>
-        <Stack direction="row" spacing={2} alignItems="center">
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          alignItems={{ xs: "stretch", sm: "center" }}
+          sx={{ minWidth: 0 }}
+        >
           {!!selected && (
-            <FormControl sx={{ minWidth: 220 }}>
+            <FormControl
+              size="small"
+              sx={{ minWidth: { sm: 230 }, maxWidth: { sm: 360 } }}
+            >
               <InputLabel id="property-label">{t("property")}</InputLabel>
               <Select
                 labelId="property-label"
@@ -228,201 +248,147 @@ function Workspace({ me }: { me: Me }) {
         </Alert>
       ) : (
         <>
-          <Typography variant="h5">{property.data.name}</Typography>
-          <Typography color="text.secondary">
-            {t(property.data.role)} · {t(property.data.department)}
-          </Typography>
-          <Stack direction="row" spacing={2}>
-            {property.data.permissions.map((permission) => (
-              <Typography variant="caption" key={permission}>
-                {t(permission)}
-              </Typography>
-            ))}
-          </Stack>
-          <Stack
-            direction="row"
-            spacing={2}
-            useFlexGap
-            sx={{ mt: 3, flexWrap: "wrap" }}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr)",
+                md: "232px minmax(0, 1fr)",
+              },
+              gap: { xs: 2, md: 4 },
+              alignItems: "start",
+            }}
           >
-            <Button onClick={() => setSection("notifications")}>
-              {t("notifications")}
-            </Button>
-            <Button onClick={() => setSection("policies")}>
-              {t("propertyRules")}
-            </Button>
-            {(property.data.role === "gm" ||
-              ["housekeeping", "laundry"].includes(
-                property.data.department,
-              )) && (
-              <Button onClick={() => setSection("linen")}>{t("linen")}</Button>
-            )}
-            <Button onClick={() => setSection("finance")}>
-              {t("finance")}
-            </Button>
-            <Button onClick={() => setSection("chargebacks")}>
-              {t("chargebacks")}
-            </Button>
-            <Button onClick={() => setSection("housekeeping")}>
-              {t("housekeeping")}
-            </Button>
-            <Button onClick={() => setSection("work")}>{t("work")}</Button>
-            <Button onClick={() => setSection("events")}>{t("events")}</Button>
-            {(property.data.role === "gm" ||
-              ["front_desk", "night_audit"].includes(
-                property.data.department,
-              )) && (
-              <Button onClick={() => setSection("inventory")}>
-                {t("inventory")}
-              </Button>
-            )}
-            <Button onClick={() => setSection("checklists")}>
-              {t("checklists")}
-            </Button>
-            <Button onClick={() => setSection("handover")}>
-              {t("handover")}
-            </Button>
-            <Button onClick={() => setSection("password")}>
-              {t("changePassword")}
-            </Button>
-            {property.data.permissions.includes("manage_team") && (
-              <>
-                <Button onClick={() => setSection("overview")}>
-                  {t("overview")}
-                </Button>
-                <Button onClick={() => setSection("jobs")}>{t("jobs")}</Button>
-                <Button onClick={() => setSection("reports")}>
-                  {t("reports")}
-                </Button>
-                <Button onClick={() => setSection("revenue")}>
-                  {t("revenue")}
-                </Button>
-                <Button onClick={() => setSection("integrations")}>
-                  {t("integrations")}
-                </Button>
-                <Button onClick={() => setSection("team")}>{t("team")}</Button>
-                <Button onClick={() => setSection("audit")}>
-                  {t("audit")}
-                </Button>
-              </>
-            )}
-          </Stack>
-          {section === "password" && <PasswordForm />}
-          {section === "policies" && (
-            <Policies
-              key={selected.id}
-              property={selected.id}
-              gm={property.data.role === "gm"}
+            <WorkspaceNav
+              property={property.data}
+              section={section}
+              onSelect={setSection}
             />
-          )}
-          {section === "overview" && property.data.role === "gm" && (
-            <Overview key={selected.id} property={selected.id} />
-          )}
-          {section === "jobs" && property.data.role === "gm" && (
-            <Jobs key={selected.id} property={selected.id} />
-          )}
-          {section === "notifications" && (
-            <Reminders key={selected.id} property={selected.id} />
-          )}
-          {section === "linen" &&
-            (property.data.role === "gm" ||
-              ["housekeeping", "laundry"].includes(
-                property.data.department,
-              )) && (
-              <LinenInventory
-                key={selected.id}
-                property={selected.id}
-                role={property.data.role}
-              />
-            )}
-          {section === "reports" && property.data.role === "gm" && (
-            <Reports
+            <Box
               key={selected.id}
-              property={selected.id}
-              properties={me.properties}
-            />
-          )}
-          {section === "revenue" && property.data.role === "gm" && (
-            <Revenue key={selected.id} property={selected.id} />
-          )}
-          {section === "events" && (
-            <Events
-              key={selected.id}
-              property={selected.id}
-              gm={property.data.role === "gm"}
-            />
-          )}
-          {section === "integrations" && property.data.role === "gm" && (
-            <Integrations key={selected.id} property={selected.id} />
-          )}
-          {section === "housekeeping" && (
-            <Housekeeping
-              key={selected.id}
-              property={selected.id}
-              role={property.data.role}
-              department={property.data.department}
-              user={me.id}
-            />
-          )}
-          {section === "work" && (
-            <WorkQueue
-              key={selected.id}
-              property={selected.id}
-              role={property.data.role}
-              department={property.data.department}
-              user={me.id}
-            />
-          )}
-          {section === "inventory" &&
-            (property.data.role === "gm" ||
-              ["front_desk", "night_audit"].includes(
-                property.data.department,
-              )) && (
-              <Inventory
-                key={selected.id}
-                property={selected.id}
-                gm={property.data.role === "gm"}
-              />
-            )}
-          {section === "finance" && (
-            <Finance
-              key={selected.id}
-              property={selected.id}
-              role={property.data.role}
-              department={property.data.department}
-              userId={me.id}
-            />
-          )}
-          {section === "chargebacks" && (
-            <Chargebacks
-              key={selected.id}
-              property={selected.id}
-              role={property.data.role}
-            />
-          )}
-          {section === "checklists" && (
-            <Checklists
-              key={selected.id}
-              property={selected.id}
-              username={me.username}
-              role={property.data.role}
-            />
-          )}
-          {section === "handover" && (
-            <Handover key={selected.id} property={selected.id} />
-          )}
-          {section === "team" &&
-            property.data.permissions.includes("manage_team") && (
-              <Team
-                key={selected.id}
-                property={selected.id}
-                properties={me.properties}
-              />
-            )}
-          {section === "audit" &&
-            property.data.permissions.includes("manage_team") && (
-              <Audit key={selected.id} property={selected.id} />
-            )}
+              sx={{ minWidth: 0, "& > :first-of-type": { mt: 0 } }}
+            >
+              {section === "checklists" && (
+                <Typography variant="h5">{t("checklists")}</Typography>
+              )}
+              {section === "password" && <PasswordForm />}
+              {section === "policies" && (
+                <Policies
+                  key={selected.id}
+                  property={selected.id}
+                  gm={property.data.role === "gm"}
+                />
+              )}
+              {section === "overview" && property.data.role === "gm" && (
+                <Overview key={selected.id} property={selected.id} />
+              )}
+              {section === "jobs" && property.data.role === "gm" && (
+                <Jobs key={selected.id} property={selected.id} />
+              )}
+              {section === "notifications" && (
+                <Reminders key={selected.id} property={selected.id} />
+              )}
+              {section === "linen" &&
+                (property.data.role === "gm" ||
+                  ["housekeeping", "laundry"].includes(
+                    property.data.department,
+                  )) && (
+                  <LinenInventory
+                    key={selected.id}
+                    property={selected.id}
+                    role={property.data.role}
+                  />
+                )}
+              {section === "reports" && property.data.role === "gm" && (
+                <Reports
+                  key={selected.id}
+                  property={selected.id}
+                  properties={me.properties}
+                />
+              )}
+              {section === "revenue" && property.data.role === "gm" && (
+                <Revenue key={selected.id} property={selected.id} />
+              )}
+              {section === "events" && (
+                <Events
+                  key={selected.id}
+                  property={selected.id}
+                  gm={property.data.role === "gm"}
+                />
+              )}
+              {section === "integrations" && property.data.role === "gm" && (
+                <Integrations key={selected.id} property={selected.id} />
+              )}
+              {section === "housekeeping" && (
+                <Housekeeping
+                  key={selected.id}
+                  property={selected.id}
+                  role={property.data.role}
+                  department={property.data.department}
+                  user={me.id}
+                />
+              )}
+              {section === "work" && (
+                <WorkQueue
+                  key={selected.id}
+                  property={selected.id}
+                  role={property.data.role}
+                  department={property.data.department}
+                  user={me.id}
+                />
+              )}
+              {section === "inventory" &&
+                (property.data.role === "gm" ||
+                  ["front_desk", "night_audit"].includes(
+                    property.data.department,
+                  )) && (
+                  <Inventory
+                    key={selected.id}
+                    property={selected.id}
+                    gm={property.data.role === "gm"}
+                  />
+                )}
+              {section === "finance" && (
+                <Finance
+                  key={selected.id}
+                  property={selected.id}
+                  role={property.data.role}
+                  department={property.data.department}
+                  userId={me.id}
+                />
+              )}
+              {section === "chargebacks" && (
+                <Chargebacks
+                  key={selected.id}
+                  property={selected.id}
+                  role={property.data.role}
+                />
+              )}
+              {section === "checklists" && (
+                <Checklists
+                  key={selected.id}
+                  property={selected.id}
+                  username={me.username}
+                  role={property.data.role}
+                />
+              )}
+              {section === "handover" && (
+                <Handover key={selected.id} property={selected.id} />
+              )}
+              {section === "team" &&
+                property.data.permissions.includes("manage_team") && (
+                  <Team
+                    key={selected.id}
+                    property={selected.id}
+                    properties={me.properties}
+                  />
+                )}
+              {section === "audit" &&
+                property.data.permissions.includes("manage_team") && (
+                  <Audit key={selected.id} property={selected.id} />
+                )}
+            </Box>
+          </Box>
         </>
       )}
     </Container>
@@ -442,18 +408,56 @@ export default function App() {
           mode: dark ? "dark" : "light",
           primary: { main: dark ? "#cfb77c" : "#19364d" },
           background: {
-            default: dark ? "#101c29" : "#f5f4ef",
+            default: dark ? "#101c29" : "#f3f6f9",
             paper: dark ? "#192a3b" : "#fff",
           },
         },
         typography: {
           fontFamily: "Inter, Segoe UI, Arial, sans-serif",
           button: { textTransform: "none", fontWeight: 600 },
+          h5: { fontWeight: 700, fontSize: "1.35rem" },
+          h6: { fontWeight: 650 },
         },
         shape: { borderRadius: 12 },
         components: {
-          MuiCard: { defaultProps: { variant: "outlined" } },
-          MuiButton: { defaultProps: { disableElevation: true } },
+          MuiTypography: {
+            defaultProps: {
+              variantMapping: {
+                h1: "h1",
+                h2: "h2",
+                h3: "h2",
+                h4: "h2",
+                h5: "h2",
+                h6: "h3",
+              },
+            },
+          },
+          MuiCard: {
+            defaultProps: { variant: "outlined" },
+            styleOverrides: {
+              root: {
+                backgroundImage: "none",
+                boxShadow: dark ? "none" : "0 4px 20px rgba(19,40,62,.035)",
+              },
+            },
+          },
+          MuiTableCell: {
+            styleOverrides: {
+              head: {
+                fontWeight: 700,
+                backgroundColor: dark ? "#203447" : "#f4f7fa",
+              },
+            },
+          },
+          MuiButton: {
+            defaultProps: { disableElevation: true },
+            styleOverrides: { root: { minHeight: 42, borderRadius: 8 } },
+          },
+          MuiOutlinedInput: {
+            styleOverrides: {
+              root: { backgroundColor: dark ? "#192a3b" : "#fff" },
+            },
+          },
         },
       }),
     [dark],
@@ -478,7 +482,11 @@ export default function App() {
       <AppBar position="static" elevation={0} sx={{ bgcolor: "#13283e" }}>
         <Toolbar sx={{ gap: 2, py: 1 }}>
           <Apartment sx={{ color: "#cfb77c" }} />
-          <Typography variant="h6" sx={{ flexGrow: 1, letterSpacing: 1 }}>
+          <Typography
+            variant="h6"
+            component="span"
+            sx={{ flexGrow: 1, letterSpacing: 1 }}
+          >
             HotelOps<span style={{ color: "#cfb77c" }}>.</span>
           </Typography>
           <Select
@@ -486,7 +494,12 @@ export default function App() {
             value={i18n.language}
             onChange={(e) => void i18n.changeLanguage(e.target.value)}
             inputProps={{ "aria-label": t("language") }}
-            sx={{ color: "white", "& .MuiSvgIcon-root": { color: "white" } }}
+            sx={{
+              color: "white",
+              bgcolor: "transparent",
+              "& .MuiSvgIcon-root": { color: "white" },
+              "& .MuiOutlinedInput-notchedOutline": { borderColor: "#607287" },
+            }}
           >
             <MenuItem value="en">English</MenuItem>
             <MenuItem value="es">Español</MenuItem>
