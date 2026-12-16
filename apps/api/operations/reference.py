@@ -46,11 +46,15 @@ def reference_templates(path, code, translations=None):
             raise CommandError("Reference tasks must be nonempty strings under 500 characters.")
         items = []
         for index, task in enumerate(tasks):
+            # Keep the legacy key; only new draft wording changes. Task 015 remains
+            # the scheduled execution step, while task 006 verifies its results.
+            if shift == "NA" and task == "Run night audit and verify reports":
+                task = "Verify night audit results and review generated reports; do not run the audit again"
             photo = shift == "NA" and any(
                 word in task.lower()
                 for word in [
                     "security round",
-                    "restock market nightly",
+                    "restock market",
                     "vacuum",
                     "restock front desk",
                     "clean front desk",

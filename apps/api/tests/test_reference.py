@@ -67,3 +67,20 @@ def test_department_starters_are_unpublished_and_repeatable(team):
     assert rows.count() == 2
     assert {row.department for row in rows} == {"breakfast", "laundry"}
     assert all(not row.published and all(item["label_es"] for item in row.items) for row in rows)
+
+
+def test_reference_audit_execution_mapping_and_restock_photos(tmp_path):
+    path = tmp_path / "frontdesk.py"
+    path.write_text(
+        "TEMPLATES={'AM':['AM'],'PM':['PM'],'NA':['Run night audit and verify reports','Restock market on Tuesday night if applicable','Complete security round including garage']}\nADDITIONS={'AM':[],'PM':[],'NA':['Run audit at scheduled 3 AM and confirm business date rollover']}\nSUNDAY_TASK='Sunday inventory'\n"
+    )
+    rows = reference_templates(path, "HIE")
+    items = rows[2]["items"]
+    assert items[0]["key"] == "task-001"
+    assert items[0]["label_en"].startswith("Verify night audit results")
+    assert "do not run the audit again" in items[0]["label_en"]
+    assert items[3]["label_en"].startswith("Run audit at scheduled 3 AM")
+    assert items[1]["photo_required"]
+    assert items[2]["photo_required"]
+    assert "garage" in items[2]["label_en"]
+    assert "garage" not in reference_templates(path, "SSP")[2]["items"][2]["label_en"]
