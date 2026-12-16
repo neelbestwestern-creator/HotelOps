@@ -36,3 +36,6 @@ The reference has 82 + 57 rooms and 19 distinct identities/30 memberships in con
 No SQLite database/history was supplied. No real staff was activated, history invented
 or private source material committed. Hosting, real vendor connectivity, roster approval,
 historical migration, recovery testing and staff UAT remain open.
+
+The local ignored reference translation file contains 64 Spanish drafts for GM review;
+both properties' template previews resolve all translation placeholders with that file.

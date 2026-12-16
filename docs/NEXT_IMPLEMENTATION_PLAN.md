@@ -8,8 +8,8 @@ must stay visible; synthetic checks do not constitute a production release.
 
 - Keep PostgreSQL, contracts, lint/types/build, 90% overall/critical-code coverage,
   dependency scans, repository hygiene and browser CI green.
-- Record the 100-user benchmark environment/results; repeat on selected hosting
-  hardware before assigning production capacity.
+- The 100-user benchmark passed; environment/results are recorded in [validation](VALIDATION.md).
+  Repeat on selected hosting hardware before assigning production capacity.
 - Continue broadening browser regression coverage as workflows evolve; retain real
   uploads, CSV reconciliation, receiving, inspections and packet/export checks.
 - Review keyboard/focus and English/Spanish wording with staff. Automated axe checks

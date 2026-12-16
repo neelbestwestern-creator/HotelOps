@@ -38,3 +38,8 @@ Local SQLite tests are fast functional checks, not proof of PostgreSQL transacti
   report archives fetch five snapshots per page. API exports retain complete validated data.
 - Browser evidence tests use an isolated scanner double. Production scanning fails closed.
 - All hosting, email, SMS, paid services and real vendor connections remain deferred.
+- Import previews use the MIT-licensed [MUI X Community Data Grid](https://mui.com/x/introduction/licensing/),
+  not a commercial package. [Recharts](https://github.com/recharts/recharts) renders
+  source-only rate comparisons, and [date-fns](https://github.com/date-fns/date-fns)
+  builds complete calendar-day sequences. Both packages are MIT-licensed. Missing
+  observations stay null, and comparisons never combine room types or currencies.

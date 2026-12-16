@@ -33,6 +33,11 @@ dry run by default; `--apply --property UUID --actor GM_ID` creates reviewed-pro
 drafts. The actor argument is the GM's username. Use `--help` for translation mapping. Missing Spanish remains visibly pending
 and cannot publish. Never activate reference staff without roster approval.
 
+This owner's local workspace also contains `docs/private/reference-es.draft.json`:
+64 complete Spanish draft translations covering both reference properties. It is
+intentionally ignored by Git and still needs GM review. After review, pass that file
+to `--translations`; importing it still creates unpublished drafts only.
+
 ## Shared computers and recovery
 
 Use individual accounts and explicit sign-out. GMs can revoke sessions, disable access
