@@ -41,10 +41,10 @@ i18n.addResourceBundle(
     roundPack: "Round to case packs",
     unitCost: "Unit cost",
     sellable: "Sellable units",
-    shelf_sellable: "Sellable shelf units",
-    storage_sellable: "Sellable storage units",
-    expired: "Expired units (excluded)",
-    damaged: "Damaged units (excluded)",
+    count_shelf_sellable: "Sellable shelf units",
+    count_storage_sellable: "Sellable storage units",
+    count_expired: "Expired units (excluded)",
+    count_damaged: "Damaged units (excluded)",
     notRecorded: "Not recorded",
     inbound: "Confirmed inbound",
     orderUnits: "Suggested units",
@@ -85,10 +85,10 @@ i18n.addResourceBundle(
     roundPack: "Redondear a cajas completas",
     unitCost: "Costo unitario",
     sellable: "Unidades vendibles",
-    shelf_sellable: "Unidades vendibles en estante",
-    storage_sellable: "Unidades vendibles en almac\u00e9n",
-    expired: "Unidades vencidas (excluidas)",
-    damaged: "Unidades da\u00f1adas (excluidas)",
+    count_shelf_sellable: "Unidades vendibles en estante",
+    count_storage_sellable: "Unidades vendibles en almac\u00e9n",
+    count_expired: "Unidades vencidas (excluidas)",
+    count_damaged: "Unidades da\u00f1adas (excluidas)",
     notRecorded: "Sin registrar",
     inbound: "Entrada confirmada",
     orderUnits: "Unidades sugeridas",
@@ -169,7 +169,10 @@ function StockTable({ lines }: { lines: StockLine[] }) {
                       "damaged",
                     ] as const
                   )
-                    .map((key) => `${t(key)}: ${line[key] ?? t("notRecorded")}`)
+                    .map(
+                      (key) =>
+                        `${t(`count_${key}`)}: ${line[key] ?? t("notRecorded")}`,
+                    )
                     .join(" / ")}
                 </Typography>
               </TableCell>
@@ -418,7 +421,7 @@ function CountForm({
                     required
                     type="number"
                     slotProps={{ htmlInput: { min: 0, max: 1000000, step: 1 } }}
-                    label={`${sku.code} - ${t(key)}`}
+                    label={`${sku.code} - ${t(`count_${key}`)}`}
                     value={values[sku.id]?.[key] ?? ""}
                     onChange={(e) =>
                       setValues({

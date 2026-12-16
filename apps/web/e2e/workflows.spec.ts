@@ -26,18 +26,10 @@ test("Sunday count creates a reviewed purchase and records receiving once", asyn
     .click();
   const form = page.getByRole("dialog");
   await form.getByLabel(/^Business date/).fill(day);
-  await form
-    .getByLabel("TEST-WATER - Sellable shelf units", { exact: true })
-    .fill("4");
-  await form
-    .getByLabel("TEST-WATER - Sellable storage units", { exact: true })
-    .fill("3");
-  await form
-    .getByLabel("TEST-WATER - Expired units (excluded)", { exact: true })
-    .fill("2");
-  await form
-    .getByLabel("TEST-WATER - Damaged units (excluded)", { exact: true })
-    .fill("1");
+  await form.getByLabel(/^TEST-WATER - Sellable shelf units/).fill("4");
+  await form.getByLabel(/^TEST-WATER - Sellable storage units/).fill("3");
+  await form.getByLabel(/^TEST-WATER - Expired units \(excluded\)/).fill("2");
+  await form.getByLabel(/^TEST-WATER - Damaged units \(excluded\)/).fill("1");
   await form
     .getByRole("button", { name: "Submit for review", exact: true })
     .click();
@@ -759,12 +751,8 @@ test("GM views checklist completion and downloads both formats", async ({
     .getByRole("button", { name: "Checklist completion report", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
-  await dialog
-    .getByLabel("First shift date", { exact: true })
-    .fill("2026-12-01");
-  await dialog
-    .getByLabel("Last shift date", { exact: true })
-    .fill("2026-12-13");
+  await dialog.getByLabel(/^First shift date/).fill("2026-12-01");
+  await dialog.getByLabel(/^Last shift date/).fill("2026-12-13");
   await dialog
     .getByRole("button", { name: "View report", exact: true })
     .click();
