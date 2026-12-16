@@ -308,6 +308,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/checklists/completion/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_checklists_completion_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/checklists/completion/export/{kind}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_checklists_completion_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/dashboard/": {
         parameters: {
             query?: never;
@@ -1332,6 +1364,30 @@ export interface components {
             /** Format: decimal */
             recovered_amount: string;
             readonly required_evidence: string[];
+        };
+        CompletionEmployee: {
+            user_id: number;
+            username: string;
+            assigned: number;
+            draft: number;
+            returned: number;
+            submitted: number;
+            reviewed: number;
+            approved: number;
+            overdue: number;
+        };
+        CompletionOutput: {
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            property_name: string;
+            /** Format: date-time */
+            generated_at: string;
+            employees: components["schemas"]["CompletionEmployee"][];
+            totals: {
+                [key: string]: number;
+            };
         };
         CountInput: {
             /** Format: date */
@@ -3278,6 +3334,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AssignmentOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_completion_retrieve: {
+        parameters: {
+            query: {
+                end_date: string;
+                start_date: string;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompletionOutput"];
+                };
+            };
+        };
+    };
+    properties_checklists_completion_export_retrieve: {
+        parameters: {
+            query: {
+                end_date: string;
+                start_date: string;
+            };
+            header?: never;
+            path: {
+                kind: string;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

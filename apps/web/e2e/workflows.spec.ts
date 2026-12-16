@@ -747,3 +747,37 @@ test("housekeeper completes safe service and GM verifies room readiness", async 
   ).toBe("ready");
   await context.close();
 });
+
+test("GM views checklist completion and downloads both formats", async ({
+  page,
+}) => {
+  await login(page);
+  await page
+    .getByRole("button", { name: "My checklists", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Checklist completion report", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("First shift date", { exact: true })
+    .fill("2026-12-01");
+  await dialog
+    .getByLabel("Last shift date", { exact: true })
+    .fill("2026-12-13");
+  await dialog
+    .getByRole("button", { name: "View report", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("columnheader", { name: "Assigned", exact: true }),
+  ).toBeVisible();
+  for (const kind of ["pdf", "xlsx"]) {
+    const downloaded = page.waitForEvent("download");
+    await dialog
+      .getByRole("button", { name: kind.toUpperCase(), exact: true })
+      .click();
+    expect((await downloaded).suggestedFilename()).toBe(
+      `checklist-completion.${kind}`,
+    );
+  }
+});

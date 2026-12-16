@@ -1,4 +1,5 @@
 from django.urls import path
+from .completion import CompletionView, CompletionExportView
 from .policies import RuleListView
 from .starters import StarterDraftView
 from .dashboard import (
@@ -100,6 +101,8 @@ urlpatterns = [
     path("inventory/purchases/<int:pk>/export/<str:kind>/", PurchaseExportView.as_view()),
     path("templates/", TemplateListView.as_view()),
     path("templates/<int:pk>/publish/", TemplatePublishView.as_view()),
+    path("checklists/completion/", CompletionView.as_view()),
+    path("checklists/completion/export/<str:kind>/", CompletionExportView.as_view()),
     path("checklists/", AssignmentListView.as_view()),
     path("checklists/<int:pk>/", AssignmentDetailView.as_view()),
     path("checklists/<int:pk>/submit/", SubmitView.as_view()),

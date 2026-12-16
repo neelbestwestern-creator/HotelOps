@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CompletionReport } from "./CompletionReport";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -953,6 +954,7 @@ export function Checklists({
   );
   const [assigning, setAssigning] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showCompletion, setShowCompletion] = useState(false);
   const list = useQuery({
     queryKey: ["checklists", property, page],
     queryFn: ({ signal }) =>
@@ -990,7 +992,15 @@ export function Checklists({
   });
   return (
     <Box sx={{ mt: 3 }}>
-      <Stack direction="row" spacing={2} sx={{ mb: 3 }}>
+      <Stack
+        direction="row"
+        spacing={2}
+        useFlexGap
+        sx={{ mb: 3, flexWrap: "wrap" }}
+      >
+        <Button onClick={() => setShowCompletion(true)}>
+          {t("completionReport")}
+        </Button>
         <Chip label={`${t("overdue")}: ${summary.data?.overdue ?? "—"}`} />
         {role !== "employee" && (
           <Button onClick={() => setAssigning(true)}>
@@ -1022,6 +1032,12 @@ export function Checklists({
       )}
       {starters.error && (
         <Alert severity="error">{starters.error.message}</Alert>
+      )}
+      {showCompletion && (
+        <CompletionReport
+          property={property}
+          onClose={() => setShowCompletion(false)}
+        />
       )}
       {showTemplates && (
         <Stack spacing={2} sx={{ mb: 3 }}>
