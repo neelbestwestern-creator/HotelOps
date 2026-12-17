@@ -5,6 +5,50 @@ from django.db import models
 from core.models import Property
 
 
+class PropertyPost(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    parent = models.ForeignKey("self", null=True, on_delete=models.PROTECT, related_name="replies")
+    body = models.TextField()
+    idempotency_key = models.UUIDField()
+    work = models.OneToOneField("WorkItem", null=True, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "author", "idempotency_key"], name="post_request_unique")
+        ]
+        indexes = [models.Index(fields=["property", "parent", "created_at"])]
+
+
+class LeaveRequest(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    requester = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    department = models.CharField(max_length=30)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    hours = models.DecimalField(max_digits=4, decimal_places=2, null=True)
+    reason = models.CharField(max_length=1000, blank=True)
+    status = models.CharField(max_length=20, default="pending")
+    version = models.PositiveIntegerField(default=1)
+    idempotency_key = models.UUIDField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["property", "requester", "idempotency_key"], name="leave_request_unique")
+        ]
+        indexes = [models.Index(fields=["property", "status", "start_date"])]
+
+
+class LeaveDecision(models.Model):
+    request = models.ForeignKey(LeaveRequest, on_delete=models.PROTECT, related_name="decisions")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=20)
+    note = models.CharField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class TemplateVersion(models.Model):
     property = models.ForeignKey(Property, on_delete=models.PROTECT)
     key = models.SlugField(max_length=80)

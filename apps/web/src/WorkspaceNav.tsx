@@ -52,7 +52,10 @@ export function WorkspaceNav({
       icon: <ChecklistOutlined fontSize="small" />,
       items: [
         manager && ["overview", "overview"],
+        ["mywork", "opsMyWork"],
         ["checklists", "checklists"],
+        ["discussions", "opsDiscussions"],
+        ["timeoff", "opsTimeOff"],
         ["handover", "handover"],
         ["notifications", "notifications"],
       ],

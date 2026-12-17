@@ -356,6 +356,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/discussions/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_discussions_list"];
+        put?: never;
+        post: operations["properties_discussions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/discussions/{id}/task/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_discussions_task_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/events/": {
         parameters: {
             query?: never;
@@ -804,6 +836,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/my-work/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_my_work_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/notifications/": {
         parameters: {
             query?: never;
@@ -1166,6 +1214,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["properties_templates_starter_drafts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/time-off/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_time_off_list"];
+        put?: never;
+        post: operations["properties_time_off_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/time-off/{id}/action/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_time_off_action_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1735,6 +1815,57 @@ export interface components {
          * @enum {string}
          */
         LanguageEnum: "en" | "es";
+        LeaveActionInput: {
+            action: components["schemas"]["LeaveActionInputActionEnum"];
+            version: number;
+            note: string;
+        };
+        /**
+         * @description * `review` - review
+         *     * `approve` - approve
+         *     * `decline` - decline
+         *     * `cancel` - cancel
+         * @enum {string}
+         */
+        LeaveActionInputActionEnum: "review" | "approve" | "decline" | "cancel";
+        LeaveDecisionOutput: {
+            action: string;
+            note: string;
+            actor_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        LeaveInput: {
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: decimal */
+            hours?: string | null;
+            /** @default  */
+            reason: string;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        LeaveOutput: {
+            readonly id: number;
+            readonly requester_id: number;
+            requester_name: string;
+            department: string;
+            /** Format: date */
+            start_date: string;
+            /** Format: date */
+            end_date: string;
+            /** Format: decimal */
+            hours?: string | null;
+            reason?: string;
+            status?: string;
+            /** Format: int64 */
+            version?: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly decisions: components["schemas"]["LeaveDecisionOutput"][];
+        };
         LinenCountInput: {
             version: number;
             clean: number;
@@ -1792,6 +1923,18 @@ export interface components {
             /** Format: date-time */
             source_time: string;
             source_reference: string;
+        };
+        MyWorkGroup: {
+            key: string;
+            section: string;
+            count: number;
+            items: components["schemas"]["MyWorkItem"][];
+        };
+        MyWorkItem: {
+            id: number;
+            title: string;
+            status: string;
+            due: string | null;
         };
         NotificationOutput: {
             id: number;
@@ -1960,6 +2103,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["JobOutput"][];
         };
+        PaginatedLeaveOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["LeaveOutput"][];
+        };
         PaginatedLinenOutputList: {
             /** @example 123 */
             count: number;
@@ -2034,6 +2192,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["PaymentOutput"][];
+        };
+        PaginatedPostOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["PostOutput"][];
         };
         PaginatedPurchaseOutputList: {
             /** @example 123 */
@@ -2318,6 +2491,29 @@ export interface components {
             /** @default 24 */
             max_age_hours: number;
             version: number;
+        };
+        PostInput: {
+            body: string;
+            parent_id?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        PostOutput: {
+            readonly id: number;
+            readonly author_name: string;
+            body: string;
+            readonly parent_id: number | null;
+            readonly work_id: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** @default 0 */
+            readonly reply_count: number;
+        };
+        PostTaskInput: {
+            title: string;
+            department: components["schemas"]["DepartmentEnum"];
+            /** Format: date */
+            due_date: string;
         };
         /**
          * @description * `low` - low
@@ -3429,6 +3625,85 @@ export interface operations {
             };
         };
     };
+    properties_discussions_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPostOutputList"];
+                };
+            };
+        };
+    };
+    properties_discussions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PostInput"];
+                "multipart/form-data": components["schemas"]["PostInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostOutput"];
+                };
+            };
+        };
+    };
+    properties_discussions_task_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostTaskInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["PostTaskInput"];
+                "multipart/form-data": components["schemas"]["PostTaskInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostOutput"];
+                };
+            };
+        };
+    };
     properties_events_list: {
         parameters: {
             query?: {
@@ -4384,6 +4659,27 @@ export interface operations {
             };
         };
     };
+    properties_my_work_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyWorkGroup"][];
+                };
+            };
+        };
+    };
     properties_notifications_list: {
         parameters: {
             query?: {
@@ -5162,6 +5458,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TemplateOutput"][];
+                };
+            };
+        };
+    };
+    properties_time_off_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLeaveOutputList"];
+                };
+            };
+        };
+    };
+    properties_time_off_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveInput"];
+                "multipart/form-data": components["schemas"]["LeaveInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOutput"];
+                };
+            };
+        };
+    };
+    properties_time_off_action_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeaveActionInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LeaveActionInput"];
+                "multipart/form-data": components["schemas"]["LeaveActionInput"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeaveOutput"];
                 };
             };
         };

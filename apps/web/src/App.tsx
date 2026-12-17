@@ -1,3 +1,4 @@
+import { Discussions, MyWork, TimeOff } from "./Collaboration";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Alert,
@@ -282,6 +283,15 @@ function Workspace({ me }: { me: Me }) {
                     role={property.data.role}
                   />
                 </>
+              )}
+              {section === "discussions" && (
+                <Discussions property={property.data} onNavigate={setSection} />
+              )}
+              {section === "mywork" && (
+                <MyWork property={selected.id} onNavigate={setSection} />
+              )}
+              {section === "timeoff" && (
+                <TimeOff property={property.data} user={me.id} />
               )}
               {section === "password" && <PasswordForm />}
               {section === "policies" && (

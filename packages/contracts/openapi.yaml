@@ -695,6 +695,103 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardOutput'
           description: ''
+  /api/v1/properties/{property_id}/discussions/:
+    get:
+      operationId: properties_discussions_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostOutputList'
+          description: ''
+    post:
+      operationId: properties_discussions_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostOutput'
+          description: ''
+  /api/v1/properties/{property_id}/discussions/{id}/task/:
+    post:
+      operationId: properties_discussions_task_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostTaskInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostTaskInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostTaskInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostOutput'
+          description: ''
   /api/v1/properties/{property_id}/events/:
     get:
       operationId: properties_events_list
@@ -1877,6 +1974,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedMetricOutputList'
           description: ''
+  /api/v1/properties/{property_id}/my-work/:
+    get:
+      operationId: properties_my_work_list
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MyWorkGroup'
+          description: ''
   /api/v1/properties/{property_id}/notifications/:
     get:
       operationId: properties_notifications_list
@@ -2818,6 +2938,103 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/TemplateOutput'
+          description: ''
+  /api/v1/properties/{property_id}/time-off/:
+    get:
+      operationId: properties_time_off_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLeaveOutputList'
+          description: ''
+    post:
+      operationId: properties_time_off_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveOutput'
+          description: ''
+  /api/v1/properties/{property_id}/time-off/{id}/action/:
+    post:
+      operationId: properties_time_off_action_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveActionInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveActionInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveActionInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveOutput'
           description: ''
   /api/v1/properties/{property_id}/work/:
     get:
@@ -4263,6 +4480,132 @@ components:
       description: |-
         * `en` - en
         * `es` - es
+    LeaveActionInput:
+      type: object
+      properties:
+        action:
+          $ref: '#/components/schemas/LeaveActionInputActionEnum'
+        version:
+          type: integer
+          minimum: 1
+        note:
+          type: string
+          maxLength: 1000
+      required:
+      - action
+      - note
+      - version
+    LeaveActionInputActionEnum:
+      enum:
+      - review
+      - approve
+      - decline
+      - cancel
+      type: string
+      description: |-
+        * `review` - review
+        * `approve` - approve
+        * `decline` - decline
+        * `cancel` - cancel
+    LeaveDecisionOutput:
+      type: object
+      properties:
+        action:
+          type: string
+          maxLength: 20
+        note:
+          type: string
+          maxLength: 1000
+        actor_name:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_name
+      - created_at
+      - note
+    LeaveInput:
+      type: object
+      properties:
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        reason:
+          type: string
+          default: ''
+          maxLength: 1000
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - end_date
+      - idempotency_key
+      - start_date
+    LeaveOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        requester_id:
+          type: integer
+          readOnly: true
+        requester_name:
+          type: string
+        department:
+          type: string
+          maxLength: 30
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        hours:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        reason:
+          type: string
+          maxLength: 1000
+        status:
+          type: string
+          maxLength: 20
+        version:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveDecisionOutput'
+          readOnly: true
+      required:
+      - created_at
+      - decisions
+      - department
+      - end_date
+      - id
+      - requester_id
+      - requester_name
+      - start_date
     LinenCountInput:
       type: object
       properties:
@@ -4437,6 +4780,41 @@ components:
       - source_id
       - source_reference
       - source_time
+    MyWorkGroup:
+      type: object
+      properties:
+        key:
+          type: string
+        section:
+          type: string
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyWorkItem'
+      required:
+      - count
+      - items
+      - key
+      - section
+    MyWorkItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        status:
+          type: string
+        due:
+          type: string
+          nullable: true
+      required:
+      - due
+      - id
+      - status
+      - title
     NotificationOutput:
       type: object
       properties:
@@ -4702,6 +5080,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/JobOutput'
+    PaginatedLeaveOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveOutput'
     PaginatedLinenOutputList:
       type: object
       required:
@@ -4817,6 +5218,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PaymentOutput'
+    PaginatedPostOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostOutput'
     PaginatedPurchaseOutputList:
       type: object
       required:
@@ -5350,6 +5774,72 @@ components:
       - maximum
       - minimum
       - version
+    PostInput:
+      type: object
+      properties:
+        body:
+          type: string
+          maxLength: 5000
+        parent_id:
+          type: integer
+          minimum: 1
+          nullable: true
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - body
+      - idempotency_key
+    PostOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author_name:
+          type: string
+          readOnly: true
+        body:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        work_id:
+          type: integer
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        reply_count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - author_name
+      - body
+      - created_at
+      - id
+      - parent_id
+      - reply_count
+      - work_id
+    PostTaskInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        due_date:
+          type: string
+          format: date
+      required:
+      - department
+      - due_date
+      - title
     PriorityEnum:
       enum:
       - low

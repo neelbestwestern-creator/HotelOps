@@ -1,3 +1,5 @@
+from .collaboration import PostListView, PostTaskView, LeaveListView, LeaveActionView
+from .mywork import MyWorkView
 from django.urls import path
 from .completion import CompletionView, CompletionExportView
 from .policies import RuleListView
@@ -52,6 +54,11 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("discussions/", PostListView.as_view()),
+    path("discussions/<int:pk>/task/", PostTaskView.as_view()),
+    path("time-off/", LeaveListView.as_view()),
+    path("time-off/<int:pk>/action/", LeaveActionView.as_view()),
+    path("my-work/", MyWorkView.as_view()),
     path("templates/starter-drafts/", StarterDraftView.as_view()),
     path("dashboard/", DashboardView.as_view()),
     path("notifications/", NotificationListView.as_view()),
