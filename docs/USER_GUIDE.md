@@ -97,3 +97,24 @@ de su acceso autorizado; exportar actualiza ese estado. Es distinto de las copia
 fijas de los informes de propietarios.
 
 Training and operational wording require owner/staff UAT before live use.
+
+## Property discussions, quality walks and time off
+
+- **Property discussions**: post operational updates or reply to a thread. Supervisors
+  and GMs can create one follow-up task from a message, then assign it in Work queues.
+  Everyone assigned to the property can read discussions; exclude confidential information.
+- **Quality walks**: the GM can add a generic draft, review/customize it, publish and
+  assign it. Pass/fail scoring excludes N/A and waived items. Submit to save the score;
+  failures create corrective tasks. This is not a brand certification.
+- **My Work**: see your open assignments and relevant management queues for the selected
+  property. Open the workspace and use the displayed record ID to find the item.
+- **Time off**: request calendar days or hours for one date. Your supervisor can recommend
+  and a different GM gives the final decision. Approved cancellations need the GM.
+  This does not change payroll, leave balances or schedules. Avoid medical details.
+
+**Español:** En **Conversaciones de la propiedad**, publique novedades operativas sin
+información confidencial. Los supervisores y gerentes pueden crear tareas de seguimiento.
+En **Recorridos de calidad**, el gerente revisa y publica el borrador antes de asignarlo;
+los incumplimientos generan tareas. **Mi trabajo** reúne sus pendientes de la propiedad.
+En **Tiempo libre**, solicite días completos u horas para una fecha; el supervisor revisa
+y otro gerente decide. No modifica nómina, saldos ni horarios. Evite detalles médicos.

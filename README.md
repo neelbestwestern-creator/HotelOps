@@ -4,6 +4,10 @@ Hotel team workspace for two properties and 100 staff. This repository contains 
 development application, not a deployed production release. See [implementation status](docs/IMPLEMENTATION_STATUS.md)
 and [owner decisions](docs/DECISIONS.md).
 
+Recent additions: property discussions with follow-up tasks, scored quality walks,
+My Work and private time-off approvals. See the [operations feature review](docs/SYNOTEL_REVIEW.md)
+for instructions and scope.
+
 ## Stack
 
 React + TypeScript + Vite + MUI; Django 5.2 LTS + DRF; PostgreSQL; Redis/Celery.

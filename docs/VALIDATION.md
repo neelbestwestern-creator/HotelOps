@@ -107,3 +107,24 @@ for these additions; it does not benchmark completion report/export workloads.
 
 See [master handoff review](MASTER_HANDOFF_REVIEW.md) for source comparisons, changes and
 remaining boundaries. No real staff or vendor data was used or activated.
+
+## December 17 operations additions
+
+The [Synotel operations review](SYNOTEL_REVIEW.md) documents the public research source,
+native feature scope and boundaries. Added property discussions/task conversion, scored
+quality walks, My Work and private time-off review/approval.
+
+At code commit `634c1dbb585d99ad233d8074015b715ac060bfa7`,
+[CI run 50165388547](https://github.com/neelbestwestern-creator/HotelOps/actions/runs/50165388547)
+passed 143 PostgreSQL API tests with 92.68% coverage and 17 frontend unit tests.
+Lint, types/build, migration consistency, generated contracts and dependency scans passed.
+The local compiled Chromium suite passed all 16 scenarios. CI also passed all 80
+compiled-app browser scenarios across Chromium, Firefox, WebKit and both mobile viewports.
+
+The first full local browser run exposed insufficient contrast for populated dashboard
+warning counts. The colors were corrected and all 16 scenarios passed on rerun. An earlier
+CI run caught a database-dependent integer bound in the time-off output schema; the
+explicit bound now generates the same contract with SQLite and PostgreSQL.
+
+No new production capacity test was performed. All previously documented deployment,
+real-service, backup/restore, independent security and staff UAT limits still apply.
