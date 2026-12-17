@@ -95,6 +95,7 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "HotelOps API",
     "VERSION": "0.1.0",
     "ENUM_NAME_OVERRIDES": {
+        "TemplateKindEnum": ["checklist", "quality_walk"],
         "RoomJobKindEnum": ["checkout", "stayover", "cart"],
         "WorkKindEnum": ["maintenance", "compliance", "service_recovery"],
         "CaseCategoryEnum": ["fraud", "services_not_provided", "duplicate", "cancelled", "other"],

@@ -271,6 +271,18 @@ function Workspace({ me }: { me: Me }) {
               {section === "checklists" && (
                 <Typography variant="h5">{t("checklists")}</Typography>
               )}
+              {section === "quality" && (
+                <>
+                  <Typography variant="h5">{t("qualityWalks")}</Typography>
+                  <Checklists
+                    key={`${selected.id}-quality`}
+                    quality
+                    property={selected.id}
+                    username={me.username}
+                    role={property.data.role}
+                  />
+                </>
+              )}
               {section === "password" && <PasswordForm />}
               {section === "policies" && (
                 <Policies

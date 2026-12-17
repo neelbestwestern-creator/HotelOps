@@ -3146,6 +3146,11 @@ components:
           type: string
         answers: {}
         waivers: {}
+        quality_findings:
+          type: array
+          items:
+            $ref: '#/components/schemas/FindingOutput'
+          readOnly: true
         version:
           type: integer
       required:
@@ -3155,6 +3160,7 @@ components:
       - business_date
       - due_at
       - id
+      - quality_findings
       - status
       - template
       - version
@@ -3960,6 +3966,19 @@ components:
       - id
       - note
       - snapshot
+    FindingOutput:
+      type: object
+      properties:
+        item_key:
+          type: string
+        work_id:
+          type: integer
+        status:
+          type: string
+      required:
+      - item_key
+      - status
+      - work_id
     HandoverOutput:
       type: object
       properties:
@@ -4191,6 +4210,14 @@ components:
         label_es:
           type: string
           maxLength: 500
+        section_en:
+          type: string
+          default: ''
+          maxLength: 100
+        section_es:
+          type: string
+          default: ''
+          maxLength: 100
         photo_required:
           type: boolean
           default: false
@@ -6261,6 +6288,10 @@ components:
           $ref: '#/components/schemas/DepartmentEnum'
         shift:
           $ref: '#/components/schemas/ShiftEnum'
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/TemplateKindEnum'
+          default: checklist
         effective_from:
           type: string
           format: date
@@ -6286,6 +6317,14 @@ components:
       - title_es
       - version
       - weekdays
+    TemplateKindEnum:
+      enum:
+      - checklist
+      - quality_walk
+      type: string
+      description: |-
+        * `checklist` - checklist
+        * `quality_walk` - quality_walk
     TemplateOutput:
       type: object
       properties:
@@ -6307,6 +6346,10 @@ components:
           $ref: '#/components/schemas/DepartmentEnum'
         shift:
           $ref: '#/components/schemas/ShiftEnum'
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/TemplateKindEnum'
+          default: checklist
         effective_from:
           type: string
           format: date

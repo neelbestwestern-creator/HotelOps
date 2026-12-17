@@ -14,6 +14,9 @@ class TemplateVersion(models.Model):
     department = models.CharField(max_length=30)
     shift = models.CharField(max_length=2, choices=[("AM", "AM"), ("PM", "PM"), ("NA", "NA")])
     effective_from = models.DateField(null=True, blank=True)
+    kind = models.CharField(
+        max_length=20, default="checklist", choices=[("checklist", "Checklist"), ("quality_walk", "Quality walk")]
+    )
     weekdays = models.JSONField(default=list)
     items = models.JSONField(default=list)
     published = models.BooleanField(default=False)
@@ -532,3 +535,12 @@ class PropertyRule(models.Model):
             )
         ]
         indexes = [models.Index(fields=["property", "key", "effective_from"])]
+
+
+class QualityFinding(models.Model):
+    assignment = models.ForeignKey(Assignment, on_delete=models.PROTECT, related_name="quality_findings")
+    item_key = models.CharField(max_length=80)
+    work = models.ForeignKey(WorkItem, on_delete=models.PROTECT)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["assignment", "item_key"], name="walk_item_finding_unique")]

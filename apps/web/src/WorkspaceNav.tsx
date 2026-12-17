@@ -61,6 +61,7 @@ export function WorkspaceNav({
       title: "navProperty",
       icon: <MeetingRoomOutlined fontSize="small" />,
       items: [
+        ["quality", "qualityWalks"],
         ["housekeeping", "housekeeping"],
         ["work", "work"],
         (property.role === "gm" ||

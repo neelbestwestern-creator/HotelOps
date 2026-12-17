@@ -24,6 +24,8 @@ class ItemInput(serializers.Serializer):
     key = serializers.SlugField(max_length=80)
     label_en = serializers.CharField(max_length=500)
     label_es = serializers.CharField(max_length=500)
+    section_en = serializers.CharField(max_length=100, allow_blank=True, default="")
+    section_es = serializers.CharField(max_length=100, allow_blank=True, default="")
     photo_required = serializers.BooleanField(default=False)
     inventory_required = serializers.BooleanField(default=False)
 
@@ -35,6 +37,7 @@ class TemplateInput(serializers.Serializer):
     title_es = serializers.CharField(max_length=200)
     department = serializers.ChoiceField(choices=Membership._meta.get_field("department").choices)
     shift = serializers.ChoiceField(choices=["AM", "PM", "NA"])
+    kind = serializers.ChoiceField(choices=["checklist", "quality_walk"], default="checklist")
     effective_from = serializers.DateField(required=False, allow_null=True, default=None)
     weekdays = serializers.ListField(
         child=serializers.IntegerField(min_value=0, max_value=6), min_length=1, max_length=7
@@ -73,6 +76,8 @@ class TemplateListView(ListAPIView):
     def get_queryset(self):
         member = membership_for(self.request.user, self.kwargs["property_id"])
         rows = TemplateVersion.objects.filter(property_id=self.kwargs["property_id"]).order_by("key", "-version")
+        if self.request.query_params.get("kind"):
+            rows = rows.filter(kind=self.request.query_params["kind"])
         if member.role != "gm":
             rows = rows.filter(department=member.department, published=True)
         return rows
@@ -116,6 +121,12 @@ class AssignmentInput(serializers.Serializer):
     business_date = serializers.DateField()
 
 
+class FindingOutput(serializers.Serializer):
+    item_key = serializers.CharField()
+    work_id = serializers.IntegerField()
+    status = serializers.CharField(source="work.status")
+
+
 class AssignmentOutput(serializers.Serializer):
     id = serializers.IntegerField()
     template = TemplateOutput()
@@ -126,6 +137,7 @@ class AssignmentOutput(serializers.Serializer):
     status = serializers.CharField()
     answers = serializers.JSONField()
     waivers = serializers.JSONField()
+    quality_findings = FindingOutput(many=True, read_only=True)
     version = serializers.IntegerField()
 
 
@@ -137,8 +149,11 @@ class AssignmentListView(ListAPIView):
         rows = (
             Assignment.objects.filter(property_id=self.kwargs["property_id"])
             .select_related("template", "assignee")
+            .prefetch_related("quality_findings__work")
             .order_by("-business_date", "-id")
         )
+        if self.request.query_params.get("kind"):
+            rows = rows.filter(template__kind=self.request.query_params["kind"])
         if member.role == "employee":
             rows = rows.filter(assignee=self.request.user)
         elif member.role == "supervisor":
@@ -277,6 +292,8 @@ class SubmitView(APIView):
                     property=assignment.property, business_date=assignment.business_date
                 ).exists():
                     raise ValidationError("Submit the Sunday inventory count or obtain a GM waiver.")
+        from .quality import quality_score
+
         submission = Submission.objects.create(
             assignment=assignment,
             revision=assignment.submissions.count() + 1,
@@ -287,8 +304,13 @@ class SubmitView(APIView):
                 "template": TemplateOutput(assignment.template).data,
                 "answers": assignment.answers,
                 "waivers": assignment.waivers,
+                **({"quality_score": quality_score(assignment)} if assignment.template.kind == "quality_walk" else {}),
             },
         )
+        if assignment.template.kind == "quality_walk":
+            from .quality import record_findings
+
+            record_findings(assignment, submission, request.user)
         for key, answer in assignment.answers.items():
             if answer["state"] == "exception":
                 Handover.objects.get_or_create(assignment=assignment, item_key=key, defaults={"note": answer["reason"]})

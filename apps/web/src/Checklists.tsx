@@ -42,6 +42,17 @@ i18n.addResourceBundle(
   "translation",
   {
     templates: "Checklist templates",
+    qualityWalks: "Quality walks",
+    qualityKind: "Template type",
+    qualitySectionEn: "Section (English)",
+    qualitySectionEs: "Section (Spanish)",
+    qualityPass: "Pass",
+    qualityFail: "Fail",
+    qualityScore: "Live score",
+    qualityScoringHelp:
+      "Pass / (pass + fail). N/A and waived items are excluded. The score is saved at submission; each failed item creates a follow-up in Work queues.",
+    qualityFollowUp: "Follow-up task",
+    qualityStandard: "Shift checklist",
     newTemplate: "New template",
     templateEffectiveFrom: "First shift date (optional)",
     templateEffectiveHelp:
@@ -117,6 +128,17 @@ i18n.addResourceBundle(
   "translation",
   {
     templates: "Plantillas de tareas",
+    qualityWalks: "Recorridos de calidad",
+    qualityKind: "Tipo de plantilla",
+    qualitySectionEn: "Secci\u00f3n (ingl\u00e9s)",
+    qualitySectionEs: "Secci\u00f3n (espa\u00f1ol)",
+    qualityPass: "Cumple",
+    qualityFail: "No cumple",
+    qualityScore: "Puntuaci\u00f3n actual",
+    qualityScoringHelp:
+      "Cumple / (cumple + no cumple). Se excluyen N/A y exenciones. Se guarda al enviar; cada fallo crea una tarea de seguimiento.",
+    qualityFollowUp: "Tarea de seguimiento",
+    qualityStandard: "Lista de turno",
     newTemplate: "Nueva plantilla",
     templateEffectiveFrom: "Primera fecha de turno (opcional)",
     templateEffectiveHelp:
@@ -218,17 +240,21 @@ const blankItem = (index: number): Item => ({
   key: `task-${index}`,
   label_en: "",
   label_es: "",
+  section_en: "General",
+  section_es: "General",
   photo_required: false,
   inventory_required: false,
 });
 
 function TemplateEditor({
   property,
+  quality = false,
   initial,
   onClose,
 }: {
   property: string;
   initial?: Template;
+  quality?: boolean;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -236,6 +262,7 @@ function TemplateEditor({
   const [form, setForm] = useState({
     key: initial?.key ?? "",
     version: initial ? initial.version + 1 : 1,
+    kind: initial?.kind ?? (quality ? "quality_walk" : "checklist"),
     title_en: initial?.title_en ?? "",
     title_es: initial?.title_es ?? "",
     department: initial?.department ?? "front_desk",
@@ -355,6 +382,20 @@ function TemplateEditor({
             slotProps={{ inputLabel: { shrink: true } }}
             helperText={t("templateEffectiveHelp")}
           />
+          <TextField
+            select
+            label={t("qualityKind")}
+            value={form.kind}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                kind: e.target.value as NonNullable<Template["kind"]>,
+              })
+            }
+          >
+            <MenuItem value="checklist">{t("qualityStandard")}</MenuItem>
+            <MenuItem value="quality_walk">{t("qualityWalks")}</MenuItem>
+          </TextField>
           <Typography>{t("weekdays")}</Typography>
           <Box>
             {dayNames.map((day, i) => (
@@ -397,6 +438,24 @@ function TemplateEditor({
                       editItem(index, { label_es: e.target.value })
                     }
                   />
+                  {form.kind === "quality_walk" && (
+                    <>
+                      <TextField
+                        label={t("qualitySectionEn")}
+                        value={item.section_en ?? ""}
+                        onChange={(e) =>
+                          editItem(index, { section_en: e.target.value })
+                        }
+                      />
+                      <TextField
+                        label={t("qualitySectionEs")}
+                        value={item.section_es ?? ""}
+                        onChange={(e) =>
+                          editItem(index, { section_es: e.target.value })
+                        }
+                      />
+                    </>
+                  )}
                   <Stack direction="row">
                     <FormControlLabel
                       label={t("photoRequired")}
@@ -452,9 +511,11 @@ function TemplateEditor({
 }
 
 function AssignDialog({
+  quality = false,
   property,
   onClose,
 }: {
+  quality?: boolean;
   property: string;
   onClose: () => void;
 }) {
@@ -515,7 +576,10 @@ function AssignDialog({
             onChange={(e) => setTemplate(e.target.value)}
           >
             {templates.data
-              ?.filter((row) => row.published)
+              ?.filter(
+                (row) =>
+                  row.published && (!quality || row.kind === "quality_walk"),
+              )
               .map((row) => (
                 <MenuItem key={row.id} value={row.id}>
                   {i18n.language === "es" ? row.title_es : row.title_en} · v
@@ -739,6 +803,30 @@ function ChecklistEditor({
       <DialogContent>
         <Stack spacing={3} sx={{ pt: 1 }}>
           <Chip label={t(assignment.status)} />
+          {assignment.template.kind === "quality_walk" && (
+            <Alert severity="info">
+              {t("qualityScore")}:{" "}
+              {(() => {
+                const included = assignment.template.items.filter(
+                  (item) =>
+                    !(assignment.waivers as Record<string, unknown>)[
+                      item.key
+                    ] &&
+                    ["done", "exception"].includes(answers[item.key]?.state),
+                );
+                return included.length
+                  ? `${Math.round((100 * included.filter((item) => answers[item.key]?.state === "done").length) / included.length)}%`
+                  : "\u2014";
+              })()}
+              <Typography variant="body2">{t("qualityScoringHelp")}</Typography>
+            </Alert>
+          )}
+          {assignment.quality_findings?.map((finding) => (
+            <Typography key={finding.item_key}>
+              {t("qualityFollowUp")} #{finding.work_id}: {finding.item_key} (
+              {t(finding.status)})
+            </Typography>
+          ))}
           {error && <Alert severity="error">{error.message}</Alert>}
           {pendingSubmit && submit.isError && (
             <Alert severity="warning">{t("uncertainSubmission")}</Alert>
@@ -748,6 +836,13 @@ function ChecklistEditor({
             <Card key={item.key}>
               <CardContent>
                 <Stack spacing={2}>
+                  {assignment.template.kind === "quality_walk" && (
+                    <Typography variant="overline" color="text.secondary">
+                      {i18n.language === "es"
+                        ? item.section_es
+                        : item.section_en}
+                    </Typography>
+                  )}
                   <Typography variant="h6">
                     {i18n.language === "es" ? item.label_es : item.label_en}
                   </Typography>
@@ -782,7 +877,15 @@ function ChecklistEditor({
                     </MenuItem>
                     {["done", "na", "exception"].map((state) => (
                       <MenuItem key={state} value={state}>
-                        {t(state)}
+                        {t(
+                          assignment.template.kind === "quality_walk"
+                            ? state === "done"
+                              ? "qualityPass"
+                              : state === "exception"
+                                ? "qualityFail"
+                                : state
+                            : state,
+                        )}
                       </MenuItem>
                     ))}
                   </TextField>
@@ -937,6 +1040,7 @@ function ChecklistEditor({
 }
 
 export function Checklists({
+  quality = false,
   property,
   username,
   role,
@@ -944,6 +1048,7 @@ export function Checklists({
   property: string;
   username: string;
   role: string;
+  quality?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const client = useQueryClient();
@@ -956,10 +1061,10 @@ export function Checklists({
   const [showTemplates, setShowTemplates] = useState(false);
   const [showCompletion, setShowCompletion] = useState(false);
   const list = useQuery({
-    queryKey: ["checklists", property, page],
+    queryKey: ["checklists", property, page, quality],
     queryFn: ({ signal }) =>
       get<Page<Assignment>>(
-        `properties/${property}/checklists/?page=${page}`,
+        `properties/${property}/checklists/?page=${page}${quality ? "&kind=quality_walk" : ""}`,
         true,
         signal,
       ),
@@ -1041,30 +1146,32 @@ export function Checklists({
       )}
       {showTemplates && (
         <Stack spacing={2} sx={{ mb: 3 }}>
-          {templates.data?.map((row) => (
-            <Card key={row.id}>
-              <CardContent>
-                <Stack direction="row" spacing={2} alignItems="center">
-                  <Typography sx={{ flexGrow: 1 }}>
-                    {i18n.language === "es" ? row.title_es : row.title_en} · v
-                    {row.version} · {row.shift}
-                  </Typography>
-                  <Chip label={t(row.published ? "published" : "draft")} />
-                  {!row.published && (
-                    <Button
-                      disabled={publish.isPending}
-                      onClick={() => publish.mutate(row.id)}
-                    >
-                      {t("publish")}
+          {templates.data
+            ?.filter((row) => !quality || row.kind === "quality_walk")
+            .map((row) => (
+              <Card key={row.id}>
+                <CardContent>
+                  <Stack direction="row" spacing={2} alignItems="center">
+                    <Typography sx={{ flexGrow: 1 }}>
+                      {i18n.language === "es" ? row.title_es : row.title_en} · v
+                      {row.version} · {row.shift}
+                    </Typography>
+                    <Chip label={t(row.published ? "published" : "draft")} />
+                    {!row.published && (
+                      <Button
+                        disabled={publish.isPending}
+                        onClick={() => publish.mutate(row.id)}
+                      >
+                        {t("publish")}
+                      </Button>
+                    )}
+                    <Button onClick={() => setTemplateEditor(row)}>
+                      {t("newVersion")}
                     </Button>
-                  )}
-                  <Button onClick={() => setTemplateEditor(row)}>
-                    {t("newVersion")}
-                  </Button>
-                </Stack>
-              </CardContent>
-            </Card>
-          ))}
+                  </Stack>
+                </CardContent>
+              </Card>
+            ))}
         </Stack>
       )}
       <Box sx={{ overflowX: "auto" }}>
@@ -1114,6 +1221,7 @@ export function Checklists({
       </Button>
       {templateEditor && (
         <TemplateEditor
+          quality={quality}
           property={property}
           initial={
             typeof templateEditor === "object" ? templateEditor : undefined
@@ -1122,7 +1230,11 @@ export function Checklists({
         />
       )}
       {assigning && (
-        <AssignDialog property={property} onClose={() => setAssigning(false)} />
+        <AssignDialog
+          quality={quality}
+          property={property}
+          onClose={() => setAssigning(false)}
+        />
       )}
       {active && (
         <ChecklistEditor

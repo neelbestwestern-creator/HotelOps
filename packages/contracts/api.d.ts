@@ -1270,6 +1270,7 @@ export interface components {
             status: string;
             answers: unknown;
             waivers: unknown;
+            readonly quality_findings: components["schemas"]["FindingOutput"][];
             version: number;
         };
         AuditOutput: {
@@ -1608,6 +1609,11 @@ export interface components {
             /** Format: date-time */
             created_at: string;
         };
+        FindingOutput: {
+            item_key: string;
+            work_id: number;
+            status: string;
+        };
         HandoverOutput: {
             id: number;
             assignment_id: number;
@@ -1703,6 +1709,10 @@ export interface components {
             key: string;
             label_en: string;
             label_es: string;
+            /** @default  */
+            section_en: string;
+            /** @default  */
+            section_es: string;
             /** @default false */
             photo_required: boolean;
             /** @default false */
@@ -2690,11 +2700,19 @@ export interface components {
             title_es: string;
             department: components["schemas"]["DepartmentEnum"];
             shift: components["schemas"]["ShiftEnum"];
+            /** @default checklist */
+            kind: components["schemas"]["TemplateKindEnum"];
             /** Format: date */
             effective_from?: string | null;
             weekdays: number[];
             items: components["schemas"]["ItemInput"][];
         };
+        /**
+         * @description * `checklist` - checklist
+         *     * `quality_walk` - quality_walk
+         * @enum {string}
+         */
+        TemplateKindEnum: "checklist" | "quality_walk";
         TemplateOutput: {
             key: string;
             version: number;
@@ -2702,6 +2720,8 @@ export interface components {
             title_es: string;
             department: components["schemas"]["DepartmentEnum"];
             shift: components["schemas"]["ShiftEnum"];
+            /** @default checklist */
+            kind: components["schemas"]["TemplateKindEnum"];
             /** Format: date */
             effective_from?: string | null;
             weekdays: number[];

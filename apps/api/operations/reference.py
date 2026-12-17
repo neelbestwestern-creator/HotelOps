@@ -65,6 +65,8 @@ def reference_templates(path, code, translations=None):
                     "key": f"task-{index + 1:03}",
                     "label_en": task,
                     "label_es": translations.get(task, PENDING + task),
+                    "section_en": "",
+                    "section_es": "",
                     "photo_required": photo,
                     "inventory_required": task == values["SUNDAY_TASK"],
                 }
@@ -77,6 +79,7 @@ def reference_templates(path, code, translations=None):
                 "title_es": translations.get(title, PENDING + title),
                 "department": "night_audit" if shift == "NA" else "front_desk",
                 "shift": shift,
+                "kind": "checklist",
                 "effective_from": date(2026, 12, 13),
                 "weekdays": weekdays,
                 "items": items,
