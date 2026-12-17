@@ -73,3 +73,29 @@ The prior 100-user benchmark was not rerun for these new workflows. Database pag
 property indexes and bounded previews support the intended team size, but production
 capacity still depends on the eventual server and workload. Existing deployment, backup
 restore, real-service validation, security review and staff UAT gates remain open.
+
+## Screenshot-based home UX follow-up
+
+The owner subsequently supplied a signed-in Synotel home screenshot. It shows persistent
+dark navigation, a prominent entry panel, a weekly schedule and a side agenda. Live
+browser inspection remained unavailable because the computer-use helper could not start.
+Only this supplied screen was visually reviewed; no other signed-in workflow is claimed.
+
+HotelOps adapts the navigation contrast, wider workspace, searchable quick-access panel,
+weekly due-date preview and adjacent management review counts. The GM Overview retains
+the existing operational metrics below the new panel. Employees keep My checklists as
+their landing page and can open Home from navigation. The property switch remains visible;
+home state and queries reset to the selected property.
+
+The weekly panel uses authorized My Work due dates, converted to Pacific dates for timed
+deadlines. It is explicitly a bounded preview, not an employee shift calendar or an
+external meeting feed. The search filters workspace destinations, not records or documents.
+Events, time off and discussions link to existing working screens. No AI chat, email,
+Drive, sales integration or external calendar is simulated. HotelOps branding is retained.
+
+Local follow-up verification: production build and lint passed; 17 frontend unit tests,
+17 compiled Chromium workflows and two focused mobile Chromium workflows passed. The
+mobile/desktop checks include navigation, property switching and the dashboard's automated
+accessibility checks. The initial unit-test mock needed the new My Work response shape;
+one run under concurrent browser load timed out, then the full unit suite passed without
+changing its timeout. The new CI run will repeat the five-browser matrix.

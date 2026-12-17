@@ -1,5 +1,48 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("home workspace finder opens a working destination and resets by property", async ({
+  page,
+}) => {
+  await login(page);
+  await expect(
+    page.getByRole("heading", {
+      name: "Your property. Your day.",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await page.getByLabel("Find a workspace", { exact: true }).fill("quality");
+  await expect(
+    page.getByRole("button", {
+      name: "Open workspace: Quality walks",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Open workspace: My Work", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: "Open workspace: Quality walks", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Quality walks", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await page.getByRole("button", { name: "Next week", exact: true }).click();
+  await page.getByRole("button", { name: "This week", exact: true }).click();
+  await page.getByRole("combobox", { name: "Property", exact: true }).click();
+  await page.getByRole("option", { name: /TEST2/ }).click();
+  await expect(
+    page.getByLabel("Find a workspace", { exact: true }),
+  ).toHaveValue("");
+  await expect(
+    page.getByText(/Due dates from your My Work preview/),
+  ).toBeVisible();
+  await page.screenshot({
+    path: test.info().outputPath("home.png"),
+    fullPage: true,
+  });
+});
+
 test("property discussion creates one follow-up and appears in My Work reviews", async ({
   page,
 }) => {

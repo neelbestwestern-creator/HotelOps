@@ -1,3 +1,4 @@
+import { HomePanel } from "./HomePanel";
 import { Discussions, MyWork, TimeOff } from "./Collaboration";
 import { useEffect, useMemo, useState, useRef } from "react";
 import {
@@ -155,14 +156,17 @@ function Workspace({ me }: { me: Me }) {
     },
   });
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 2, md: 3 } }}>
+    <Container
+      maxWidth={false}
+      sx={{ py: { xs: 2, md: 3 }, px: { xs: 2, md: 3 } }}
+    >
       <Stack
         direction={{ xs: "column", md: "row" }}
         spacing={3}
         justifyContent="space-between"
         sx={{
           mb: 3,
-          p: { xs: 2, md: 3 },
+          p: { xs: 2, md: 2 },
           bgcolor: "background.paper",
           border: 1,
           borderColor: "divider",
@@ -301,8 +305,14 @@ function Workspace({ me }: { me: Me }) {
                   gm={property.data.role === "gm"}
                 />
               )}
+              {section === "home" && (
+                <HomePanel property={selected.id} onNavigate={setSection} />
+              )}
               {section === "overview" && property.data.role === "gm" && (
-                <Overview key={selected.id} property={selected.id} />
+                <Stack spacing={3}>
+                  <HomePanel property={selected.id} onNavigate={setSection} />
+                  <Overview key={selected.id} property={selected.id} />
+                </Stack>
               )}
               {section === "jobs" && property.data.role === "gm" && (
                 <Jobs key={selected.id} property={selected.id} />

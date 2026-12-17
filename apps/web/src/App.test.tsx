@@ -79,6 +79,7 @@ describe("workspace", () => {
 
   it("switches hotel and updates the available navigation", async () => {
     const fetcher = vi.fn(async (url: string) => {
+      if (url.includes("/my-work/")) return response([]);
       if (url.includes("/checklists/"))
         return response({ count: 0, results: [], next: null, previous: null });
       if (url.includes("/summary/"))

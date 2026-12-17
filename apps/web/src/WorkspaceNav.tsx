@@ -51,7 +51,7 @@ export function WorkspaceNav({
       title: "navDaily",
       icon: <ChecklistOutlined fontSize="small" />,
       items: [
-        manager && ["overview", "overview"],
+        manager ? ["overview", "overview"] : ["home", "homeHub"],
         ["mywork", "opsMyWork"],
         ["checklists", "checklists"],
         ["discussions", "opsDiscussions"],
@@ -110,7 +110,8 @@ export function WorkspaceNav({
       component="nav"
       aria-label={t("navigation")}
       sx={{
-        bgcolor: "background.paper",
+        bgcolor: "#102238",
+        color: "#e3edf6",
         border: 1,
         borderColor: "divider",
         borderRadius: "16px",
@@ -137,7 +138,7 @@ export function WorkspaceNav({
         >
           <Typography
             variant="overline"
-            color="text.secondary"
+            color="#a8bdd1"
             sx={{
               display: { xs: "none", md: "block" },
               px: 1.5,
@@ -169,11 +170,10 @@ export function WorkspaceNav({
                   py: 0.8,
                   fontSize: ".85rem",
                   whiteSpace: { xs: "nowrap", md: "normal" },
-                  bgcolor: section === id ? "primary.main" : "transparent",
-                  color:
-                    section === id ? "primary.contrastText" : "text.secondary",
+                  bgcolor: section === id ? "#29465f" : "transparent",
+                  color: section === id ? "#ffffff" : "#d7e5f2",
                   "&:hover": {
-                    bgcolor: section === id ? "primary.dark" : "action.hover",
+                    bgcolor: section === id ? "#355b76" : "#203b54",
                   },
                 }}
               >
