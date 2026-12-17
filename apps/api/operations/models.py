@@ -5,6 +5,62 @@ from django.db import models
 from core.models import Property
 
 
+class CalendarEntry(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    location = models.CharField(max_length=200, blank=True)
+    department = models.CharField(max_length=30)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    cancelled = models.BooleanField(default=False)
+    version = models.PositiveIntegerField(default=1)
+    idempotency_key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["property", "created_by", "idempotency_key"], name="calendar_request_unique"
+            )
+        ]
+        indexes = [models.Index(fields=["property", "starts_at", "ends_at"])]
+
+
+class LibraryFolder(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    name = models.CharField(max_length=100)
+    visibility = models.CharField(max_length=20, choices=[("staff", "Property staff"), ("management", "GM only")])
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "name"], name="library_folder_unique")]
+
+
+class LibraryDocument(models.Model):
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    folder = models.ForeignKey(LibraryFolder, on_delete=models.PROTECT)
+    title = models.CharField(max_length=200)
+    description = models.CharField(max_length=1000, blank=True)
+    evidence = models.OneToOneField("Evidence", on_delete=models.PROTECT, related_name="library_document")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    idempotency_key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    archived = models.BooleanField(default=False)
+    archive_reason = models.CharField(max_length=1000, blank=True)
+    version = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["property", "uploaded_by", "idempotency_key"], name="library_request_unique"
+            )
+        ]
+        indexes = [models.Index(fields=["property", "folder", "archived"])]
+
+
 class PropertyPost(models.Model):
     property = models.ForeignKey(Property, on_delete=models.PROTECT)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)

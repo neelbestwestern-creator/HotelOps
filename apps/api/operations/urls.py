@@ -1,3 +1,4 @@
+from .workspace import CalendarListView, CalendarDetailView, FolderListView, LibraryListView, LibraryArchiveView
 from .collaboration import PostListView, PostTaskView, LeaveListView, LeaveActionView
 from .mywork import MyWorkView
 from django.urls import path
@@ -54,6 +55,11 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("calendar/", CalendarListView.as_view()),
+    path("calendar/<int:pk>/", CalendarDetailView.as_view()),
+    path("library/folders/", FolderListView.as_view()),
+    path("library/documents/", LibraryListView.as_view()),
+    path("library/documents/<int:pk>/archive/", LibraryArchiveView.as_view()),
     path("templates/quality-starter/", QualityStarterView.as_view()),
     path("discussions/", PostListView.as_view()),
     path("discussions/<int:pk>/task/", PostTaskView.as_view()),

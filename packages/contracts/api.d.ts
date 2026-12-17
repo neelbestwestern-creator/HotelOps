@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/calendar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_calendar_list"];
+        put?: never;
+        post: operations["properties_calendar_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/calendar/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["properties_calendar_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/chargebacks/": {
         parameters: {
             query?: never;
@@ -788,6 +820,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/library/documents/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_library_documents_list"];
+        put?: never;
+        post: operations["properties_library_documents_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/library/documents/{id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_library_documents_archive_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/properties/{property_id}/library/folders/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_library_folders_list"];
+        put?: never;
+        post: operations["properties_library_folders_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/linen/": {
         parameters: {
             query?: never;
@@ -1378,6 +1458,49 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        CalendarInput: {
+            title: string;
+            /** @default  */
+            description: string;
+            /** @default  */
+            location: string;
+            department: components["schemas"]["DepartmentEnum"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        CalendarOutput: {
+            readonly id: number;
+            title: string;
+            description?: string;
+            location?: string;
+            department: string;
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            cancelled?: boolean;
+            readonly version: number;
+            created_by_name: string;
+        };
+        CalendarUpdate: {
+            title: string;
+            /** @default  */
+            description: string;
+            /** @default  */
+            location: string;
+            department: components["schemas"]["DepartmentEnum"];
+            /** Format: date-time */
+            starts_at: string;
+            /** Format: date-time */
+            ends_at: string;
+            version: number;
+            /** @default false */
+            cancelled: boolean;
+        };
         CaseActionInput: {
             version: number;
             action: components["schemas"]["CaseActionInputActionEnum"];
@@ -1710,6 +1833,15 @@ export interface components {
             work_id: number;
             status: string;
         };
+        FolderInput: {
+            name: string;
+            visibility: components["schemas"]["VisibilityEnum"];
+        };
+        FolderOutput: {
+            name: string;
+            visibility: components["schemas"]["VisibilityEnum"];
+            id: number;
+        };
         HandoverOutput: {
             id: number;
             assignment_id: number;
@@ -1881,6 +2013,32 @@ export interface components {
             readonly created_at: string;
             readonly decisions: components["schemas"]["LeaveDecisionOutput"][];
         };
+        LibraryArchiveInput: {
+            version: number;
+            reason: string;
+        };
+        LibraryInput: {
+            title: string;
+            /** @default  */
+            description: string;
+            folder_id: number;
+            /** Format: uri */
+            file: string;
+            /** Format: uuid */
+            idempotency_key: string;
+        };
+        LibraryOutput: {
+            readonly id: number;
+            title: string;
+            description?: string;
+            readonly folder_id: number;
+            folder_name: string;
+            uploaded_by_name: string;
+            readonly evidence: components["schemas"]["EvidenceOutput"];
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         LinenCountInput: {
             version: number;
             clean: number;
@@ -1998,6 +2156,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["AuditOutput"][];
         };
+        PaginatedCalendarOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["CalendarOutput"][];
+        };
         PaginatedCaseOutputList: {
             /** @example 123 */
             count: number;
@@ -2057,6 +2230,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["ExpenseOutput"][];
+        };
+        PaginatedFolderOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["FolderOutput"][];
         };
         PaginatedHandoverOutputList: {
             /** @example 123 */
@@ -2132,6 +2320,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["LeaveOutput"][];
+        };
+        PaginatedLibraryOutputList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["LibraryOutput"][];
         };
         PaginatedLinenOutputList: {
             /** @example 123 */
@@ -2952,6 +3155,12 @@ export interface components {
          * @enum {string}
          */
         UnitEnum: "percent" | "fixed" | "policy";
+        /**
+         * @description * `staff` - staff
+         *     * `management` - management
+         * @enum {string}
+         */
+        VisibilityEnum: "staff" | "management";
         WaiverInput: {
             version: number;
             item_key: string;
@@ -3202,6 +3411,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedAuditOutputList"];
+                };
+            };
+        };
+    };
+    properties_calendar_list: {
+        parameters: {
+            query?: {
+                end?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                start?: string;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCalendarOutputList"];
+                };
+            };
+        };
+    };
+    properties_calendar_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalendarInput"];
+                "multipart/form-data": components["schemas"]["CalendarInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOutput"];
+                };
+            };
+        };
+    };
+    properties_calendar_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalendarUpdate"];
+                "application/x-www-form-urlencoded": components["schemas"]["CalendarUpdate"];
+                "multipart/form-data": components["schemas"]["CalendarUpdate"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarOutput"];
                 };
             };
         };
@@ -4567,6 +4857,133 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobOutput"];
+                };
+            };
+        };
+    };
+    properties_library_documents_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLibraryOutputList"];
+                };
+            };
+        };
+    };
+    properties_library_documents_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["LibraryInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryOutput"];
+                };
+            };
+        };
+    };
+    properties_library_documents_archive_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LibraryArchiveInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["LibraryArchiveInput"];
+                "multipart/form-data": components["schemas"]["LibraryArchiveInput"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    properties_library_folders_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+            };
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFolderOutputList"];
+                };
+            };
+        };
+    };
+    properties_library_folders_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderInput"];
+                "application/x-www-form-urlencoded": components["schemas"]["FolderInput"];
+                "multipart/form-data": components["schemas"]["FolderInput"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FolderOutput"];
                 };
             };
         };

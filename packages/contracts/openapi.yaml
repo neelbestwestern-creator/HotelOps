@@ -143,6 +143,113 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedAuditOutputList'
           description: ''
+  /api/v1/properties/{property_id}/calendar/:
+    get:
+      operationId: properties_calendar_list
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date-time
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCalendarOutputList'
+          description: ''
+    post:
+      operationId: properties_calendar_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarOutput'
+          description: ''
+  /api/v1/properties/{property_id}/calendar/{id}/:
+    put:
+      operationId: properties_calendar_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarUpdate'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarOutput'
+          description: ''
   /api/v1/properties/{property_id}/chargebacks/:
     get:
       operationId: properties_chargebacks_list
@@ -1850,6 +1957,152 @@ paths:
               schema:
                 $ref: '#/components/schemas/JobOutput'
           description: ''
+  /api/v1/properties/{property_id}/library/documents/:
+    get:
+      operationId: properties_library_documents_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLibraryOutputList'
+          description: ''
+    post:
+      operationId: properties_library_documents_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LibraryInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LibraryOutput'
+          description: ''
+  /api/v1/properties/{property_id}/library/documents/{id}/archive/:
+    post:
+      operationId: properties_library_documents_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LibraryArchiveInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LibraryArchiveInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LibraryArchiveInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/properties/{property_id}/library/folders/:
+    get:
+      operationId: properties_library_folders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFolderOutputList'
+          description: ''
+    post:
+      operationId: properties_library_folders_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FolderInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FolderInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FolderInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FolderOutput'
+          description: ''
   /api/v1/properties/{property_id}/linen/:
     get:
       operationId: properties_linen_list
@@ -3426,6 +3679,111 @@ components:
       - action
       - created_at
       - id
+    CalendarInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          default: ''
+          maxLength: 4000
+        location:
+          type: string
+          default: ''
+          maxLength: 200
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - department
+      - ends_at
+      - idempotency_key
+      - starts_at
+      - title
+    CalendarOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 200
+        department:
+          type: string
+          maxLength: 30
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        cancelled:
+          type: boolean
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          readOnly: true
+        created_by_name:
+          type: string
+      required:
+      - created_by_name
+      - department
+      - ends_at
+      - id
+      - starts_at
+      - title
+      - version
+    CalendarUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          default: ''
+          maxLength: 4000
+        location:
+          type: string
+          default: ''
+          maxLength: 200
+        department:
+          $ref: '#/components/schemas/DepartmentEnum'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          minimum: 1
+        cancelled:
+          type: boolean
+          default: false
+      required:
+      - department
+      - ends_at
+      - starts_at
+      - title
+      - version
     CaseActionInput:
       type: object
       properties:
@@ -4217,6 +4575,31 @@ components:
       - item_key
       - status
       - work_id
+    FolderInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+      required:
+      - name
+      - visibility
+    FolderOutput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        visibility:
+          $ref: '#/components/schemas/VisibilityEnum'
+        id:
+          type: integer
+      required:
+      - id
+      - name
+      - visibility
     HandoverOutput:
       type: object
       properties:
@@ -4628,6 +5011,83 @@ components:
       - requester_name
       - start_date
       - version
+    LibraryArchiveInput:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          maxLength: 1000
+      required:
+      - reason
+      - version
+    LibraryInput:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          default: ''
+          maxLength: 1000
+        folder_id:
+          type: integer
+          minimum: 1
+        file:
+          type: string
+          format: uri
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - file
+      - folder_id
+      - idempotency_key
+      - title
+    LibraryOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 1000
+        folder_id:
+          type: integer
+          readOnly: true
+        folder_name:
+          type: string
+        uploaded_by_name:
+          type: string
+        evidence:
+          allOf:
+          - $ref: '#/components/schemas/EvidenceOutput'
+          readOnly: true
+        version:
+          type: integer
+          maximum: 2147483647
+          minimum: 1
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - evidence
+      - folder_id
+      - folder_name
+      - id
+      - title
+      - uploaded_by_name
+      - version
     LinenCountInput:
       type: object
       properties:
@@ -4918,6 +5378,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AuditOutput'
+    PaginatedCalendarOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarOutput'
     PaginatedCaseOutputList:
       type: object
       required:
@@ -5010,6 +5493,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ExpenseOutput'
+    PaginatedFolderOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FolderOutput'
     PaginatedHandoverOutputList:
       type: object
       required:
@@ -5125,6 +5631,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/LeaveOutput'
+    PaginatedLibraryOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibraryOutput'
     PaginatedLinenOutputList:
       type: object
       required:
@@ -6913,6 +7442,14 @@ components:
         * `percent` - percent
         * `fixed` - fixed
         * `policy` - policy
+    VisibilityEnum:
+      enum:
+      - staff
+      - management
+      type: string
+      description: |-
+        * `staff` - staff
+        * `management` - management
     WaiverInput:
       type: object
       properties:

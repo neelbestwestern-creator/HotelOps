@@ -435,7 +435,11 @@ class EvidenceDownloadView(APIView):
     def get(self, request, property_id, evidence_id):
         member = membership_for(request.user, property_id)
         evidence = get_object_or_404(Evidence, pk=evidence_id, property_id=property_id)
-        if evidence.assignment_id:
+        if hasattr(evidence, "library_document"):
+            from .workspace import library_rows
+
+            get_object_or_404(library_rows(member), evidence=evidence)
+        elif evidence.assignment_id:
             assignment_for(request.user, property_id, evidence.assignment_id)
         elif evidence.expense_id:
             from .finance import expense_rows
