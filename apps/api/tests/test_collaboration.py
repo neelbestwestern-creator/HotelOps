@@ -174,3 +174,16 @@ def test_hourly_leave_cancel_decline_and_mywork_scopes(team):
     groups = worker.get(url(prop, "my-work/")).data
     assert next(g for g in groups if g["key"] == "leaveReviews")["count"] == 0
     assert not any(g["key"] in ["roomReviews", "expenseReviews"] for g in groups)
+
+
+def test_quality_starter_is_a_property_scoped_reviewable_draft(team):
+    gm, _, prop, other, member = team
+    path = url(prop, "templates/quality-starter/")
+    assert as_user(member.user).post(path, {}).status_code == 403
+    first = gm.post(path, {})
+    assert first.status_code == 201
+    assert first.data["kind"] == "quality_walk" and not first.data["published"]
+    assert len(first.data["items"]) == 6
+    assert all(item["section_es"] and item["label_es"] for item in first.data["items"])
+    assert gm.post(path, {}).data["id"] == first.data["id"]
+    assert gm.post(url(other, "templates/quality-starter/"), {}).data["id"] != first.data["id"]

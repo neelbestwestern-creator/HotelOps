@@ -43,6 +43,7 @@ i18n.addResourceBundle(
   {
     templates: "Checklist templates",
     qualityWalks: "Quality walks",
+    qualityStarter: "Add quality walk draft",
     qualityKind: "Template type",
     qualitySectionEn: "Section (English)",
     qualitySectionEs: "Section (Spanish)",
@@ -129,6 +130,7 @@ i18n.addResourceBundle(
   {
     templates: "Plantillas de tareas",
     qualityWalks: "Recorridos de calidad",
+    qualityStarter: "Agregar borrador de calidad",
     qualityKind: "Tipo de plantilla",
     qualitySectionEn: "Secci\u00f3n (ingl\u00e9s)",
     qualitySectionEs: "Secci\u00f3n (espa\u00f1ol)",
@@ -1089,7 +1091,10 @@ export function Checklists({
   });
   const starters = useMutation({
     mutationFn: () =>
-      write(`properties/${property}/templates/starter-drafts/`, {}),
+      write(
+        `properties/${property}/templates/${quality ? "quality-starter" : "starter-drafts"}/`,
+        {},
+      ),
     onSuccess: () => {
       setShowTemplates(true);
       void client.invalidateQueries({ queryKey: ["templates", property] });
@@ -1124,7 +1129,7 @@ export function Checklists({
               disabled={starters.isPending}
               onClick={() => starters.mutate()}
             >
-              {t("starterDrafts")}
+              {t(quality ? "qualityStarter" : "starterDrafts")}
             </Button>
           </>
         )}

@@ -152,6 +152,7 @@ class LeaveDecisionOutput(serializers.ModelSerializer):
 
 
 class LeaveOutput(serializers.ModelSerializer):
+    version = serializers.IntegerField(read_only=True, min_value=1, max_value=2147483647)
     requester_name = serializers.CharField(source="requester.username")
     decisions = LeaveDecisionOutput(many=True, read_only=True)
 

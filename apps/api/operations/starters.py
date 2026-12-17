@@ -115,3 +115,77 @@ class StarterDraftView(APIView):
                 log(request.user, member.property, "checklist.starter_created", row.pk)
             rows.append(row)
         return Response(TemplateOutput(rows, many=True).data, status=201)
+
+
+class QualityStarterView(APIView):
+    @extend_schema(request=None, responses={201: TemplateOutput})
+    @transaction.atomic
+    def post(self, request, property_id):
+        member = membership_for(request.user, property_id, "manage_team")
+        type(member.property).objects.select_for_update().get(pk=property_id)
+        tasks = [
+            (
+                "Public areas",
+                "Áreas públicas",
+                "Check lobby cleanliness and presentation.",
+                "Revise la limpieza y presentación del vestíbulo.",
+            ),
+            (
+                "Public areas",
+                "Áreas públicas",
+                "Check lighting and report damaged fixtures.",
+                "Revise la iluminación e informe daños.",
+            ),
+            (
+                "Guest readiness",
+                "Preparación para huéspedes",
+                "Inspect a ready room against the approved property standard.",
+                "Inspeccione una habitación lista según la norma aprobada del hotel.",
+            ),
+            (
+                "Guest readiness",
+                "Preparación para huéspedes",
+                "Check public restrooms for cleanliness and supplies.",
+                "Revise la limpieza y los suministros de los baños públicos.",
+            ),
+            (
+                "Safety observations",
+                "Observaciones de seguridad",
+                "Observe exit routes for obstructions; escalate hazards under site policy.",
+                "Observe las rutas de salida y comunique obstrucciones según la política del hotel.",
+            ),
+            (
+                "Follow-up",
+                "Seguimiento",
+                "Review unresolved operational defects and record required follow-up.",
+                "Revise defectos operativos pendientes y registre el seguimiento necesario.",
+            ),
+        ]
+        row, created = TemplateVersion.objects.get_or_create(
+            property=member.property,
+            key="starter-quality-walk",
+            version=1,
+            defaults={
+                "title_en": "Property quality walk — review before publication",
+                "title_es": "Recorrido de calidad — revisar antes de publicar",
+                "kind": "quality_walk",
+                "department": "front_desk",
+                "shift": "AM",
+                "weekdays": list(range(7)),
+                "items": [
+                    {
+                        "key": f"walk-{index + 1}",
+                        "section_en": section_en,
+                        "section_es": section_es,
+                        "label_en": en,
+                        "label_es": es,
+                        "photo_required": False,
+                        "inventory_required": False,
+                    }
+                    for index, (section_en, section_es, en, es) in enumerate(tasks)
+                ],
+            },
+        )
+        if created:
+            log(request.user, member.property, "quality.starter_created", row.pk)
+        return Response(TemplateOutput(row).data, status=201 if created else 200)

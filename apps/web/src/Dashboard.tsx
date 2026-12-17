@@ -197,7 +197,12 @@ export function Overview({ property }: { property: string }) {
                         component="p"
                         sx={{
                           fontWeight: 700,
-                          color: attention ? "warning.main" : "text.primary",
+                          color: (theme) =>
+                            attention
+                              ? theme.palette.mode === "dark"
+                                ? "#ffb74d"
+                                : "#9a4d00"
+                              : theme.palette.text.primary,
                           mb: 0.5,
                         }}
                       >

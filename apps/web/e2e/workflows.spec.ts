@@ -1,5 +1,172 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("property discussion creates one follow-up and appears in My Work reviews", async ({
+  page,
+}) => {
+  await login(page);
+  const message = `Synthetic lobby update ${Date.now()}`;
+  await page
+    .getByRole("button", { name: "Property discussions", exact: true })
+    .click();
+  await page.getByLabel(/^Message/).fill(message);
+  await page.getByRole("button", { name: "Post update", exact: true }).click();
+  const card = page.getByText(message, { exact: true }).locator("..");
+  await card
+    .getByRole("button", { name: "Create follow-up task", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/^Due/).fill("2027-02-01");
+  await dialog
+    .getByRole("button", { name: "Create follow-up task", exact: true })
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(card.getByRole("button", { name: /Linked task/ })).toBeVisible();
+  await card.getByRole("button", { name: /Replies/ }).click();
+  await page.getByLabel(/^Message/).fill("Synthetic reply");
+  await page.getByRole("button", { name: "Reply", exact: true }).click();
+  await expect(
+    page.getByText("Synthetic reply", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "My Work", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "My Work", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText(new RegExp(message))).toBeVisible();
+});
+
+test("employee requests time off and GM approves with recorded reason", async ({
+  page,
+  browser,
+}) => {
+  await login(page, "acceptance-worker");
+  await page.getByRole("button", { name: "Time off", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Request time off", exact: true })
+    .click();
+  const reason = `Synthetic leave ${Date.now()}`;
+  const dialog = page.getByRole("dialog");
+  const day = new Date(
+    Date.UTC(2029, 0, 1) + Math.floor(Math.random() * 3000) * 86400000,
+  )
+    .toISOString()
+    .slice(0, 10);
+  await dialog.getByLabel(/^Start date/).fill(day);
+  await dialog.getByLabel(/^End date/).fill(day);
+  await dialog.getByLabel(/^Hours/).fill("2");
+  await dialog.getByLabel(/^Brief reason/).fill(reason);
+  await dialog
+    .getByRole("button", { name: "Submit request", exact: true })
+    .click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(reason, { exact: true })).toBeVisible();
+  const admin = await browser.newContext();
+  const gm = await admin.newPage();
+  await login(gm);
+  await gm.getByRole("button", { name: "Time off", exact: true }).click();
+  const card = gm.getByText(reason, { exact: true }).locator("..");
+  await card.getByRole("button", { name: "Approve", exact: true }).click();
+  await gm
+    .getByRole("dialog")
+    .getByLabel(/^Decision/)
+    .fill("Synthetic coverage checked");
+  await gm.getByRole("button", { name: "Save decision", exact: true }).click();
+  await expect(gm.getByRole("dialog")).toBeHidden();
+  await expect(card.getByText("Approved", { exact: true })).toBeVisible();
+  await expect(card.getByText(/Synthetic coverage checked/)).toBeVisible();
+  await card
+    .getByRole("button", { name: "Cancel request", exact: true })
+    .click();
+  await gm
+    .getByRole("dialog")
+    .getByLabel(/^Decision/)
+    .fill("Synthetic test complete");
+  await gm.getByRole("button", { name: "Save decision", exact: true }).click();
+  await expect(gm.getByRole("dialog")).toBeHidden();
+  await admin.close();
+});
+
+test("quality walk failure records a score and corrective task", async ({
+  page,
+}) => {
+  await login(page);
+  const me = await (await page.request.get("/api/v1/me/")).json();
+  const prop = me.properties[0].id;
+  const title = `Synthetic quality walk ${Date.now()}`;
+  const templateResponse = await write(page, `properties/${prop}/templates/`, {
+    key: `walk-${Date.now()}`,
+    version: 1,
+    title_en: title,
+    title_es: "Recorrido de prueba",
+    department: "front_desk",
+    shift: "AM",
+    weekdays: [0, 1, 2, 3, 4, 5, 6],
+    kind: "quality_walk",
+    items: [
+      {
+        key: "lobby",
+        label_en: "Lobby lighting",
+        label_es: "Iluminación del vestíbulo",
+        section_en: "Public areas",
+        section_es: "Áreas públicas",
+        photo_required: false,
+        inventory_required: false,
+      },
+    ],
+  });
+  expect(templateResponse.status()).toBe(201);
+  const template = await templateResponse.json();
+  expect(
+    (
+      await write(
+        page,
+        `properties/${prop}/templates/${template.id}/publish/`,
+        {},
+      )
+    ).status(),
+  ).toBe(200);
+  const assigned = await write(page, `properties/${prop}/checklists/`, {
+    template_id: template.id,
+    assignee_id: me.id,
+    business_date: "2027-02-01",
+  });
+  expect(assigned.status()).toBe(201);
+  const assignment = await assigned.json();
+  await page
+    .getByRole("button", { name: "Quality walks", exact: true })
+    .click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: title })
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Public areas", { exact: true })).toBeVisible();
+  await dialog.getByRole("combobox", { name: "Status", exact: true }).click();
+  await page.getByRole("option", { name: "Fail", exact: true }).click();
+  await dialog.getByLabel(/Reason/).fill("Synthetic light failed");
+  await dialog
+    .getByRole("button", { name: "Save progress", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Submit for review", exact: true })
+    .click();
+  await expect(dialog).toBeHidden();
+  const history = await (
+    await page.request.get(
+      `/api/v1/properties/${prop}/checklists/${assignment.id}/history/`,
+    )
+  ).json();
+  expect(history.results[0].snapshot.quality_score.percent).toBe(0);
+  await page
+    .getByRole("row")
+    .filter({ hasText: title })
+    .getByRole("button", { name: "Open", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog").getByText(/Follow-up task #/),
+  ).toBeVisible();
+});
+
 test("Sunday count creates a reviewed purchase and records receiving once", async ({
   page,
 }) => {

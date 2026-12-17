@@ -20,4 +20,4 @@ call_command("seed_acceptance", verbosity=0)
 # File-type checks, private file storage and permission checks are real. Malware detection
 # is a test double here; production scanner fail-closed behavior has separate API tests.
 with patch("operations.evidence.scan", return_value=None):
-    call_command("runserver", "127.0.0.1:8000", use_reloader=False)
+    call_command("runserver", f"127.0.0.1:{os.environ.get('E2E_API_PORT', '8000')}", use_reloader=False)

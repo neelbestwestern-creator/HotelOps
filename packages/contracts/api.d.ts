@@ -1204,6 +1204,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/templates/quality-starter/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["properties_templates_quality_starter_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/templates/starter-drafts/": {
         parameters: {
             query?: never;
@@ -1860,8 +1876,7 @@ export interface components {
             hours?: string | null;
             reason?: string;
             status?: string;
-            /** Format: int64 */
-            version?: number;
+            readonly version: number;
             /** Format: date-time */
             readonly created_at: string;
             readonly decisions: components["schemas"]["LeaveDecisionOutput"][];
@@ -5432,6 +5447,27 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOutput"];
+                };
+            };
+        };
+    };
+    properties_templates_quality_starter_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

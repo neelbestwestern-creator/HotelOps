@@ -2916,6 +2916,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/TemplateOutput'
           description: ''
+  /api/v1/properties/{property_id}/templates/quality-starter/:
+    post:
+      operationId: properties_templates_quality_starter_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateOutput'
+          description: ''
   /api/v1/properties/{property_id}/templates/starter-drafts/:
     post:
       operationId: properties_templates_starter_drafts_create
@@ -4585,9 +4606,9 @@ components:
           maxLength: 20
         version:
           type: integer
-          maximum: 9223372036854775807
-          minimum: 0
-          format: int64
+          maximum: 2147483647
+          minimum: 1
+          readOnly: true
         created_at:
           type: string
           format: date-time
@@ -4606,6 +4627,7 @@ components:
       - requester_id
       - requester_name
       - start_date
+      - version
     LinenCountInput:
       type: object
       properties:

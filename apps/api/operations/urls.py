@@ -3,7 +3,7 @@ from .mywork import MyWorkView
 from django.urls import path
 from .completion import CompletionView, CompletionExportView
 from .policies import RuleListView
-from .starters import StarterDraftView
+from .starters import StarterDraftView, QualityStarterView
 from .dashboard import (
     DashboardView,
     NotificationListView,
@@ -54,6 +54,7 @@ from .checklists import (
 )
 
 urlpatterns = [
+    path("templates/quality-starter/", QualityStarterView.as_view()),
     path("discussions/", PostListView.as_view()),
     path("discussions/<int:pk>/task/", PostTaskView.as_view()),
     path("time-off/", LeaveListView.as_view()),
