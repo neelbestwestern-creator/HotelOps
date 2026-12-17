@@ -53,6 +53,7 @@ export function WorkspaceNav({
       items: [
         manager ? ["overview", "overview"] : ["home", "homeHub"],
         ["mywork", "opsMyWork"],
+        ["calendar", "wsCalendar"],
         ["checklists", "checklists"],
         ["discussions", "opsDiscussions"],
         ["timeoff", "opsTimeOff"],
@@ -64,6 +65,7 @@ export function WorkspaceNav({
       title: "navProperty",
       icon: <MeetingRoomOutlined fontSize="small" />,
       items: [
+        ["library", "wsLibrary"],
         ["quality", "qualityWalks"],
         ["housekeeping", "housekeeping"],
         ["work", "work"],

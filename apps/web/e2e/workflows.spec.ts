@@ -1,5 +1,117 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("native calendar saves events and gives employees read-only access", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  const title = `Synthetic staff meeting ${Date.now()}`;
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await page.getByLabel("Date", { exact: true }).fill("2027-02-01");
+  await page
+    .getByRole("button", { name: "New calendar event", exact: true })
+    .click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel(/^Title/).fill(title);
+  await form.getByLabel(/^Location/).fill("Training room");
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(form).toBeHidden();
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await expect(form.getByLabel(/^Starts/)).toHaveValue("2027-02-01T09:00");
+  await form.getByRole("button", { name: "Close", exact: true }).click();
+  const context = await browser.newContext();
+  const staff = await context.newPage();
+  await login(staff, "acceptance-worker");
+  await staff.getByRole("button", { name: "Calendar", exact: true }).click();
+  await staff.getByLabel("Date", { exact: true }).fill("2027-02-01");
+  await staff.getByRole("button", { name: new RegExp(title) }).click();
+  await expect(staff.getByRole("dialog").getByLabel(/^Title/)).toBeDisabled();
+  await expect(
+    staff
+      .getByRole("dialog")
+      .getByRole("button", { name: "Save", exact: true }),
+  ).toHaveCount(0);
+  await context.close();
+  await page.getByRole("button", { name: new RegExp(title) }).click();
+  await form.getByLabel("Cancel this event", { exact: true }).check();
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: new RegExp(`Cancelled.*${title}`) }),
+  ).toBeVisible();
+});
+
+test("native library shares a scanned file and archives it with a reason", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  const title = `Synthetic handbook ${Date.now()}`;
+  await page
+    .getByRole("button", { name: "Document library", exact: true })
+    .click();
+  await page.getByRole("button", { name: "New folder", exact: true }).click();
+  let form = page.getByRole("dialog");
+  await form.getByLabel(/^Folder name/).fill(`Training ${Date.now()}`);
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(form).toBeHidden();
+  await page
+    .getByRole("button", { name: "Upload document", exact: true })
+    .click();
+  form = page.getByRole("dialog");
+  await form.getByLabel(/^Title/).fill(title);
+  await form
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "synthetic.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg==",
+        "base64",
+      ),
+    });
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(form).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
+  const context = await browser.newContext();
+  const staff = await context.newPage();
+  await login(staff, "acceptance-worker");
+  await staff
+    .getByRole("button", { name: "Document library", exact: true })
+    .click();
+  await expect(
+    staff.getByRole("button", { name: "Upload document", exact: true }),
+  ).toHaveCount(0);
+  const card = staff
+    .getByRole("heading", { name: title, exact: true })
+    .locator("..");
+  const [file] = await Promise.all([
+    staff.waitForEvent("download"),
+    card.getByRole("button", { name: "Download", exact: true }).click(),
+  ]);
+  expect(await file.failure()).toBeNull();
+  await context.close();
+  await page
+    .getByRole("heading", { name: title, exact: true })
+    .locator("..")
+    .getByRole("button", { name: "Archive document", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByLabel(/^Reason for archiving/)
+    .fill("Synthetic test complete");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Archive document", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toHaveCount(0);
+});
+
 test("home workspace finder opens a working destination and resets by property", async ({
   page,
 }) => {

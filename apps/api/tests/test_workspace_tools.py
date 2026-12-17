@@ -85,6 +85,7 @@ def test_calendar_bounds_date_queries(team, query):
     assert gm.get(url(prop, f"calendar/?{query}")).status_code == 400
 
 
+@pytest.mark.django_db(transaction=True)
 def test_library_folders_upload_retry_download_and_archive(team):
     gm, _, prop, other, member = team
     staff = worker(member)
@@ -126,6 +127,8 @@ def test_library_folders_upload_retry_download_and_archive(team):
     downloaded = staff.get(evidence_url)
     assert downloaded.status_code == 200
     assert downloaded["Cache-Control"] == "no-store"
+    # Exercise response cleanup outside a wrapping test transaction, as in production.
+    assert b"".join(downloaded.streaming_content).startswith(b"%PDF-")
     downloaded.close()
     assert staff.get(url(prop, f"evidence/{secret['evidence']['id']}/")).status_code == 404
     assert gm.get(url(other, f"evidence/{row['evidence']['id']}/")).status_code == 404

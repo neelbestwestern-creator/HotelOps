@@ -118,3 +118,32 @@ En **Recorridos de calidad**, el gerente revisa y publica el borrador antes de a
 los incumplimientos generan tareas. **Mi trabajo** reúne sus pendientes de la propiedad.
 En **Tiempo libre**, solicite días completos u horas para una fecha; el supervisor revisa
 y otro gerente decide. No modifica nómina, saldos ni horarios. Evite detalles médicos.
+
+## Built-in calendar and document library
+
+**Calendar** shows shared property events in Pacific time. Choose a date and Day, Week
+or Month. GMs manage all events; supervisors manage their department; employees can read.
+Open an event to view/edit it or mark it cancelled. Cancelled entries remain visible so
+staff can see the change. The page count matters on busy calendars: use Previous/Next
+below the calendar to see additional records. Events do not send invitations, create
+shift assignments or synchronize external calendars. Time-off requests remain private
+in their own workflow.
+
+**Document library** contains folders and scanned PDF/JPEG/PNG files. The GM creates
+folders for Property staff or GM only. Supervisors can upload to staff folders; employees
+can read accessible files. Search document titles or select a folder. PDF uploads are
+limited to 10 MB and photos to 5 MB. Uploads require the existing private storage and
+malware scanner; failures do not bypass scanning. Office documents, editing and live
+Google/Microsoft synchronization are not part of this increment.
+
+GMs can archive a document with a reason. Archiving hides it and blocks subsequent
+downloads, including downloads from an old link; the retained file is not deleted. It
+does not remove copies someone already downloaded. The folder's visibility cannot be
+changed through the app after creation; upload to the correct folder from the start.
+
+**Español:** El **Calendario** muestra eventos de la propiedad en hora del Pacífico.
+El gerente administra todos; el supervisor administra su departamento; los empleados
+consultan. No envía invitaciones ni modifica turnos. En **Biblioteca de documentos**, el
+gerente crea carpetas para el personal o solo para gerentes. Supervisores y gerentes
+cargan PDF o fotos; empleados descargan archivos autorizados. Se requiere análisis de
+seguridad. Archivar con motivo bloquea nuevas descargas, pero conserva el archivo.

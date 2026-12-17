@@ -1,3 +1,4 @@
+import { PropertyCalendar, PropertyLibrary } from "./WorkspaceTools";
 import { HomePanel } from "./HomePanel";
 import { Discussions, MyWork, TimeOff } from "./Collaboration";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -296,6 +297,12 @@ function Workspace({ me }: { me: Me }) {
               )}
               {section === "timeoff" && (
                 <TimeOff property={property.data} user={me.id} />
+              )}
+              {section === "calendar" && (
+                <PropertyCalendar property={property.data} />
+              )}
+              {section === "library" && (
+                <PropertyLibrary property={property.data} />
               )}
               {section === "password" && <PasswordForm />}
               {section === "policies" && (

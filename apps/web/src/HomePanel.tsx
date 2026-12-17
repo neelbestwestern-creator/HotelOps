@@ -60,6 +60,8 @@ Object.entries({ en, es }).forEach(([language, labels]) =>
 type Group = components["schemas"]["MyWorkGroup"];
 const destinations = [
   ["mywork", "opsMyWork"],
+  ["calendar", "wsCalendar"],
+  ["library", "wsLibrary"],
   ["checklists", "checklists"],
   ["discussions", "opsDiscussions"],
   ["handover", "handover"],
