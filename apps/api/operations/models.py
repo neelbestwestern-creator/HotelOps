@@ -644,3 +644,36 @@ class QualityFinding(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["assignment", "item_key"], name="walk_item_finding_unique")]
+
+
+class TrainingCourse(models.Model):
+    """Published, immutable lesson content. Corrections are published as a new course."""
+
+    property = models.ForeignKey(Property, on_delete=models.PROTECT)
+    title_en = models.CharField(max_length=200)
+    title_es = models.CharField(max_length=200)
+    lessons = models.JSONField()
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    idempotency_key = models.UUIDField()
+    fingerprint = models.CharField(max_length=64)
+    archived = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["property", "idempotency_key"], name="course_request_unique")]
+
+
+class TrainingAssignment(models.Model):
+    course = models.ForeignKey(TrainingCourse, on_delete=models.PROTECT, related_name="assignments")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="training")
+    assigned_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="training_assigned"
+    )
+    due_date = models.DateField()
+    acknowledged = models.JSONField(default=dict)
+    completed_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["course", "assignee"], name="training_person_unique")]
+        indexes = [models.Index(fields=["assignee", "completed_at", "due_date"])]

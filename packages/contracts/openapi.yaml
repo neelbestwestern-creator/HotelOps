@@ -2427,6 +2427,188 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaymentOutput'
           description: ''
+  /api/v1/properties/{property_id}/playbook/assignments/:
+    get:
+      operationId: properties_playbook_assignments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTrainingOutputList'
+          description: ''
+    post:
+      operationId: properties_playbook_assignments_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignTraining'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignTraining'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignTraining'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingOutput'
+          description: ''
+  /api/v1/properties/{property_id}/playbook/assignments/{id}/acknowledge/:
+    post:
+      operationId: properties_playbook_assignments_acknowledge_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeLesson'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeLesson'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AcknowledgeLesson'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrainingOutput'
+          description: ''
+  /api/v1/properties/{property_id}/playbook/courses/:
+    get:
+      operationId: properties_playbook_courses_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCourseOutputList'
+          description: ''
+    post:
+      operationId: properties_playbook_courses_create
+      parameters:
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+        required: true
+      security:
+      - cookieJWT: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/playbook/courses/{id}/archive/:
+    post:
+      operationId: properties_playbook_courses_archive_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseOutput'
+          description: ''
   /api/v1/properties/{property_id}/policies/:
     get:
       operationId: properties_policies_list
@@ -3585,6 +3767,18 @@ paths:
           description: ''
 components:
   schemas:
+    AcknowledgeLesson:
+      type: object
+      properties:
+        lesson:
+          type: integer
+          maximum: 29
+          minimum: 0
+        acknowledge:
+          type: boolean
+      required:
+      - acknowledge
+      - lesson
     AnswerInput:
       type: object
       properties:
@@ -3602,6 +3796,22 @@ components:
           maxItems: 8
       required:
       - state
+    AssignTraining:
+      type: object
+      properties:
+        course_id:
+          type: integer
+          minimum: 1
+        assignee_id:
+          type: integer
+          minimum: 1
+        due_date:
+          type: string
+          format: date
+      required:
+      - assignee_id
+      - course_id
+      - due_date
     AssignmentInput:
       type: object
       properties:
@@ -4130,6 +4340,55 @@ components:
       - id
       - revision
       - snapshot
+    CourseInput:
+      type: object
+      properties:
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+        idempotency_key:
+          type: string
+          format: uuid
+      required:
+      - idempotency_key
+      - lessons
+      - title_en
+      - title_es
+    CourseOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        lessons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lesson'
+        archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - lessons
+      - title_en
+      - title_es
     CsrfOutput:
       type: object
       properties:
@@ -5011,6 +5270,31 @@ components:
       - requester_name
       - start_date
       - version
+    Lesson:
+      type: object
+      properties:
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        body_en:
+          type: string
+          maxLength: 10000
+        body_es:
+          type: string
+          maxLength: 10000
+        minutes:
+          type: integer
+          maximum: 120
+          minimum: 1
+      required:
+      - body_en
+      - body_es
+      - minutes
+      - title_en
+      - title_es
     LibraryArchiveInput:
       type: object
       properties:
@@ -5447,6 +5731,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CountOutput'
+    PaginatedCourseOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseOutput'
     PaginatedEventOutputList:
       type: object
       required:
@@ -6022,6 +6329,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/TemplateOutput'
+    PaginatedTrainingOutputList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrainingOutput'
     PaginatedWorkOutputList:
       type: object
       required:
@@ -7432,6 +7762,40 @@ components:
         expires_at:
           type: string
           format: date-time
+    TrainingOutput:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        course:
+          $ref: '#/components/schemas/CourseOutput'
+        assignee_id:
+          type: integer
+        assignee_name:
+          type: string
+        due_date:
+          type: string
+          format: date
+        acknowledged: {}
+        completed_at:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          readOnly: true
+        progress:
+          type: integer
+          readOnly: true
+      required:
+      - assignee_id
+      - assignee_name
+      - course
+      - due_date
+      - id
+      - progress
+      - status
     UnitEnum:
       enum:
       - percent
