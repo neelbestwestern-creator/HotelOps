@@ -1,39 +1,114 @@
-import { Box, Button, Typography } from "@mui/material";
+import { useState } from "react";
+import {
+  Box,
+  Button,
+  Collapse,
+  Typography,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
+  ListSubheader,
+} from "@mui/material";
+import ExpandMore from "@mui/icons-material/ExpandMore";
 import DashboardOutlined from "@mui/icons-material/DashboardOutlined";
-import ChecklistOutlined from "@mui/icons-material/ChecklistOutlined";
-import MeetingRoomOutlined from "@mui/icons-material/MeetingRoomOutlined";
-import InsightsOutlined from "@mui/icons-material/InsightsOutlined";
-import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 import { useTranslation } from "react-i18next";
 import type { Property } from "./api";
 import i18n from "./i18n";
 
-i18n.addResourceBundle(
-  "en",
-  "translation",
-  {
-    navDaily: "Daily work",
-    navProperty: "Property operations",
-    navManagement: "Management",
-    navAccount: "Account",
-    navigation: "Workspace navigation",
-  },
-  true,
-  true,
+const en = {
+  navDaily: "Daily work",
+  navProperty: "Operations",
+  navPeople: "People & knowledge",
+  navFinance: "Finance & insights",
+  navSystem: "Administration",
+  navAccount: "Account",
+  navigation: "Workspace navigation",
+  navBackHome: "Back to home",
+  navMenu: "Sections",
+};
+const es: typeof en = {
+  navDaily: "Trabajo diario",
+  navProperty: "Operaciones",
+  navPeople: "Equipo y recursos",
+  navFinance: "Finanzas e informes",
+  navSystem: "Administración",
+  navAccount: "Cuenta",
+  navigation: "Navegación",
+  navBackHome: "Volver al inicio",
+  navMenu: "Secciones",
+};
+Object.entries({ en, es }).forEach(([language, labels]) =>
+  i18n.addResourceBundle(language, "translation", labels, true, true),
 );
-i18n.addResourceBundle(
-  "es",
-  "translation",
-  {
-    navDaily: "Trabajo diario",
-    navProperty: "Operaciones",
-    navManagement: "Administración",
-    navAccount: "Cuenta",
-    navigation: "Navegación",
-  },
-  true,
-  true,
-);
+
+export function workspaceGroups(property: Property) {
+  const gm = property.role === "gm";
+  const manage = property.permissions.includes("manage_team");
+  return [
+    {
+      title: "navDaily",
+      items: [
+        ["mywork", "opsMyWork"],
+        ["calendar", "wsCalendar"],
+        ["checklists", "checklists"],
+        ["handover", "handover"],
+        ["notifications", "notifications"],
+      ],
+    },
+    {
+      title: "navProperty",
+      items: [
+        ["housekeeping", "housekeeping"],
+        ["work", "work"],
+        ["quality", "qualityWalks"],
+        ...(gm || ["front_desk", "night_audit"].includes(property.department)
+          ? [["inventory", "inventory"]]
+          : []),
+        ...(gm || ["housekeeping", "laundry"].includes(property.department)
+          ? [["linen", "linen"]]
+          : []),
+      ],
+    },
+    {
+      title: "navPeople",
+      items: [
+        ["discussions", "opsDiscussions"],
+        ["library", "wsLibrary"],
+        ["timeoff", "opsTimeOff"],
+        ["policies", "propertyRules"],
+        ...(manage ? [["team", "team"]] : []),
+      ],
+    },
+    {
+      title: "navFinance",
+      items: [
+        ["finance", "finance"],
+        ["chargebacks", "chargebacks"],
+        ["events", "events"],
+        ...(gm
+          ? [
+              ["reports", "reports"],
+              ["revenue", "revenue"],
+            ]
+          : []),
+      ],
+    },
+    {
+      title: "navSystem",
+      items: [
+        ...(gm
+          ? [
+              ["integrations", "integrations"],
+              ["jobs", "jobs"],
+            ]
+          : []),
+        ...(manage ? [["audit", "audit"]] : []),
+      ],
+    },
+    { title: "navAccount", items: [["password", "changePassword"]] },
+  ].filter((group) => group.items.length > 0);
+}
 
 export function WorkspaceNav({
   property,
@@ -45,68 +120,12 @@ export function WorkspaceNav({
   onSelect: (section: string) => void;
 }) {
   const { t } = useTranslation();
-  const manager = property.permissions.includes("manage_team");
-  const groups = [
-    {
-      title: "navDaily",
-      icon: <ChecklistOutlined fontSize="small" />,
-      items: [
-        manager ? ["overview", "overview"] : ["home", "homeHub"],
-        ["mywork", "opsMyWork"],
-        ["calendar", "wsCalendar"],
-        ["checklists", "checklists"],
-        ["discussions", "opsDiscussions"],
-        ["timeoff", "opsTimeOff"],
-        ["handover", "handover"],
-        ["notifications", "notifications"],
-      ],
-    },
-    {
-      title: "navProperty",
-      icon: <MeetingRoomOutlined fontSize="small" />,
-      items: [
-        ["library", "wsLibrary"],
-        ["quality", "qualityWalks"],
-        ["housekeeping", "housekeeping"],
-        ["work", "work"],
-        (property.role === "gm" ||
-          ["front_desk", "night_audit"].includes(property.department)) && [
-          "inventory",
-          "inventory",
-        ],
-        (property.role === "gm" ||
-          ["housekeeping", "laundry"].includes(property.department)) && [
-          "linen",
-          "linen",
-        ],
-        ["events", "events"],
-        ["policies", "propertyRules"],
-      ],
-    },
-    {
-      title: "navManagement",
-      icon: <InsightsOutlined fontSize="small" />,
-      items: [
-        ["finance", "finance"],
-        ["chargebacks", "chargebacks"],
-        ...(manager
-          ? [
-              ["reports", "reports"],
-              ["revenue", "revenue"],
-              ["team", "team"],
-              ["integrations", "integrations"],
-              ["jobs", "jobs"],
-              ["audit", "audit"],
-            ]
-          : []),
-      ],
-    },
-    {
-      title: "navAccount",
-      icon: <SettingsOutlined fontSize="small" />,
-      items: [["password", "changePassword"]],
-    },
-  ];
+  const groups = workspaceGroups(property);
+  const active =
+    groups.find((group) => group.items.some(([id]) => id === section))?.title ??
+    "navDaily";
+  const [expanded, setExpanded] = useState<string | null>(active);
+  const home = property.role === "gm" ? "overview" : "home";
   return (
     <Box
       component="nav"
@@ -114,76 +133,133 @@ export function WorkspaceNav({
       sx={{
         bgcolor: "#102238",
         color: "#e3edf6",
-        border: 1,
-        borderColor: "divider",
-        borderRadius: "16px",
-        p: 1.5,
-        display: "flex",
-        flexDirection: { xs: "row", md: "column" },
-        gap: { xs: 1, md: 2 },
-        overflowX: "auto",
+        p: 1,
+        width: { xs: "100%", md: 190 },
+        boxSizing: "border-box",
+        alignSelf: "start",
         position: { md: "sticky" },
-        top: 16,
-        maxHeight: { md: "calc(100vh - 32px)" },
-        overflowY: { md: "auto" },
+        top: 12,
+        maxHeight: { md: "calc(100dvh - 24px)" },
+        overflowY: "auto",
+        borderRadius: { xs: "16px 16px 0 0", md: "16px 0 0 16px" },
+        scrollbarColor: "#638198 #102238",
       }}
     >
-      {groups.map((group) => (
-        <Box
-          key={group.title}
+      <FormControl
+        fullWidth
+        size="small"
+        sx={{
+          display: { xs: "flex", md: "none" },
+          bgcolor: "background.paper",
+          borderRadius: 2,
+        }}
+      >
+        <InputLabel id="workspace-section-label">{t("navMenu")}</InputLabel>
+        <Select
+          labelId="workspace-section-label"
+          label={t("navMenu")}
+          value={section === "home" || section === "overview" ? home : section}
+          onChange={(event) => onSelect(event.target.value)}
+        >
+          <MenuItem value={home}>
+            {t(property.role === "gm" ? "overview" : "homeHub")}
+          </MenuItem>
+          {groups.flatMap((group) => [
+            <ListSubheader key={group.title}>{t(group.title)}</ListSubheader>,
+            ...group.items.map(([id, label]) => (
+              <MenuItem key={id} value={id}>
+                {t(label)}
+              </MenuItem>
+            )),
+          ])}
+        </Select>
+      </FormControl>
+      <Box sx={{ display: { xs: "none", md: "block" } }}>
+        <Button
+          fullWidth
+          startIcon={<DashboardOutlined />}
+          onClick={() => onSelect(home)}
+          aria-current={section === home ? "page" : undefined}
           sx={{
-            display: "flex",
-            flexDirection: { xs: "row", md: "column" },
-            gap: 0.5,
-            flexShrink: 0,
+            color: "#fff",
+            justifyContent: "flex-start",
+            bgcolor: section === home ? "#29465f" : "transparent",
           }}
         >
-          <Typography
-            variant="overline"
-            color="#a8bdd1"
-            sx={{
-              display: { xs: "none", md: "block" },
-              px: 1.5,
-              fontSize: ".66rem",
-              fontWeight: 700,
-              letterSpacing: 1,
-            }}
-          >
-            {t(group.title)}
-          </Typography>
-          {group.items
-            .filter((item): item is string[] => !!item)
-            .map(([id, label]) => (
-              <Button
-                key={id}
-                startIcon={
-                  id === "overview" ? (
-                    <DashboardOutlined fontSize="small" />
-                  ) : (
-                    group.icon
-                  )
-                }
-                aria-current={section === id ? "page" : undefined}
-                onClick={() => onSelect(id)}
+          {t(property.role === "gm" ? "overview" : "homeHub")}
+        </Button>
+        <Typography
+          variant="overline"
+          sx={{ px: 1, color: "#a8bdd1", fontSize: ".65rem" }}
+        >
+          {t("navMenu")}
+        </Typography>
+        {groups.map((group) => (
+          <Box key={group.title} data-nav-group={group.title}>
+            <Button
+              fullWidth
+              aria-expanded={expanded === group.title}
+              aria-controls={`nav-${group.title}`}
+              onClick={() =>
+                setExpanded(expanded === group.title ? null : group.title)
+              }
+              endIcon={
+                <ExpandMore
+                  sx={{
+                    transform:
+                      expanded === group.title ? "rotate(180deg)" : "none",
+                  }}
+                />
+              }
+              sx={{
+                color: "#e3edf6",
+                textAlign: "left",
+                justifyContent: "space-between",
+                fontSize: ".8rem",
+                px: 1,
+                "&:hover": { bgcolor: "#203b54" },
+                "& .MuiButton-endIcon": { ml: 0.25 },
+              }}
+            >
+              {t(group.title)}
+            </Button>
+            <Collapse in={expanded === group.title} timeout={150}>
+              <Box
+                id={`nav-${group.title}`}
                 sx={{
-                  justifyContent: "flex-start",
-                  textAlign: "left",
-                  px: 1.5,
-                  py: 0.8,
-                  fontSize: ".85rem",
-                  whiteSpace: { xs: "nowrap", md: "normal" },
-                  bgcolor: section === id ? "#29465f" : "transparent",
-                  color: section === id ? "#ffffff" : "#d7e5f2",
-                  "&:hover": {
-                    bgcolor: section === id ? "#355b76" : "#203b54",
-                  },
+                  borderLeft: "1px solid #40576b",
+                  ml: 1,
+                  pl: 0.5,
+                  mb: 0.5,
                 }}
               >
-                {t(label)}
-              </Button>
-            ))}
-        </Box>
-      ))}
+                {group.items.map(([id, label]) => (
+                  <Button
+                    key={id}
+                    fullWidth
+                    aria-current={section === id ? "page" : undefined}
+                    onClick={() => onSelect(id)}
+                    sx={{
+                      justifyContent: "flex-start",
+                      textAlign: "left",
+                      px: 1,
+                      py: 0.75,
+                      fontSize: ".78rem",
+                      lineHeight: 1.35,
+                      minHeight: 36,
+                      color: "#e3edf6",
+                      bgcolor: section === id ? "#29465f" : "transparent",
+                      "&:hover": { bgcolor: "#203b54" },
+                    }}
+                  >
+                    {t(label)}
+                  </Button>
+                ))}
+              </Box>
+            </Collapse>
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 }

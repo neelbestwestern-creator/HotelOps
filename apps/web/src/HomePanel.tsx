@@ -267,7 +267,7 @@ export function HomePanel({
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>
                       {day.label}
                     </Typography>
-                    {!items.length && (
+                    {!data.isPending && !data.isError && !items.length && (
                       <Typography variant="caption" color="text.secondary">
                         {t("homeEmptyDay")}
                       </Typography>

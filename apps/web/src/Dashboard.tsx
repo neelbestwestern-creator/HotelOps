@@ -449,7 +449,6 @@ export function LinenInventory({
     <Stack spacing={3} sx={{ mt: 3 }}>
       <Typography variant="h5">{t("linen")}</Typography>
       <Alert severity="info">{t("linenHelp")}</Alert>
-      <Alert severity="info">{t("housekeepingSchedule")}</Alert>
       {role !== "employee" && (
         <Stack
           component="form"

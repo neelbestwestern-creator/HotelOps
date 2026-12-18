@@ -1,12 +1,54 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("grouped navigation restores pages with browser history and uses a compact frame", async ({
+  page,
+}) => {
+  await login(page);
+  const nav = page.getByRole("navigation", { name: "Workspace navigation" });
+  await openWorkspace(page, "Document library");
+  await expect(page).toHaveURL(/section=library/);
+  await openWorkspace(page, "Calendar");
+  await expect(page).toHaveURL(/section=calendar/);
+  await page.goBack();
+  await expect(page).toHaveURL(/section=library/);
+  await expect(
+    nav.getByRole("button", {
+      name: "People & knowledge",
+      exact: true,
+      includeHidden: true,
+    }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await page.goForward();
+  await expect(page).toHaveURL(/section=calendar/);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Calendar", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Back to home", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  if ((page.viewportSize()?.width ?? 0) >= 900) {
+    const bounds = await nav.boundingBox();
+    expect(bounds?.width).toBe(190);
+    expect(await nav.evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(
+      true,
+    );
+  }
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+
 test("native calendar saves events and gives employees read-only access", async ({
   page,
   browser,
 }) => {
   await login(page);
   const title = `Synthetic staff meeting ${Date.now()}`;
-  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await openWorkspace(page, "Calendar");
   await page.getByLabel("Date", { exact: true }).fill("2027-02-01");
   await page
     .getByRole("button", { name: "New calendar event", exact: true })
@@ -22,7 +64,7 @@ test("native calendar saves events and gives employees read-only access", async 
   const context = await browser.newContext();
   const staff = await context.newPage();
   await login(staff, "acceptance-worker");
-  await staff.getByRole("button", { name: "Calendar", exact: true }).click();
+  await openWorkspace(staff, "Calendar");
   await staff.getByLabel("Date", { exact: true }).fill("2027-02-01");
   await staff.getByRole("button", { name: new RegExp(title) }).click();
   await expect(staff.getByRole("dialog").getByLabel(/^Title/)).toBeDisabled();
@@ -47,9 +89,7 @@ test("native library shares a scanned file and archives it with a reason", async
 }) => {
   await login(page);
   const title = `Synthetic handbook ${Date.now()}`;
-  await page
-    .getByRole("button", { name: "Document library", exact: true })
-    .click();
+  await openWorkspace(page, "Document library");
   await page.getByRole("button", { name: "New folder", exact: true }).click();
   let form = page.getByRole("dialog");
   await form.getByLabel(/^Folder name/).fill(`Training ${Date.now()}`);
@@ -60,16 +100,14 @@ test("native library shares a scanned file and archives it with a reason", async
     .click();
   form = page.getByRole("dialog");
   await form.getByLabel(/^Title/).fill(title);
-  await form
-    .locator('input[type="file"]')
-    .setInputFiles({
-      name: "synthetic.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(
-        "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg==",
-        "base64",
-      ),
-    });
+  await form.locator('input[type="file"]').setInputFiles({
+    name: "synthetic.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAE0lEQVR4nGP8//8/AwMDEwMYAAAkBgMBXaJOiAAAAABJRU5ErkJggg==",
+      "base64",
+    ),
+  });
   await form.getByRole("button", { name: "Save", exact: true }).click();
   await expect(form).toBeHidden();
   await expect(
@@ -78,9 +116,7 @@ test("native library shares a scanned file and archives it with a reason", async
   const context = await browser.newContext();
   const staff = await context.newPage();
   await login(staff, "acceptance-worker");
-  await staff
-    .getByRole("button", { name: "Document library", exact: true })
-    .click();
+  await openWorkspace(staff, "Document library");
   await expect(
     staff.getByRole("button", { name: "Upload document", exact: true }),
   ).toHaveCount(0);
@@ -138,7 +174,7 @@ test("home workspace finder opens a working destination and resets by property",
   await expect(
     page.getByRole("heading", { name: "Quality walks", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Overview", exact: true }).click();
+  await openWorkspace(page, "Overview");
   await page.getByRole("button", { name: "Next week", exact: true }).click();
   await page.getByRole("button", { name: "This week", exact: true }).click();
   await page.getByRole("combobox", { name: "Property", exact: true }).click();
@@ -160,9 +196,7 @@ test("property discussion creates one follow-up and appears in My Work reviews",
 }) => {
   await login(page);
   const message = `Synthetic lobby update ${Date.now()}`;
-  await page
-    .getByRole("button", { name: "Property discussions", exact: true })
-    .click();
+  await openWorkspace(page, "Property discussions");
   await page.getByLabel(/^Message/).fill(message);
   await page.getByRole("button", { name: "Post update", exact: true }).click();
   const card = page.getByText(message, { exact: true }).locator("..");
@@ -182,7 +216,7 @@ test("property discussion creates one follow-up and appears in My Work reviews",
   await expect(
     page.getByText("Synthetic reply", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "My Work", exact: true }).click();
+  await openWorkspace(page, "My Work");
   await expect(
     page.getByRole("heading", { name: "My Work", exact: true }),
   ).toBeVisible();
@@ -194,7 +228,7 @@ test("employee requests time off and GM approves with recorded reason", async ({
   browser,
 }) => {
   await login(page, "acceptance-worker");
-  await page.getByRole("button", { name: "Time off", exact: true }).click();
+  await openWorkspace(page, "Time off");
   await page
     .getByRole("button", { name: "Request time off", exact: true })
     .click();
@@ -217,7 +251,7 @@ test("employee requests time off and GM approves with recorded reason", async ({
   const admin = await browser.newContext();
   const gm = await admin.newPage();
   await login(gm);
-  await gm.getByRole("button", { name: "Time off", exact: true }).click();
+  await openWorkspace(gm, "Time off");
   const card = gm.getByText(reason, { exact: true }).locator("..");
   await card.getByRole("button", { name: "Approve", exact: true }).click();
   await gm
@@ -286,9 +320,7 @@ test("quality walk failure records a score and corrective task", async ({
   });
   expect(assigned.status()).toBe(201);
   const assignment = await assigned.json();
-  await page
-    .getByRole("button", { name: "Quality walks", exact: true })
-    .click();
+  await openWorkspace(page, "Quality walks");
   await page
     .getByRole("row")
     .filter({ hasText: title })
@@ -340,9 +372,7 @@ test("Sunday count creates a reviewed purchase and records receiving once", asyn
   )
     cursor -= 7 * 86400000;
   const day = new Date(cursor).toISOString().slice(0, 10);
-  await page
-    .getByRole("button", { name: "Market inventory", exact: true })
-    .click();
+  await openWorkspace(page, "Market inventory");
   await page
     .getByRole("button", { name: "Submit Sunday count", exact: true })
     .click();
@@ -441,9 +471,7 @@ test("rate calendar displays sourced group and corporate observations", async ({
       )
     ).status(),
   ).toBe(200);
-  await page
-    .getByRole("button", { name: "Revenue & scores", exact: true })
-    .click();
+  await openWorkspace(page, "Revenue & scores");
   await expect(
     page.getByRole("heading", { name: "Observed rate calendar", exact: true }),
   ).toBeVisible();
@@ -483,7 +511,7 @@ test("GM freezes a chargeback evidence packet and records manual recovery", asyn
     assignee_id: me.id,
   });
   expect(result.status()).toBe(201);
-  await page.getByRole("button", { name: "Chargebacks", exact: true }).click();
+  await openWorkspace(page, "Chargebacks");
   const card = page
     .getByRole("heading", { name: new RegExp(`^${reference}`) })
     .locator("..");
@@ -538,6 +566,31 @@ test("GM freezes a chargeback evidence packet and records manual recovery", asyn
 });
 const password =
   process.env.ACCEPTANCE_PASSWORD || "Synthetic-browser-test-123!";
+
+async function openWorkspace(page: Page, name: string) {
+  const nav = page.getByRole("navigation", { name: "Workspace navigation" });
+  await expect(nav).toBeVisible();
+  const mobileMenu = nav.getByRole("combobox", { name: "Sections" });
+  if (await mobileMenu.isVisible()) {
+    await mobileMenu.click();
+    await page.getByRole("option", { name, exact: true }).click();
+    return;
+  }
+  const item = nav.getByRole("button", {
+    name,
+    exact: true,
+    includeHidden: true,
+  });
+  await expect(item).toBeAttached();
+  const group = item.locator("xpath=ancestor::*[@data-nav-group]");
+  if (await group.count()) {
+    const toggle = group.locator("button[aria-expanded]");
+    if ((await toggle.getAttribute("aria-expanded")) === "false")
+      await toggle.click();
+  }
+  await item.click();
+}
+
 async function login(page: Page, username = "acceptance-gm") {
   await page.goto("/");
   await page.getByLabel("User ID", { exact: true }).fill(username);
@@ -822,7 +875,7 @@ test("GM screens load without browser errors and dashboard is accessible", async
     "Reminders",
     "Property policies & fees",
   ]) {
-    await page.getByRole("button", { name, exact: true }).click();
+    await openWorkspace(page, name);
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
@@ -835,9 +888,7 @@ test("GM records a sourced property policy and workers have read-only access", a
   browser,
 }) => {
   await login(page);
-  await page
-    .getByRole("button", { name: "Property policies & fees", exact: true })
-    .click();
+  await openWorkspace(page, "Property policies & fees");
   const code = `SYNTHETIC_${Date.now()}`;
   await page.getByLabel(/^Policy code/).fill(code);
   await page.getByLabel(/^Policy title/).fill("Synthetic text policy");
@@ -866,9 +917,7 @@ test("GM records a sourced property policy and workers have read-only access", a
   const context = await browser.newContext();
   const worker = await context.newPage();
   await login(worker, "acceptance-worker");
-  await worker
-    .getByRole("button", { name: "Property policies & fees", exact: true })
-    .click();
+  await openWorkspace(worker, "Property policies & fees");
   await expect(
     worker
       .getByRole("heading", {
@@ -885,9 +934,7 @@ test("GM records a sourced property policy and workers have read-only access", a
 
 test("GM creates and downloads an ownership snapshot", async ({ page }) => {
   await login(page);
-  await page
-    .getByRole("button", { name: "Ownership reports", exact: true })
-    .click();
+  await openWorkspace(page, "Ownership reports");
   await page.getByRole("combobox", { name: /^Period/ }).click();
   await page.getByRole("option", { name: "Monthly", exact: true }).click();
   await page.getByLabel(/^Start date/).fill("2026-11-01");
@@ -933,9 +980,7 @@ test("GM reconciles and confirms an authorized CSV import", async ({
       ).status(),
     ).toBe(201);
   }
-  await page
-    .getByRole("button", { name: "Integrations & imports", exact: true })
-    .click();
+  await openWorkspace(page, "Integrations & imports");
   await page
     .getByRole("button", { name: "manual · PMS daily totals", exact: true })
     .click();
@@ -1008,9 +1053,7 @@ test("housekeeper completes safe service and GM verifies room readiness", async 
   const context = await browser.newContext();
   const worker = await context.newPage();
   await login(worker, "acceptance-housekeeper");
-  await worker
-    .getByRole("button", { name: "Housekeeping", exact: true })
-    .click();
+  await openWorkspace(worker, "Housekeeping");
   await worker
     .getByRole("row")
     .filter({ hasText: number })
@@ -1037,7 +1080,7 @@ test("housekeeper completes safe service and GM verifies room readiness", async 
     }),
   ).toBeVisible();
   await page.bringToFront();
-  await page.getByRole("button", { name: "Housekeeping", exact: true }).click();
+  await openWorkspace(page, "Housekeeping");
   await page
     .getByRole("row")
     .filter({ hasText: number })
@@ -1066,9 +1109,7 @@ test("GM views checklist completion and downloads both formats", async ({
   page,
 }) => {
   await login(page);
-  await page
-    .getByRole("button", { name: "My checklists", exact: true })
-    .click();
+  await openWorkspace(page, "My checklists");
   await page
     .getByRole("button", { name: "Checklist completion report", exact: true })
     .click();

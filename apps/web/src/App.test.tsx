@@ -95,7 +95,7 @@ describe("workspace", () => {
     vi.stubGlobal("fetch", fetcher);
     mount();
     expect(
-      await screen.findByRole("button", { name: "Team" }),
+      await screen.findByText("Team", { selector: "button" }),
     ).toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole("combobox", { name: "Property" }));
     fireEvent.click(
@@ -112,7 +112,7 @@ describe("workspace", () => {
     ).toBeInTheDocument();
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Team" }),
+        screen.queryByText("Team", { selector: "button" }),
       ).not.toBeInTheDocument(),
     );
   });

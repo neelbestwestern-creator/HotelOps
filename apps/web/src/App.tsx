@@ -24,7 +24,7 @@ import {
   Typography,
   createTheme,
 } from "@mui/material";
-import { WorkspaceNav } from "./WorkspaceNav";
+import { WorkspaceNav, workspaceGroups } from "./WorkspaceNav";
 import Apartment from "@mui/icons-material/Apartment";
 import DarkModeOutlined from "@mui/icons-material/DarkModeOutlined";
 import LogoutOutlined from "@mui/icons-material/LogoutOutlined";
@@ -135,13 +135,24 @@ function Login() {
 function Workspace({ me }: { me: Me }) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [section, setSection] = useState(
-    me.properties.some((p) => p.role === "gm") ? "overview" : "checklists",
-  );
   const [params, setParams] = useSearchParams();
   const requested = params.get("property");
   const selected =
     me.properties.find((p) => p.id === requested) ?? me.properties[0];
+  const defaultSection = selected?.role === "gm" ? "overview" : "checklists";
+  const destinations = selected
+    ? workspaceGroups(selected).flatMap((group) => group.items)
+    : [];
+  const requestedSection = params.get("section") ?? defaultSection;
+  const section =
+    destinations.some(([id]) => id === requestedSection) ||
+    requestedSection === "home" ||
+    (requestedSection === "overview" && selected?.role === "gm")
+      ? requestedSection
+      : defaultSection;
+  const setSection = (next: string) => {
+    if (selected) setParams({ property: selected.id, section: next });
+  };
   const property = useQuery({
     queryKey: ["property", selected?.id],
     queryFn: ({ signal }) =>
@@ -207,12 +218,6 @@ function Workspace({ me }: { me: Me }) {
                 value={selected.id}
                 onChange={(event) => {
                   setParams({ property: event.target.value });
-                  setSection(
-                    me.properties.find((p) => p.id === event.target.value)
-                      ?.role === "gm"
-                      ? "overview"
-                      : "checklists",
-                  );
                 }}
               >
                 {me.properties.map((p) => (
@@ -259,21 +264,59 @@ function Workspace({ me }: { me: Me }) {
               display: "grid",
               gridTemplateColumns: {
                 xs: "minmax(0, 1fr)",
-                md: "232px minmax(0, 1fr)",
+                md: "190px minmax(0, 1fr)",
               },
-              gap: { xs: 2, md: 4 },
+              gap: 0,
               alignItems: "start",
+              bgcolor: "#102238",
+              borderRadius: "18px",
+              border: 1,
+              borderColor: "divider",
             }}
           >
             <WorkspaceNav
+              key={`nav-${selected.id}-${section}`}
               property={property.data}
               section={section}
               onSelect={setSection}
             />
             <Box
-              key={selected.id}
-              sx={{ minWidth: 0, "& > :first-of-type": { mt: 0 } }}
+              key={`${selected.id}-${section}`}
+              sx={{
+                minWidth: 0,
+                minHeight: 650,
+                p: { xs: 2, lg: 3 },
+                bgcolor: "background.paper",
+                borderRadius: { xs: "0 0 16px 16px", md: "0 16px 16px 0" },
+                "& > :first-of-type": { mt: 0 },
+              }}
             >
+              {!["home", "overview"].includes(section) && (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  sx={{ mb: 2 }}
+                >
+                  <Button
+                    size="small"
+                    onClick={() =>
+                      setSection(
+                        property.data.role === "gm" ? "overview" : "home",
+                      )
+                    }
+                  >
+                    {t("navBackHome")}
+                  </Button>
+                  <Typography color="text.secondary" variant="body2">
+                    /{" "}
+                    {t(
+                      destinations.find(([id]) => id === section)?.[1] ??
+                        section,
+                    )}
+                  </Typography>
+                </Stack>
+              )}
               {section === "checklists" && (
                 <Typography variant="h5">{t("checklists")}</Typography>
               )}
@@ -459,6 +502,20 @@ export default function App() {
         },
         shape: { borderRadius: 12 },
         components: {
+          MuiCssBaseline: {
+            styleOverrides: {
+              "*": {
+                scrollbarWidth: "thin",
+                scrollbarColor: dark ? "#688299 #192a3b" : "#98a9b8 #edf2f6",
+              },
+              "*::-webkit-scrollbar": { width: 6, height: 6 },
+              "*::-webkit-scrollbar-thumb": {
+                backgroundColor: dark ? "#688299" : "#98a9b8",
+                borderRadius: 8,
+              },
+              "*::-webkit-scrollbar-track": { backgroundColor: "transparent" },
+            },
+          },
           MuiTypography: {
             defaultProps: {
               variantMapping: {
