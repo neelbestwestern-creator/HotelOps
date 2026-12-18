@@ -70,21 +70,23 @@ records, not production data and not frontend hard-coded operational totals.
 | Finance/chargebacks | `expenses/`, `payments/`, `chargebacks/`, private evidence/packet | Provider-connected card authorization, actual processor delivery and reconciliation |
 | Events/revenue/reports | `events/`, `metrics/`, `revenue/`, `reports/` | Sales CRM; unified Night Porter report; actual vendor feeds |
 | Integrations/jobs/reminders | `integrations/`, CSV preview/confirm, `jobs/`, `notifications/` | Runtime workers/scheduler; authorized automated feed adapters; notification delivery |
-| Playbook | New `playbook/courses/`, archive, assignments and lesson acknowledgment APIs | Staff/manager UI, My Work integration, course authoring UX and actual training content |
+| Playbook | `playbook/courses/`, course detail, archive, assignments and lesson acknowledgment APIs; staff/manager UI, bilingual authoring, status filters and My Work integration | Approved course content, quizzes/certificates, reassignment/recertification and controlled rescheduling |
 
 The Playbook backend publishes immutable bilingual courses (up to 30 lessons), records
 individual assignments/due dates and timestamped acknowledgments, and computes progress
 and overdue status. GM publishing/archive, supervisor current-department scope, employee
 own progress, property isolation and retry safety are tested. Archive prevents new
 assignments but preserves existing training records and completion. No completion is
-claimed to be professional certification. The UI is not yet advertised as delivered.
+claimed to be professional certification. Staff and manager screens are now integrated;
+the course library is shared reference content for property staff. Course lists carry
+summaries and load lesson bodies only when a reader is opened.
 
 ## Prioritized implementation list
 
 | Order | Work package | Backend and integration work | Acceptance target |
 | --- | --- | --- | --- |
 | 1 | Dashboard shell and navigation | Existing API wiring; URL state, empty/error states and role-aware navigation | Compact desktop/mobile layout, Back/Forward/refresh/property switch, accessible inputs and no fabricated operational data |
-| 2 | Finish Playbook | Integrate course/assignment APIs with authoring, learner reader, due-date views and My Work; then add revisions/bookmarks/recertification as agreed | GM publishes, supervisor assigns, employee completes their own lessons, audit/progress survive reload |
+| 2 | Playbook | Core authoring/reader/assignment/progress/history and My Work integration delivered; follow up with revisions/bookmarks/recertification and assignment corrections as agreed | GM publishes, supervisor assigns, employee completes their own lessons, audit/progress survive reload |
 | 3 | Structured operational logs | Typed schemas per log; private property-scoped records; transitions, corrections, evidence, retention and monthly export | Package receive/release, lost-found custody, keys, parking, wake-up, cash drops, attendance, drills; existing handover/OOO reused |
 | 4 | Maintenance planning | Assets, room locations, recurring preventive schedules, check results and task generation; indexes and idempotent scheduler jobs | No duplicate scheduled work; due/overdue and room readiness visible; safety checks route to supervisors |
 | 5 | Compliance and quality | Permit register/expiry/renewal evidence, inspections, brand result imports, PIP projects and corrective action ownership | Expiry reminders, immutable assessment history and tracked remediation |

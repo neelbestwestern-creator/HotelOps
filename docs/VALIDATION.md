@@ -149,3 +149,23 @@ Four focused mobile Chromium workflows passed: grouped navigation/history, calen
 home property reset and the GM screen/accessibility checks. The full five-configuration
 CI matrix is triggered by the subsequent main-branch commits. No new production load
 benchmark or deployment was performed.
+# Playbook UI integration and browser follow-up
+
+The Playbook now has bilingual authoring, course reference reading, manager assignment,
+employee lesson acknowledgments, progress/status filters, archive/history and My Work
+integration. Course-list payloads use summaries; lesson bodies load in the reader.
+Local validation passed 157 API tests with one PostgreSQL-only skip (93.45% coverage),
+17 frontend unit tests, lint, production build, the complete Playbook Chromium workflow
+and three focused mobile Chromium workflows. Both local demo properties' Playbook and
+My Work endpoints were verified through normal authenticated HTTP after restarting the API.
+
+The earlier dashboard CI run 50399428198 passed backend/web and 99/100 browser scenarios;
+one desktop WebKit navigation action did not reach Reminders. Its trace shows a click
+during the category's expanding/collapsing layout. Navigation groups now switch visibility
+immediately instead of animating height, removing the moving/clipped hit area. This is a
+UI correction, not a retry or timeout increase in the test. The new CI run rechecks all
+five browser configurations; the earlier run is not described as fully green.
+
+After that correction, Playbook and GM navigation/accessibility each passed three
+consecutive desktop WebKit runs (six scenarios total). All 17 frontend unit tests
+and lint passed again. These focused results do not replace the pending full CI matrix.

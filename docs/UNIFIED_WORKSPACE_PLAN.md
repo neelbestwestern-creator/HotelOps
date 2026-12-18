@@ -20,7 +20,7 @@ This is not a claim of complete feature parity or verified hidden business rules
 | Card authorizations | Disputes/evidence exist; authorization workflow and payment provider are unverified. Do not collect card numbers or CVV in generic forms |
 | Quality | Scored walks, photos, corrective tasks and review flow implemented |
 | Maintenance | Work queues, assignment, verification and room OOO implemented; inspect extra board/asset workflows |
-| Playbook / guides | Observed role-based course collections, lesson progress, overdue work and certificates; initial immutable course/assignment/acknowledgment API implemented, staff UI remains to integrate |
+| Playbook / guides | Native bilingual authoring, immutable publication, scoped assignment, learner reader/acknowledgment, progress/status filters, archive/history and My Work integration implemented; quizzes/certificates/recertification remain separate |
 | Search | Workspace search exists; permission-aware record/document search is a further increment |
 | Time off / approvals | Implemented; payroll, accrual and staff rosters are separate requirements |
 | Calls, SMS, video | Public listing mentions them; provider/service costs and account access remain unresolved |

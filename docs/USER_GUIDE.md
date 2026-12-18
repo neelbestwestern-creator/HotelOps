@@ -147,3 +147,39 @@ consultan. No envía invitaciones ni modifica turnos. En **Biblioteca de documen
 gerente crea carpetas para el personal o solo para gerentes. Supervisores y gerentes
 cargan PDF o fotos; empleados descargan archivos autorizados. Se requiere análisis de
 seguridad. Archivar con motivo bloquea nuevas descargas, pero conserva el archivo.
+# Playbook / Manual de formación
+
+Open **People & knowledge → Playbook**, or choose Playbook from the mobile Sections
+selector. **My training** shows your assignments, due dates and progress. **Team training**
+is available to managers: GMs see their property, supervisors their current department.
+Use the status filter to find overdue, assigned or completed courses.
+
+GMs use **Create course** to enter approved English and Spanish titles/content and an
+estimated duration for each lesson (1–30 lessons). Review both languages, check the
+approval box and publish. Published content is fixed; corrections require a new course.
+Do not include guest, payment or confidential personnel data. The **Course library** is
+reference material visible to property staff, not a private HR document store.
+
+From the library, managers select **Assign training**, an active staff member and a due
+date. Supervisors may assign only their own department. The same course cannot be
+assigned to the same person twice; conflicting due-date retries are rejected. Assignment
+rescheduling, cancellation, recurring recertification and quizzes are not implemented yet.
+
+Employees open **Continue learning**, read a lesson, explicitly confirm understanding,
+then select **Record acknowledgment**. Only the assigned person can record it. Managers
+can read a learning record but cannot complete it for someone else. All required lessons
+must be acknowledged for completion. Outstanding training also appears in **My Work** and
+the Home due-date preview. Reference reading alone does not mark training complete.
+
+Archiving a course removes it from the library and blocks new assignments. Existing
+assignments, lesson content and learning records remain available. The record is not a
+professional certificate or a skills assessment. No course content or staff assignment
+is preloaded into real properties by this release.
+
+**Español:** Abra **Equipo y recursos → Manual de formación**. Consulte **Mi formación**,
+el estado y la fecha límite. El gerente publica cursos aprobados en ambos idiomas y los
+supervisores asignan solo a su departamento. Lea cada lección, confirme que la comprendió
+y seleccione **Registrar confirmación**. Solo el empleado asignado puede confirmar sus
+lecciones. Archivar conserva el historial y las asignaciones existentes. Los registros no
+constituyen una certificación profesional. Los cursos son material de consulta para el
+personal de la propiedad; no publique información privada de huéspedes, pagos o personal.
