@@ -8,7 +8,7 @@ from django.utils import timezone
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.models import Membership
@@ -42,8 +42,32 @@ class CourseOutput(serializers.ModelSerializer):
         fields = ["id", "title_en", "title_es", "lessons", "archived", "created_at"]
 
 
-class CourseListView(ListAPIView):
+class CourseSummary(serializers.ModelSerializer):
+    lesson_count = serializers.SerializerMethodField()
+    minutes = serializers.SerializerMethodField()
+
+    def get_lesson_count(self, row) -> int:
+        return len(row.lessons)
+
+    def get_minutes(self, row) -> int:
+        return sum(lesson["minutes"] for lesson in row.lessons)
+
+    class Meta:
+        model = TrainingCourse
+        fields = ["id", "title_en", "title_es", "lesson_count", "minutes", "archived", "created_at"]
+
+
+class CourseDetailView(RetrieveAPIView):
     serializer_class = CourseOutput
+
+    def get_queryset(self):
+        member = membership_for(self.request.user, self.kwargs["property_id"])
+        # Archived published content remains available for existing learning/history.
+        return TrainingCourse.objects.filter(property=member.property)
+
+
+class CourseListView(ListAPIView):
+    serializer_class = CourseSummary
 
     def get_queryset(self):
         member = membership_for(self.request.user, self.kwargs["property_id"])
@@ -102,7 +126,7 @@ def training_rows(member):
 
 
 class TrainingOutput(serializers.ModelSerializer):
-    course = CourseOutput()
+    course = CourseSummary()
     assignee_id = serializers.IntegerField()
     assignee_name = serializers.CharField(source="assignee.username")
     status = serializers.SerializerMethodField()
@@ -138,12 +162,38 @@ class AssignTraining(serializers.Serializer):
     due_date = serializers.DateField()
 
 
+class TrainingQuery(serializers.Serializer):
+    mine = serializers.BooleanField(default=False)
+    status = serializers.ChoiceField(choices=["all", "assigned", "overdue", "complete"], default="all")
+
+
+def filtered_training(request, property_id):
+    member = membership_for(request.user, property_id)
+    data = TrainingQuery(data=request.query_params)
+    data.is_valid(raise_exception=True)
+    rows = training_rows(member)
+    if data.validated_data["mine"]:
+        rows = rows.filter(assignee=request.user)
+    status = data.validated_data["status"]
+    today = timezone.localdate(timezone=ZoneInfo("America/Los_Angeles"))
+    if status == "complete":
+        rows = rows.filter(completed_at__isnull=False)
+    elif status == "overdue":
+        rows = rows.filter(completed_at=None, due_date__lt=today)
+    elif status == "assigned":
+        rows = rows.filter(completed_at=None, due_date__gte=today)
+    return rows
+
+
 class TrainingListView(ListAPIView):
     serializer_class = TrainingOutput
 
     def get_queryset(self):
-        member = membership_for(self.request.user, self.kwargs["property_id"])
-        return training_rows(member).order_by("due_date", "pk")
+        return filtered_training(self.request, self.kwargs["property_id"]).order_by("due_date", "pk")
+
+    @extend_schema(parameters=[TrainingQuery])
+    def get(self, request, *args, **kwargs):
+        return super().get(request, *args, **kwargs)
 
     @extend_schema(request=AssignTraining, responses={201: TrainingOutput})
     @transaction.atomic

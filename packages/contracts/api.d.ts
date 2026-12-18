@@ -1060,6 +1060,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/properties/{property_id}/playbook/courses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["properties_playbook_courses_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/properties/{property_id}/playbook/courses/{id}/archive/": {
         parameters: {
             query?: never;
@@ -1726,6 +1742,16 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        CourseSummary: {
+            readonly id: number;
+            title_en: string;
+            title_es: string;
+            readonly lesson_count: number;
+            readonly minutes: number;
+            archived?: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         CsrfOutput: {
             csrfToken: string;
         };
@@ -2298,7 +2324,7 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["CountOutput"][];
         };
-        PaginatedCourseOutputList: {
+        PaginatedCourseSummaryList: {
             /** @example 123 */
             count: number;
             /**
@@ -2311,7 +2337,7 @@ export interface components {
              * @example http://api.example.org/accounts/?page=2
              */
             previous?: string | null;
-            results: components["schemas"]["CourseOutput"][];
+            results: components["schemas"]["CourseSummary"][];
         };
         PaginatedEventOutputList: {
             /** @example 123 */
@@ -3277,7 +3303,7 @@ export interface components {
         };
         TrainingOutput: {
             readonly id: number;
-            course: components["schemas"]["CourseOutput"];
+            course: components["schemas"]["CourseSummary"];
             assignee_id: number;
             assignee_name: string;
             /** Format: date */
@@ -5404,8 +5430,16 @@ export interface operations {
     properties_playbook_assignments_list: {
         parameters: {
             query?: {
+                mine?: boolean;
                 /** @description A page number within the paginated result set. */
                 page?: number;
+                /**
+                 * @description * `all` - all
+                 *     * `assigned` - assigned
+                 *     * `overdue` - overdue
+                 *     * `complete` - complete
+                 */
+                status?: "all" | "assigned" | "overdue" | "complete";
             };
             header?: never;
             path: {
@@ -5499,7 +5533,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginatedCourseOutputList"];
+                    "application/json": components["schemas"]["PaginatedCourseSummaryList"];
                 };
             };
         };
@@ -5522,6 +5556,28 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CourseOutput"];
+                };
+            };
+        };
+    };
+    properties_playbook_courses_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                property_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

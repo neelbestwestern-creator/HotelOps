@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   Box,
   Button,
-  Collapse,
   Typography,
   FormControl,
   InputLabel,
@@ -75,6 +74,7 @@ export function workspaceGroups(property: Property) {
       items: [
         ["discussions", "opsDiscussions"],
         ["library", "wsLibrary"],
+        ["playbook", "pbTitle"],
         ["timeoff", "opsTimeOff"],
         ["policies", "propertyRules"],
         ...(manage ? [["team", "team"]] : []),
@@ -223,7 +223,7 @@ export function WorkspaceNav({
             >
               {t(group.title)}
             </Button>
-            <Collapse in={expanded === group.title} timeout={150}>
+            <Box sx={{ display: expanded === group.title ? "block" : "none" }}>
               <Box
                 id={`nav-${group.title}`}
                 sx={{
@@ -256,7 +256,7 @@ export function WorkspaceNav({
                   </Button>
                 ))}
               </Box>
-            </Collapse>
+            </Box>
           </Box>
         ))}
       </Box>

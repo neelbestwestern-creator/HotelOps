@@ -113,3 +113,32 @@ def test_training_supervisor_current_department_scope_and_inactive_staff(team):
 def test_training_rejects_incomplete_courses(team, change):
     gm, _, prop, _, _ = team
     assert gm.post(url(prop, "playbook/courses/"), {**course_data(), **change}, format="json").status_code == 400
+
+
+def test_training_summaries_filters_course_access_and_my_work(team):
+    gm, gm_user, prop, other, person = team
+    staff = worker(person)
+    course = gm.post(url(prop, "playbook/courses/"), course_data(), format="json").data
+    summary = staff.get(url(prop, "playbook/courses/")).data["results"][0]
+    assert "lessons" not in summary and summary["lesson_count"] == 2 and summary["minutes"] == 8
+    detail = url(prop, f"playbook/courses/{course['id']}/")
+    assert staff.get(detail).data["lessons"] == course["lessons"]
+    assert gm.get(url(other, f"playbook/courses/{course['id']}/")).status_code == 404
+    endpoint = url(prop, "playbook/assignments/")
+    values = {"course_id": course["id"], "assignee_id": person.user_id, "due_date": "2020-01-01"}
+    row = gm.post(endpoint, values).data
+    gm.post(endpoint, {**values, "assignee_id": gm_user.pk, "due_date": "2099-01-01"})
+    assert gm.get(endpoint + "?mine=true").data["count"] == 1
+    assert gm.get(endpoint + "?status=overdue").data["count"] == 1
+    assert gm.get(endpoint + "?status=assigned").data["count"] == 1
+    assert staff.get(endpoint + "?mine=false").data["count"] == 1
+    assert staff.get(endpoint + "?status=invalid").status_code == 400
+    group = next(r for r in staff.get(url(prop, "my-work/")).data if r["key"] == "myTraining")
+    assert group["count"] == 1 and group["section"] == "playbook"
+    assert group["items"][0]["title"] == course["title_en"]
+    for index in range(2):
+        staff.post(url(prop, f"playbook/assignments/{row['id']}/acknowledge/"), {"lesson": index, "acknowledge": True})
+    assert staff.get(endpoint + "?status=complete").data["count"] == 1
+    assert staff.get(endpoint + "?status=overdue").data["count"] == 0
+    group = next(r for r in staff.get(url(prop, "my-work/")).data if r["key"] == "myTraining")
+    assert group["count"] == 0

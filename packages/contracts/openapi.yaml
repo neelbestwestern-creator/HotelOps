@@ -2431,6 +2431,11 @@ paths:
     get:
       operationId: properties_playbook_assignments_list
       parameters:
+      - in: query
+        name: mine
+        schema:
+          type: boolean
+          default: false
       - name: page
         required: false
         in: query
@@ -2443,6 +2448,22 @@ paths:
           type: string
           format: uuid
         required: true
+      - in: query
+        name: status
+        schema:
+          enum:
+          - all
+          - assigned
+          - overdue
+          - complete
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `all` - all
+          * `assigned` - assigned
+          * `overdue` - overdue
+          * `complete` - complete
       tags:
       - properties
       security:
@@ -2549,7 +2570,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedCourseOutputList'
+                $ref: '#/components/schemas/PaginatedCourseSummaryList'
           description: ''
     post:
       operationId: properties_playbook_courses_create
@@ -2578,6 +2599,32 @@ paths:
       - cookieJWT: []
       responses:
         '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseOutput'
+          description: ''
+  /api/v1/properties/{property_id}/playbook/courses/{id}/:
+    get:
+      operationId: properties_playbook_courses_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: property_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - properties
+      security:
+      - cookieJWT: []
+      responses:
+        '200':
           content:
             application/json:
               schema:
@@ -4389,6 +4436,37 @@ components:
       - lessons
       - title_en
       - title_es
+    CourseSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title_en:
+          type: string
+          maxLength: 200
+        title_es:
+          type: string
+          maxLength: 200
+        lesson_count:
+          type: integer
+          readOnly: true
+        minutes:
+          type: integer
+          readOnly: true
+        archived:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - lesson_count
+      - minutes
+      - title_en
+      - title_es
     CsrfOutput:
       type: object
       properties:
@@ -5731,7 +5809,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/CountOutput'
-    PaginatedCourseOutputList:
+    PaginatedCourseSummaryList:
       type: object
       required:
       - count
@@ -5753,7 +5831,7 @@ components:
         results:
           type: array
           items:
-            $ref: '#/components/schemas/CourseOutput'
+            $ref: '#/components/schemas/CourseSummary'
     PaginatedEventOutputList:
       type: object
       required:
@@ -7769,7 +7847,7 @@ components:
           type: integer
           readOnly: true
         course:
-          $ref: '#/components/schemas/CourseOutput'
+          $ref: '#/components/schemas/CourseSummary'
         assignee_id:
           type: integer
         assignee_name:

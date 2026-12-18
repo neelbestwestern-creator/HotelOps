@@ -1,5 +1,115 @@
 import { test, expect, type Page } from "@playwright/test";
 
+test("Playbook publishes bilingual lessons, assigns staff and preserves learning history", async ({
+  page,
+  browser,
+}) => {
+  await login(page);
+  const title = `Synthetic training ${Date.now()}`;
+  await openWorkspace(page, "Playbook");
+  await page
+    .getByRole("button", { name: "Create course", exact: true })
+    .click();
+  let dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("Course title (English)", { exact: false })
+    .fill(title);
+  await dialog
+    .getByLabel("Course title (Spanish)", { exact: false })
+    .fill(`Curso ${title}`);
+  await dialog
+    .getByLabel("Lesson title (English)", { exact: false })
+    .fill("Escalation");
+  await dialog
+    .getByLabel("Lesson title (Spanish)", { exact: false })
+    .fill("Escalamiento");
+  await dialog
+    .getByLabel("Lesson content (English)", { exact: false })
+    .fill("Synthetic procedure: contact the supervisor.");
+  await dialog
+    .getByLabel("Lesson content (Spanish)", { exact: false })
+    .fill("Procedimiento de prueba: contacte al supervisor.");
+  await dialog
+    .getByLabel(
+      "I reviewed both languages and approve this course for property staff.",
+      { exact: true },
+    )
+    .check();
+  await dialog
+    .getByRole("button", { name: "Publish course", exact: true })
+    .click();
+  await expect(dialog).toBeHidden();
+  const course = page
+    .getByRole("heading", { name: title, exact: true })
+    .locator("..");
+  await course
+    .getByRole("button", { name: "Assign training", exact: true })
+    .click();
+  dialog = page.getByRole("dialog");
+  await dialog.getByRole("combobox", { name: /Staff member/ }).click();
+  await page.getByRole("option", { name: /^acceptance-worker / }).click();
+  await dialog.getByLabel(/Due date/).fill("2020-01-01");
+  await dialog.getByRole("button", { name: "Assign", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  const context = await browser.newContext();
+  const staff = await context.newPage();
+  await login(staff, "acceptance-worker");
+  await openWorkspace(staff, "My Work");
+  await expect(staff.getByText(new RegExp(title))).toBeVisible();
+  await openWorkspace(staff, "Playbook");
+  await expect(
+    staff.getByRole("button", { name: "Create course", exact: true }),
+  ).toHaveCount(0);
+  const learning = staff
+    .getByRole("heading", { name: title, exact: true })
+    .locator("..");
+  await expect(learning.getByText("Overdue", { exact: true })).toBeVisible();
+  await learning
+    .getByRole("button", { name: "Continue learning", exact: true })
+    .click();
+  const reader = staff.getByRole("dialog");
+  await expect(
+    reader.getByText("Synthetic procedure: contact the supervisor.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    reader.getByRole("button", { name: "Record acknowledgment", exact: true }),
+  ).toBeDisabled();
+  await reader
+    .getByLabel("I have read and understood this lesson.", { exact: true })
+    .check();
+  await reader
+    .getByRole("button", { name: "Record acknowledgment", exact: true })
+    .click();
+  await expect(reader.getByRole("alert")).toContainText("Acknowledged");
+  await reader.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(
+    learning.getByText("100% complete", { exact: true }),
+  ).toBeVisible();
+  await course
+    .getByRole("button", { name: "Archive course", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Archive course", exact: true })
+    .click();
+  await expect(course).toHaveCount(0);
+  await staff.reload();
+  await expect(
+    learning.getByText("Archived course", { exact: true }),
+  ).toBeVisible();
+  await learning
+    .getByRole("button", { name: "View learning record", exact: true })
+    .click();
+  await expect(
+    reader.getByText("Synthetic procedure: contact the supervisor.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await context.close();
+});
+
 test("grouped navigation restores pages with browser history and uses a compact frame", async ({
   page,
 }) => {

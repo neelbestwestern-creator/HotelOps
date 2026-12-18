@@ -1,4 +1,5 @@
 import { PropertyCalendar, PropertyLibrary } from "./WorkspaceTools";
+import { Playbook } from "./Playbook";
 import { HomePanel } from "./HomePanel";
 import { Discussions, MyWork, TimeOff } from "./Collaboration";
 import { useEffect, useMemo, useState, useRef } from "react";
@@ -346,6 +347,9 @@ function Workspace({ me }: { me: Me }) {
               )}
               {section === "library" && (
                 <PropertyLibrary property={property.data} />
+              )}
+              {section === "playbook" && (
+                <Playbook property={property.data} user={me.id} />
               )}
               {section === "password" && <PasswordForm />}
               {section === "policies" && (

@@ -1,10 +1,10 @@
-from django.db.models import Q
+from django.db.models import Q, Value
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from core.permissions import membership_for
-from .models import Assignment, RoomJob, WorkItem, Expense, ChargebackCase
+from .models import Assignment, RoomJob, WorkItem, Expense, ChargebackCase, TrainingAssignment
 from .collaboration import leave_rows
 
 
@@ -48,6 +48,18 @@ class MyWorkView(APIView):
 
         assignments = (
             Assignment.objects.filter(property=member.property).select_related("template").order_by("due_at", "pk")
+        )
+        add(
+            "myTraining",
+            "playbook",
+            TrainingAssignment.objects.filter(
+                course__property=member.property, assignee=request.user, completed_at=None
+            )
+            .select_related("course")
+            .annotate(status=Value("assigned"))
+            .order_by("due_date", "pk"),
+            lambda r: r.course.title_es if request.user.language == "es" else r.course.title_en,
+            lambda r: r.due_date,
         )
         add(
             "myChecklists",

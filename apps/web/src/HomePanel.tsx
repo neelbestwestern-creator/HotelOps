@@ -62,6 +62,7 @@ const destinations = [
   ["mywork", "opsMyWork"],
   ["calendar", "wsCalendar"],
   ["library", "wsLibrary"],
+  ["playbook", "pbTitle"],
   ["checklists", "checklists"],
   ["discussions", "opsDiscussions"],
   ["handover", "handover"],

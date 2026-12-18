@@ -1,4 +1,4 @@
-from .training import CourseListView, ArchiveCourseView, TrainingListView, AcknowledgeView
+from .training import CourseListView, CourseDetailView, ArchiveCourseView, TrainingListView, AcknowledgeView
 from .workspace import CalendarListView, CalendarDetailView, FolderListView, LibraryListView, LibraryArchiveView
 from .collaboration import PostListView, PostTaskView, LeaveListView, LeaveActionView
 from .mywork import MyWorkView
@@ -57,6 +57,7 @@ from .checklists import (
 
 urlpatterns = [
     path("playbook/courses/", CourseListView.as_view()),
+    path("playbook/courses/<int:pk>/", CourseDetailView.as_view()),
     path("playbook/courses/<int:pk>/archive/", ArchiveCourseView.as_view()),
     path("playbook/assignments/", TrainingListView.as_view()),
     path("playbook/assignments/<int:pk>/acknowledge/", AcknowledgeView.as_view()),
