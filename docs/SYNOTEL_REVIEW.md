@@ -1,8 +1,16 @@
 # Synotel operations review — December 17, 2026
 
+**December 18 update:** signed-in desktop access now works. Pages, operational Boards,
+Employees, Logs, Shift checklists, Orders (including its blank request form), Sales,
+Night Porter, Card authorizations, Quality, Maintenance and Playbook were reviewed at
+the levels described in [the dashboard and backend roadmap](DASHBOARD_AND_BACKEND_ROADMAP.md).
+That document supersedes the earlier access limitations below. Inspection was read-only;
+no private operational data or proprietary course content is copied into this repository.
+
 The owner confirmed Synotel for Mehr Consultancy and requested relevant hotel operations
 features for HotelOps. The research source was the public [official App Store listing](https://apps.apple.com/us/app/synotel/id6807909765).
-Signed-in Synotel screens, proprietary templates and internal APIs were not inspected.
+The initial research did not include signed-in screens. A subsequent authorized desktop
+review on December 17–18 is recorded below; internal APIs were not inspected.
 HotelOps uses its own implementation and existing authentication/permissions. No paid
 service, external integration, copied branding or Synotel account is required.
 

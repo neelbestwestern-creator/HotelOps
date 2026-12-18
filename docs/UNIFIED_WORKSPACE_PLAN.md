@@ -4,9 +4,10 @@ Owner direction: cover Synotel's operational workflows in one HotelOps app, excl
 email. Use a built-in calendar and document library first. Keep the two-property,
 100-person team, GM/supervisor/employee model and existing free self-hosted identity stack.
 
-Evidence: public feature listing and one owner-supplied Home screenshot. Other signed-in
-screens remain unreviewed. A walkthrough is needed to establish complete feature parity;
-sidebar names alone do not establish business rules.
+Evidence now includes read-only inspection of the signed-in desktop app on December
+17–18, 2026. See SYNOTEL_REVIEW.md and DASHBOARD_AND_BACKEND_ROADMAP.md for observed
+workflows, remaining inspection limits, API coverage and the implementation sequence.
+This is not a claim of complete feature parity or verified hidden business rules.
 
 | Area | Current position / next work |
 | --- | --- |
@@ -14,12 +15,12 @@ sidebar names alone do not establish business rules.
 | Pages / channels | Discussions and replies/task conversion exist; attachments, mentions and structured requests need follow-up |
 | Calendar | Native shared events implemented: Day/Week/Month views, Pacific time, department editing, cancellation and bounded paginated date queries; no external calendar sync or invitations |
 | Drive | Native property folders and private scanned PDF/image uploads implemented, including GM-only folders, title search, downloads and archiving; no external Drive account or Office-file editing |
-| Night Porter | Existing night-audit checklists and handovers; inspect Synotel screens before defining additional automation |
-| Sales | Needs walkthrough: lead/company/group/event stages and required fields are unverified |
+| Night Porter | Observed daily/MTD/YTD PMS metrics, source drilldowns, data health and labor comparisons; existing CSV metrics need a unified UI and authorized automated feeds |
+| Sales | Observed portfolio, lead pipeline, actuals, tasks, rates, reports, prospecting and contracts navigation; detailed forms/stage rules still need review |
 | Card authorizations | Disputes/evidence exist; authorization workflow and payment provider are unverified. Do not collect card numbers or CVV in generic forms |
 | Quality | Scored walks, photos, corrective tasks and review flow implemented |
 | Maintenance | Work queues, assignment, verification and room OOO implemented; inspect extra board/asset workflows |
-| Playbook / guides | Existing property policies and staff guide; training, acknowledgments and learning workflows need inspection |
+| Playbook / guides | Observed role-based course collections, lesson progress, overdue work and certificates; initial immutable course/assignment/acknowledgment API implemented, staff UI remains to integrate |
 | Search | Workspace search exists; permission-aware record/document search is a further increment |
 | Time off / approvals | Implemented; payroll, accrual and staff rosters are separate requirements |
 | Calls, SMS, video | Public listing mentions them; provider/service costs and account access remain unresolved |

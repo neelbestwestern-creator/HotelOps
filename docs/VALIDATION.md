@@ -128,3 +128,24 @@ explicit bound now generates the same contract with SQLite and PostgreSQL.
 
 No new production capacity test was performed. All previously documented deployment,
 real-service, backup/restore, independent security and staff UAT limits still apply.
+# December 18 dashboard and Playbook follow-up
+
+The prior native-calendar/library CI run 50179617680 completed successfully. The new
+Playbook backend commit adds immutable bilingual course publishing/archive, individual
+assignment and lesson acknowledgment APIs; its UI is not integrated yet. Local API
+checks passed 156 tests with one PostgreSQL-only test skipped, 93.38% overall coverage;
+the new training module has 99% coverage. The corresponding PostgreSQL backend and web
+jobs in run 50398601316 passed; its browser job was still running when checked.
+
+The dashboard redesign uses a 190 px grouped desktop navigation, a mobile section
+selector, URL-backed property/page navigation and a matching rounded content frame.
+The complete compiled Chromium suite passed all 20 workflows, including the added
+Back/Forward/refresh and sidebar-width checks. Earlier development runs exposed duplicate
+React sibling keys and a test helper racing initial navigation loading; both were fixed.
+The navigation helper now waits for the workspace and expands the requested category.
+
+The final redesign also passed all 17 frontend unit tests, lint and production build.
+Four focused mobile Chromium workflows passed: grouped navigation/history, calendar,
+home property reset and the GM screen/accessibility checks. The full five-configuration
+CI matrix is triggered by the subsequent main-branch commits. No new production load
+benchmark or deployment was performed.
